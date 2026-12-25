@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Shifofor Pro" />
-  <title>Shifofor Pro — Zakaz & 12% Oylik</title>
+  <title>Shifofor Pro — Oylik & 15 Kunlik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -67,9 +67,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
-            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">LIVE</span>
+            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">OYLIK</span>
           </div>
-          <p class="text-[11px] text-emerald-200/80 font-medium mt-0.5 truncate">Biflex Pro • Dolion Gel • Avto-nazorat</p>
+          <p class="text-[11px] text-emerald-200/80 font-medium mt-0.5 truncate">1–15 • 16–oxiri • O‘tgan oy</p>
         </div>
       </div>
 
@@ -85,20 +85,20 @@
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- Hero Income & Analytics Card -->
+    <!-- Hero Monthly + 15-Day Split Card -->
     <section class="hero-card text-white rounded-[28px] p-5 shadow-xl shadow-emerald-950/15 relative overflow-hidden">
       <div class="relative z-10">
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-amber-400 live-dot"></span>
-              <p id="monthTitleLabel" class="text-emerald-200 text-[11px] font-bold uppercase tracking-wider">Oylik sof daromad (12%)</p>
+              <p id="monthTitleLabel" class="text-emerald-200 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
             </div>
             <div class="flex items-baseline gap-2 mt-1.5">
               <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none">0</h2>
               <span class="text-emerald-200 text-sm font-bold">so‘m</span>
             </div>
-            <p id="formulaSummary" class="text-[11px] text-emerald-200/85 font-semibold mt-1.5">Narx × 12% • 750 000 so‘mdan = 90 000 so‘m</p>
+            <p id="formulaSummary" class="text-[11px] text-emerald-200/85 font-semibold mt-1.5">1–15 + 16–oxiri yig‘indisi • 750 000 so‘mdan</p>
           </div>
 
           <!-- Conversion Ring -->
@@ -114,38 +114,70 @@
           </div>
         </div>
 
-        <!-- Product Unit Counters -->
+        <!-- 15-Day Split Cards (Saved Separately) -->
         <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+          <button type="button" data-period="p1" class="period-box glass-panel rounded-2xl p-3 text-left transition-all ring-2 ring-amber-300/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">1–15 kun</span>
+              <span id="p1CountBadge" class="text-[10px] font-bold text-emerald-200">0 usp</span>
+            </div>
+            <p id="p1EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
+            <p id="p1SalesText" class="text-[10px] text-emerald-200/80 mt-0.5">Savdo: 0</p>
+          </button>
+
+          <button type="button" data-period="p2" class="period-box glass-panel rounded-2xl p-3 text-left transition-all opacity-90 hover:opacity-100">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider">16–oxiri</span>
+              <span id="p2CountBadge" class="text-[10px] font-bold text-emerald-200">0 usp</span>
+            </div>
+            <p id="p2EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
+            <p id="p2SalesText" class="text-[10px] text-emerald-200/80 mt-0.5">Savdo: 0</p>
+          </button>
+        </div>
+
+        <!-- Product Unit Counters -->
+        <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+          <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
             <div>
               <p class="text-[10px] font-bold text-emerald-200/80 uppercase tracking-wider">Biflex Pro</p>
-              <p class="text-base font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[11px] font-semibold text-emerald-200">dona</span></p>
+              <p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] font-semibold text-emerald-200">dona</span></p>
             </div>
-            <div class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-extrabold text-xs">BP</div>
+            <div class="w-7 h-7 rounded-lg bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-extrabold text-[11px]">BP</div>
           </div>
-          <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+          <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
             <div>
               <p class="text-[10px] font-bold text-emerald-200/80 uppercase tracking-wider">Dolion Gel</p>
-              <p class="text-base font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[11px] font-semibold text-emerald-200">dona</span></p>
+              <p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] font-semibold text-emerald-200">dona</span></p>
             </div>
-            <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-extrabold text-xs">DG</div>
+            <div class="w-7 h-7 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center font-extrabold text-[11px]">DG</div>
           </div>
         </div>
 
         <!-- Threshold & Potential Footer -->
-        <div id="thresholdBox" class="mt-3 pt-3 border-t border-white/10">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-emerald-100">
-            <span id="thresholdLabel">Minimal chegara: 750 000 so‘m</span>
-            <span id="potentialIncomeText" class="text-amber-300 font-bold">Yo‘lda: +0 so‘m</span>
-          </div>
-          <div id="monthlyProgressWrap" class="hidden mt-2">
-            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
-              <div id="monthlyProgressBar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <p id="monthlyProgressHint" class="text-[10px] text-emerald-200 mt-1"></p>
-          </div>
+        <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-emerald-100">
+          <span id="activePeriodHint">Ko‘rinish: Butun oy (1–15 + 16–oxiri)</span>
+          <span id="potentialIncomeText" class="text-amber-300 font-bold">Yo‘lda: +0 so‘m</span>
         </div>
       </div>
+    </section>
+
+    <!-- Previous Month Summary Banner -->
+    <section class="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">O‘tgan oy oyligi</p>
+        <p id="prevMonthDetail" class="text-[11px] text-slate-600 font-semibold mt-0.5 truncate">1–15: 0 • 16–oxiri: 0</p>
+      </div>
+      <div class="text-right shrink-0">
+        <p id="prevMonthEarned" class="text-sm font-extrabold text-slate-900">0 so‘m</p>
+        <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-emerald-700 hover:underline">Ko‘rish →</button>
+      </div>
+    </section>
+
+    <!-- Period Filter Switcher -->
+    <section class="bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-3 gap-1">
+      <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#052E26] text-white">Oylik (Hammasi)</button>
+      <button type="button" data-period="p1" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">1–15 kun</button>
+      <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">16–oxiri</button>
     </section>
 
     <!-- 4-Stage Pipeline Cards -->
@@ -202,17 +234,16 @@
           <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
         </div>
         <button id="btnSettings" type="button" class="btn-press bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 px-3 py-2.5 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-1.5 shrink-0">
-          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          Sozlash
+          <span>⚙️</span> Sozlash
         </button>
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all bg-slate-900 text-white shadow-sm">Hammasi</button>
-        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200">🆕 Zakaz</button>
-        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200">🚚 Kuryerda</button>
-        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200">✅ Uspeshniy</button>
-        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200">❌ Otkaz</button>
+        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-sm">Hammasi</button>
+        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">🆕 Zakaz</button>
+        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">🚚 Kuryerda</button>
+        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">✅ Uspeshniy</button>
+        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">❌ Otkaz</button>
       </div>
     </section>
 
@@ -222,7 +253,7 @@
     <!-- Empty State -->
     <div id="emptyState" class="hidden bg-white rounded-[28px] p-8 text-center border border-slate-200/80 shadow-sm">
       <div class="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">💊</div>
-      <h3 class="text-base font-extrabold text-slate-900">Hozircha zakazlar yo‘q</h3>
+      <h3 class="text-base font-extrabold text-slate-900">Bu davrda zakazlar yo‘q</h3>
       <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">Yangi zakaz kiriting: bugun <b>Zakaz</b>da turadi, 1 kundan keyin avtomat <b>Kuryerga</b> o‘tadi, 3 kun ichida Uspeshniy bo‘lmasa avtomat <b>Otkaz</b> bo‘ladi.</p>
       <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-3 rounded-2xl shadow-md shadow-emerald-600/20">+ Birinchi zakazni qo‘shish</button>
     </div>
@@ -231,7 +262,7 @@
     <section class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
       <div>
         <p class="text-xs font-extrabold text-slate-800">Hisobot va Zaxira</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Ma’lumotlar telefoningizda saqlanadi</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Har oy oxirida JSON zaxira saqlab qo‘ying</p>
       </div>
       <div class="flex items-center gap-1.5">
         <button id="btnExportCsv" type="button" class="btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl text-[11px] font-extrabold">Excel (CSV)</button>
@@ -241,7 +272,7 @@
 
   </main>
 
-  <!-- Floating Bottom Action Dock -->
+  <!-- Floating Dock -->
   <div class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2 pointer-events-auto">
       <button id="btnSimFloat" type="button" class="btn-press bg-slate-900/95 backdrop-blur-md text-amber-300 border border-slate-700/80 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-1.5">
@@ -249,8 +280,7 @@
         <span id="simBadgeText">Vaqt: Real</span>
       </button>
       <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white py-3.5 px-5 rounded-2xl shadow-xl shadow-emerald-700/30 text-sm font-extrabold flex items-center justify-center gap-2">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        <span>Yangi zakaz kiritish</span>
+        <span>+ Yangi zakaz kiritish</span>
       </button>
     </div>
   </div>
@@ -261,340 +291,247 @@
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Yangi zakaz kiritish</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Bugun Zakazda turadi • 1 kunda Kuryer • 3 kunda Otkaz</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Bugun Zakazda • 1 kunda Kuryer • 3 kunda Otkaz</p>
         </div>
-        <button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
+        <button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
       <form id="orderForm" class="space-y-4 mt-4">
         <input type="hidden" id="editOrderId" value="" />
 
-        <!-- Product Selectors -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-extrabold text-slate-700">Mahsulotlar (standart <span id="unitPriceDisplay">750 000</span> so‘m)</label>
-            <button type="button" id="btnComboPreset" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200">+ Kombo (1+1)</button>
+            <label class="text-xs font-extrabold text-slate-700">Mahsulotlar (<span id="unitPriceDisplay">750 000</span> so‘m)</label>
+            <button type="button" id="btnComboPreset" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">+ Kombo (1+1)</button>
           </div>
 
-          <!-- Biflex Pro Row -->
           <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">BP</div>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">Biflex Pro</p>
-                <p class="text-[11px] text-slate-500">Bo‘g‘im kapsulasi</p>
-              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center">BP</div>
+              <div><p class="text-xs font-extrabold text-slate-900">Biflex Pro</p><p class="text-[11px] text-slate-500">Kapsula</p></div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="btnBiflexMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold text-base shadow-sm">−</button>
-              <span id="biflexQtyText" class="w-7 text-center text-sm font-extrabold text-slate-900">1</span>
-              <button type="button" id="btnBiflexPlus" class="btn-press w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold text-base shadow-sm">+</button>
+              <button type="button" id="btnBiflexMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 font-extrabold">−</button>
+              <span id="biflexQtyText" class="w-7 text-center text-sm font-extrabold">1</span>
+              <button type="button" id="btnBiflexPlus" class="btn-press w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold">+</button>
             </div>
           </div>
 
-          <!-- Dolion Gel Row -->
           <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">DG</div>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">Dolion Gel</p>
-                <p class="text-[11px] text-slate-500">Og‘riq qoldiruvchi maz</p>
-              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center">DG</div>
+              <div><p class="text-xs font-extrabold text-slate-900">Dolion Gel</p><p class="text-[11px] text-slate-500">Maz</p></div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="btnDolionMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-extrabold text-base shadow-sm">−</button>
-              <span id="dolionQtyText" class="w-7 text-center text-sm font-extrabold text-slate-900">0</span>
-              <button type="button" id="btnDolionPlus" class="btn-press w-9 h-9 rounded-xl bg-amber-500 text-white font-extrabold text-base shadow-sm">+</button>
+              <button type="button" id="btnDolionMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 font-extrabold">−</button>
+              <span id="dolionQtyText" class="w-7 text-center text-sm font-extrabold">0</span>
+              <button type="button" id="btnDolionPlus" class="btn-press w-9 h-9 rounded-xl bg-amber-500 text-white font-extrabold">+</button>
             </div>
           </div>
         </div>
 
-        <!-- Price & Live Commission Preview -->
-        <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <label for="orderAmountInput" class="text-xs font-extrabold text-emerald-950">Jami zakaz narxi (so‘m)</label>
-            <button type="button" id="btnResetCalcPrice" class="text-[10px] font-bold text-emerald-700 underline">Avto narxga qaytarish</button>
+        <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="orderAmountInput" class="text-xs font-extrabold text-emerald-950">Jami narx (so‘m)</label>
+            <button type="button" id="btnResetCalcPrice" class="text-[10px] font-bold text-emerald-700 underline">Avto narx</button>
           </div>
-          <input type="text" id="orderAmountInput" inputmode="numeric" placeholder="750 000" class="w-full bg-white border border-emerald-200 rounded-xl px-3.5 py-2.5 text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
-          <div class="flex items-center justify-between text-xs pt-0.5">
-            <span class="text-emerald-800 font-semibold">Uspeshniy bo‘lsa sizning ulushingiz (<span id="formRateLabel">12</span>%):</span>
+          <input type="text" id="orderAmountInput" inputmode="numeric" class="w-full bg-white border border-emerald-200 rounded-xl px-3.5 py-2.5 text-base font-extrabold text-slate-900" required />
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-800 font-semibold">Ulush (<span id="formRateLabel">12</span>%):</span>
             <span id="formCommissionPreview" class="font-extrabold text-emerald-700 text-sm">+90 000 so‘m</span>
           </div>
-          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2.5 py-1.5 rounded-lg">⚠️ 750 000 so‘mdan kam zakazga foiz ajratilmaydi.</p>
+          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-1.5 rounded-lg">⚠️ 750 000 so‘mdan kam zakazga foiz ajratilmaydi.</p>
         </div>
 
-        <!-- Client Info -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Mijoz ismi *</label>
-            <input type="text" id="clientNameInput" placeholder="Masalan: Jasur aka" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+            <input type="text" id="clientNameInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon raqami *</label>
-            <input type="tel" id="clientPhoneInput" placeholder="+998 90 123 45 67" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon *</label>
+            <input type="tel" id="clientPhoneInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
           </div>
         </div>
 
-        <!-- Repeat Otkaz Warning -->
         <div id="repeatOtkazAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-3 text-xs font-semibold"></div>
 
-        <!-- DateTime & Note -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Zakaz urilgan sana va vaqt</label>
-            <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Sana va vaqt</label>
+            <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Manzil / Izoh</label>
-            <input type="text" id="orderNoteInput" placeholder="Chilonzor, soat 15:00 da..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Izoh / Manzil</label>
+            <input type="text" id="orderNoteInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium" />
           </div>
         </div>
 
-        <button type="submit" class="btn-press w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl text-sm font-extrabold shadow-lg shadow-emerald-600/25">Saqlash</button>
+        <button type="submit" class="btn-press w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl text-sm font-extrabold shadow-lg">Saqlash</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: Manual Otkaz Reason -->
+  <!-- MODAL 2: Otkaz Reason -->
   <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Otkaz sababini tanlang</h3>
-          <p id="otkazClientSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+        <div><h3 class="text-base font-extrabold text-slate-900">Otkaz sababi</h3><p id="otkazClientSubtitle" class="text-xs text-slate-500 mt-0.5"></p></div>
+        <button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
-
       <div class="grid grid-cols-1 gap-2 mt-4">
-        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn btn-press text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800">📵 Telefon ko‘tarmadi / o‘chirilgan</button>
-        <button type="button" data-reason="Fikridan qaytdi (otkaz)" class="reason-btn btn-press text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800">🙅‍♂️ Fikridan qaytdi / olmayman dedi</button>
-        <button type="button" data-reason="Narxi qimmatlik qildi" class="reason-btn btn-press text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800">💸 Narxi qimmatlik qildi</button>
-        <button type="button" data-reason="Manzilda yo‘q / boshqa kunga" class="reason-btn btn-press text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800">📍 Manzilda yo‘q / keyinroq olaman dedi</button>
+        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">📵 Telefon ko‘tarmadi</button>
+        <button type="button" data-reason="Fikridan qaytdi (otkaz)" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">🙅‍♂️ Fikridan qaytdi</button>
+        <button type="button" data-reason="Narxi qimmatlik qildi" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">💸 Narxi qimmatlik qildi</button>
+        <button type="button" data-reason="Manzilda yo‘q" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">📍 Manzilda yo‘q</button>
       </div>
-
       <div class="mt-3 flex gap-2">
-        <input type="text" id="customReasonInput" placeholder="Boshqa sabab yozing..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500" />
-        <button type="button" id="btnSaveCustomReason" class="btn-press bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Otkaz</button>
+        <input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+        <button type="button" id="btnSaveCustomReason" class="bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Otkaz</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: Settings & Time Simulation -->
+  <!-- MODAL 3: Settings -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Hisob-kitob va Vaqt Sozlamalari</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">12% ulush, 750 000 chegara va avtomat o‘tish qoidalari</p>
-        </div>
-        <button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+        <div><h3 class="text-base font-extrabold text-slate-900">Sozlamalar</h3><p class="text-[11px] text-slate-500 mt-0.5">15 kunlik + oylik hisob va vaqt simulyatsiyasi</p></div>
+        <button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
-
       <div class="space-y-4 mt-4">
-        <!-- Formula Card -->
-        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-1">
-          <p class="font-extrabold text-emerald-950">📐 12% oylik qanday hisoblanadi?</p>
-          <p class="text-emerald-900 leading-relaxed">Faqat <b>Uspeshniy</b> bo‘lgan zakazlarning sotilgan narxidan <b>12%</b> olinadi: masalan, <b>750 000 so‘m × 12% = 90 000 so‘m</b>, Kombo <b>1 500 000 × 12% = 180 000 so‘m</b>.</p>
-        </div>
-
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Sizning foizingiz (%)</label>
-            <input type="number" id="setRateInput" min="1" max="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">1 dona standart narx</label>
-            <input type="number" id="setUnitPriceInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900" />
-          </div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Foiz (%)</label><input type="number" id="setRateInput" min="1" max="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">1 dona narx</label><input type="number" id="setUnitPriceInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
         </div>
-
+        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Minimal chegara (so‘m)</label><input type="number" id="setMinAmountInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Minimal chegara summasi (so‘m)</label>
-          <input type="number" id="setMinAmountInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900" />
-        </div>
-
-        <!-- Threshold Mode -->
-        <div class="space-y-2">
-          <label class="block text-[11px] font-bold text-slate-600">750 000 so‘m chegarasi qanday ishlasin?</label>
-          <label class="flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="radio" name="thresholdMode" value="per_order" class="mt-0.5 accent-emerald-600" />
-            <div class="text-xs">
-              <p class="font-extrabold text-slate-900">Har bir zakaz ≥ 750 000 so‘m (Standart)</p>
-              <p class="text-slate-500 text-[11px] mt-0.5">Narxi 750 000 va undan yuqori zakazlardan 12% ajratiladi.</p>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="radio" name="thresholdMode" value="monthly_total" class="mt-0.5 accent-emerald-600" />
-            <div class="text-xs">
-              <p class="font-extrabold text-slate-900">1 oylik jami savdo ≥ 750 000 so‘m</p>
-              <p class="text-slate-500 text-[11px] mt-0.5">Oylik jami Uspeshniy 750 000 ga yetganda barcha zakazlardan 12% ochiladi.</p>
-            </div>
-          </label>
-        </div>
-
-        <!-- 3-day Otkaz Rule -->
-        <div class="space-y-2">
-          <label class="block text-[11px] font-bold text-slate-600">3 kunlik avtomat Otkaz hisobi</label>
-          <select id="setOtkazBaseSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800">
-            <option value="from_courier">Kuryerga o‘tgandan keyin 3 kun (1 kun zakaz + 3 kun kuryer = 4 kun)</option>
-            <option value="from_created">Zakaz urilgan kundan boshlab jami 3 kun (72 soat)</option>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">3 kunlik avtomat Otkaz</label>
+          <select id="setOtkazBaseSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold">
+            <option value="from_courier">Kuryerga o‘tgandan keyin 3 kun</option>
+            <option value="from_created">Zakaz urilgan kundan boshlab 3 kun</option>
           </select>
         </div>
-
-        <!-- Time Simulation Sandbox -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold text-amber-950">⏩ Vaqtni oldinga surib tekshirish</p>
-            <span id="simStatusModal" class="text-[11px] font-extrabold text-amber-800">Real vaqt</span>
-          </div>
-          <p class="text-[11px] text-amber-900">Avtomat Kuryerga va Otkazga o‘tishini darhol sinab ko‘rish uchun tugmalarni bosing:</p>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-amber-950">⏩ Vaqt simulyatsiyasi</p><span id="simStatusModal" class="text-[11px] font-extrabold text-amber-800">Real vaqt</span></div>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="btnSimPlus1Day" class="btn-press bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+1 kun</button>
-            <button type="button" id="btnSimPlus3Days" class="btn-press bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+3 kun</button>
-            <button type="button" id="btnSimReset" class="btn-press bg-amber-600 text-white py-2 rounded-xl text-xs font-extrabold">Real vaqt</button>
+            <button type="button" id="btnSimPlus1Day" class="bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+1 kun</button>
+            <button type="button" id="btnSimPlus3Days" class="bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+3 kun</button>
+            <button type="button" id="btnSimReset" class="bg-amber-600 text-white py-2 rounded-xl text-xs font-extrabold">Real vaqt</button>
           </div>
         </div>
-
-        <!-- Restore JSON -->
         <div class="flex items-center justify-between pt-1">
-          <label class="text-xs font-bold text-slate-600 cursor-pointer underline hover:text-emerald-700">
-            📂 Zaxira faylni tiklash (JSON)
-            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
-          </label>
-          <button type="button" id="btnSaveSettings" class="btn-press bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl text-xs font-extrabold shadow-md">Saqlash</button>
+          <label class="text-xs font-bold text-slate-600 cursor-pointer underline">📂 JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
+          <button type="button" id="btnSaveSettings" class="bg-emerald-600 text-white px-6 py-3 rounded-2xl text-xs font-extrabold">Saqlash</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 4: Delete Confirmation -->
+  <!-- MODAL 4: Delete -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="animate-sheet bg-white w-full max-w-sm rounded-[28px] p-5 shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">🗑️</div>
-      <h4 class="text-base font-extrabold text-slate-900 mt-3">Zakazni o‘chirasizmi?</h4>
+      <h4 class="text-base font-extrabold text-slate-900">Zakazni o‘chirasizmi?</h4>
       <p id="deleteModalDesc" class="text-xs text-slate-500 mt-1"></p>
       <div class="grid grid-cols-2 gap-2.5 mt-5">
-        <button type="button" id="btnCancelDelete" class="btn-press bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-extrabold">Bekor qilish</button>
-        <button type="button" id="btnConfirmDelete" class="btn-press bg-rose-600 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button>
+        <button type="button" id="btnCancelDelete" class="bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button>
+        <button type="button" id="btnConfirmDelete" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-    <div id="toastMsg" class="bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/10 whitespace-nowrap"></div>
+    <div id="toastMsg" class="bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
   </div>
 
   <script>
     (() => {
-      const STORAGE_ORDERS = 'shifofor_pro_orders_v3';
-      const STORAGE_SETTINGS = 'shifofor_pro_settings_v3';
+      const STORAGE_ORDERS = 'shifofor_pro_orders_v5';
+      const STORAGE_SETTINGS = 'shifofor_pro_settings_v5';
+      const LEGACY_ORDER_KEYS = ['shifofor_pro_orders_v4', 'shifofor_pro_orders_v3'];
+      const LEGACY_SETTING_KEYS = ['shifofor_pro_settings_v4', 'shifofor_pro_settings_v3'];
       const DAY_MS = 24 * 60 * 60 * 1000;
 
-      const defaultSettings = {
-        rate: 12,
-        unitPrice: 750000,
-        minAmount: 750000,
-        thresholdMode: 'per_order', // 'per_order' | 'monthly_total'
-        otkazBase: 'from_courier',  // 'from_courier' | 'from_created'
-        simOffsetDays: 0
-      };
-
+      const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0 };
       let settings = loadSettings();
       let orders = loadOrders();
+      let activePeriod = 'all'; // 'all' (Oylik) | 'p1' (1-15) | 'p2' (16-end)
       let activeFilter = 'all';
       let searchQuery = '';
-      let formBiflex = 1;
-      let formDolion = 0;
-      let customPriceTouched = false;
-      let pendingOtkazId = null;
-      let pendingDeleteId = null;
+      let formBiflex = 1, formDolion = 0, customPriceTouched = false;
+      let pendingOtkazId = null, pendingDeleteId = null;
 
       function loadSettings() {
         try {
-          const raw = localStorage.getItem(STORAGE_SETTINGS);
-          return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
-        } catch {
+          const keys = [STORAGE_SETTINGS, ...LEGACY_SETTING_KEYS];
+          for (const k of keys) {
+            const raw = localStorage.getItem(k);
+            if (raw) {
+              const merged = { ...defaultSettings, ...JSON.parse(raw) };
+              localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(merged));
+              return merged;
+            }
+          }
           return { ...defaultSettings };
-        }
+        } catch { return { ...defaultSettings }; }
       }
 
-      function saveSettings() {
-        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
-      }
+      function saveSettings() { localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings)); }
 
       function loadOrders() {
         try {
-          const raw = localStorage.getItem(STORAGE_ORDERS);
-          return raw ? JSON.parse(raw) : [];
-        } catch {
-          return [];
-        }
+          const current = localStorage.getItem(STORAGE_ORDERS);
+          if (current) return JSON.parse(current);
+          const map = new Map();
+          for (const k of [...LEGACY_ORDER_KEYS].reverse()) {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) arr.forEach(o => { if (o && o.id) map.set(o.id, o); });
+          }
+          const migrated = Array.from(map.values());
+          if (migrated.length) localStorage.setItem(STORAGE_ORDERS, JSON.stringify(migrated));
+          return migrated;
+        } catch { return []; }
       }
 
-      function saveOrders() {
-        localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
-      }
-
-      function getNowMs() {
-        return Date.now() + (settings.simOffsetDays || 0) * DAY_MS;
-      }
-
-      function formatSum(num) {
-        return Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-      }
-
+      function saveOrders() { localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders)); }
+      function getNowMs() { return Date.now() + (settings.simOffsetDays || 0) * DAY_MS; }
+      function formatSum(num) { return Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
       function formatCompact(num) {
         const n = Math.round(num || 0);
         if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
         if (n >= 1000) return Math.round(n / 1000) + 'k';
         return String(n);
       }
-
-      function cleanPhone(p) {
-        return (p || '').replace(/\D/g, '').slice(-9);
-      }
-
+      function cleanPhone(p) { return (p || '').replace(/\D/g, '').slice(-9); }
       function formatCountdown(ms) {
         if (ms <= 0) return '0 daq';
-        const totalMin = Math.floor(ms / 60000);
-        const days = Math.floor(totalMin / (60 * 24));
-        const hours = Math.floor((totalMin % (60 * 24)) / 60);
-        const mins = totalMin % 60;
-        if (days > 0) return `${days} kun ${hours} soat`;
-        if (hours > 0) return `${hours} soat ${mins} daq`;
-        return `${Math.max(1, mins)} daq`;
+        const m = Math.floor(ms / 60000);
+        const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), min = m % 60;
+        if (d > 0) return `${d} kun ${h} soat`;
+        if (h > 0) return `${h} soat ${min} daq`;
+        return `${Math.max(1, min)} daq`;
       }
-
       function formatDateTime(ts) {
-        const d = new Date(ts);
-        const pad = n => String(n).padStart(2, '0');
-        return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const d = new Date(ts), p = n => String(n).padStart(2, '0');
+        return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
       }
-
       function toLocalInputString(ts) {
-        const d = new Date(ts);
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const d = new Date(ts), p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
       }
-
+      function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
       function showToast(msg) {
         const box = document.getElementById('toastBox');
-        const txt = document.getElementById('toastMsg');
-        txt.textContent = msg;
-        box.classList.remove('opacity-0', '-translate-y-2');
-        box.classList.add('opacity-100', 'translate-y-0');
+        document.getElementById('toastMsg').textContent = msg;
+        box.classList.remove('opacity-0'); box.classList.add('opacity-100');
         clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => {
-          box.classList.add('opacity-0', '-translate-y-2');
-          box.classList.remove('opacity-100', 'translate-y-0');
-        }, 2500);
+        window._toastTimer = setTimeout(() => { box.classList.add('opacity-0'); box.classList.remove('opacity-100'); }, 2400);
       }
-
       function launchConfetti() {
         const colors = ['#10B981', '#F59E0B', '#34D399', '#FBBF24', '#38BDF8'];
-        for (let i = 0; i < 28; i++) {
+        for (let i = 0; i < 24; i++) {
           const el = document.createElement('div');
           el.className = 'confetti-piece';
           el.style.left = Math.random() * 100 + 'vw';
@@ -605,38 +542,19 @@
         }
       }
 
-      // Automatic Lifecycle Engine: Zakaz -> (24h) Kuryer -> (72h) Auto Otkaz
       function runLifecycleCheck() {
         const now = getNowMs();
         let changed = false;
-
         orders.forEach(o => {
           if (o.status === 'usp' || o.status === 'otkaz') return;
-
-          const created = o.createdAt;
-          const courierThreshold = created + DAY_MS;
-
-          if (o.status === 'zakaz' && now >= courierThreshold) {
-            o.status = 'kuryer';
-            o.courierAt = courierThreshold;
-            changed = true;
-          }
-
+          const courierThreshold = o.createdAt + DAY_MS;
+          if (o.status === 'zakaz' && now >= courierThreshold) { o.status = 'kuryer'; o.courierAt = courierThreshold; changed = true; }
           if (o.status === 'kuryer') {
-            const baseTime = settings.otkazBase === 'from_created' ? created : (o.courierAt || courierThreshold);
-            const otkazDeadline = baseTime + 3 * DAY_MS;
-            if (now >= otkazDeadline) {
-              o.status = 'otkaz';
-              o.autoOtkaz = true;
-              o.otkazReason = 'Avtomat otkaz (3 kun ichida usp bo‘lmadi)';
-              o.closedAt = otkazDeadline;
-              changed = true;
-            }
+            const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || courierThreshold);
+            if (now >= base + 3 * DAY_MS) { o.status = 'otkaz'; o.autoOtkaz = true; o.otkazReason = 'Avtomat otkaz (3 kun ichida usp bo‘lmadi)'; changed = true; }
           }
         });
-
         if (changed) saveOrders();
-        return changed;
       }
 
       function getSelectedMonth() {
@@ -648,11 +566,33 @@
         return picker.value;
       }
 
-      function getMonthOrders(monthStr) {
+      function getPrevMonthStr(monthStr) {
+        const [y, m] = monthStr.split('-').map(Number);
+        const d = new Date(y, m - 2, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function calcBucket(list, rateDec) {
+        let sales = 0, earned = 0, uspCount = 0;
+        list.forEach(o => {
+          if (o.status !== 'usp') return;
+          const amt = Number(o.amount) || 0;
+          sales += amt;
+          uspCount++;
+          if (amt >= settings.minAmount) earned += amt * rateDec;
+        });
+        return { sales, earned, uspCount };
+      }
+
+      function getOrdersForMonthPeriod(monthStr, period) {
         return orders.filter(o => {
           const d = new Date(o.createdAt);
           const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          return m === monthStr;
+          if (m !== monthStr) return false;
+          const day = d.getDate();
+          if (period === 'p1') return day <= 15;
+          if (period === 'p2') return day >= 16;
+          return true;
         });
       }
 
@@ -660,345 +600,209 @@
         runLifecycleCheck();
         const now = getNowMs();
         const monthStr = getSelectedMonth();
-        const monthOrders = getMonthOrders(monthStr);
-
-        // Header & Simulation Badge
-        document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${formatCompact(settings.minAmount)}+`;
-        const simText = settings.simOffsetDays > 0 ? `+${settings.simOffsetDays} kun` : 'Real';
-        document.getElementById('simBadgeText').textContent = `Vaqt: ${simText}`;
-        document.getElementById('simStatusModal').textContent = settings.simOffsetDays > 0 ? `+${settings.simOffsetDays} kun oldinda` : 'Real vaqt';
-
-        // Stats Calculation
-        let zakazList = [], kuryerList = [], uspList = [], otkazList = [];
-        let sumZakaz = 0, sumKuryer = 0, sumUsp = 0, sumOtkaz = 0;
-        let autoOtkazCount = 0;
-        let uspBiflex = 0, uspDolion = 0;
-
-        monthOrders.forEach(o => {
-          const amt = Number(o.amount) || 0;
-          if (o.status === 'zakaz') { zakazList.push(o); sumZakaz += amt; }
-          else if (o.status === 'kuryer') { kuryerList.push(o); sumKuryer += amt; }
-          else if (o.status === 'usp') {
-            uspList.push(o);
-            sumUsp += amt;
-            uspBiflex += Number(o.biflexQty) || 0;
-            uspDolion += Number(o.dolionQty) || 0;
-          }
-          else if (o.status === 'otkaz') {
-            otkazList.push(o);
-            sumOtkaz += amt;
-            if (o.autoOtkaz) autoOtkazCount++;
-          }
-        });
-
-        // 12% Commission Calculation
-        let earned = 0;
-        let potential = 0;
         const rateDec = (Number(settings.rate) || 12) / 100;
 
-        if (settings.thresholdMode === 'monthly_total') {
-          if (sumUsp >= settings.minAmount) {
-            earned = sumUsp * rateDec;
-          }
-          potential = (sumZakaz + sumKuryer) * rateDec;
-          document.getElementById('monthlyProgressWrap').classList.remove('hidden');
-          const pct = Math.min(100, Math.round((sumUsp / Math.max(1, settings.minAmount)) * 100));
-          document.getElementById('monthlyProgressBar').style.width = pct + '%';
-          const rem = Math.max(0, settings.minAmount - sumUsp);
-          document.getElementById('monthlyProgressHint').textContent = rem > 0
-            ? `Chegara ochilishiga yana ${formatSum(rem)} so‘m Uspeshniy kerak (${pct}%)`
-            : `✅ Oylik chegara bajarildi! Barcha Uspeshniydan ${settings.rate}% hisoblandi.`;
-        } else {
-          document.getElementById('monthlyProgressWrap').classList.add('hidden');
-          uspList.forEach(o => {
-            if ((Number(o.amount) || 0) >= settings.minAmount) earned += (Number(o.amount) || 0) * rateDec;
-          });
-          [...zakazList, ...kuryerList].forEach(o => {
-            if ((Number(o.amount) || 0) >= settings.minAmount) potential += (Number(o.amount) || 0) * rateDec;
-          });
-        }
+        // 15-day buckets for current month
+        const p1Orders = getOrdersForMonthPeriod(monthStr, 'p1');
+        const p2Orders = getOrdersForMonthPeriod(monthStr, 'p2');
+        const p1 = calcBucket(p1Orders, rateDec);
+        const p2 = calcBucket(p2Orders, rateDec);
+        const monthlyEarned = p1.earned + p2.earned;
 
-        // Hero UI Update
-        document.getElementById('monthTitleLabel').textContent = `Oylik sof daromad (${settings.rate}%)`;
-        document.getElementById('earnedSalary').textContent = formatSum(earned);
-        document.getElementById('formulaSummary').textContent = `Narx × ${settings.rate}% • ${formatSum(settings.minAmount)} so‘mdan = ${formatSum(settings.minAmount * rateDec)} so‘m`;
+        document.getElementById('p1CountBadge').textContent = `${p1.uspCount} usp`;
+        document.getElementById('p1EarnedText').textContent = `${formatSum(p1.earned)} so‘m`;
+        document.getElementById('p1SalesText').textContent = `Savdo: ${formatCompact(p1.sales)}`;
+
+        document.getElementById('p2CountBadge').textContent = `${p2.uspCount} usp`;
+        document.getElementById('p2EarnedText').textContent = `${formatSum(p2.earned)} so‘m`;
+        document.getElementById('p2SalesText').textContent = `Savdo: ${formatCompact(p2.sales)}`;
+
+        // Previous month summary
+        const prevStr = getPrevMonthStr(monthStr);
+        const prevP1 = calcBucket(getOrdersForMonthPeriod(prevStr, 'p1'), rateDec);
+        const prevP2 = calcBucket(getOrdersForMonthPeriod(prevStr, 'p2'), rateDec);
+        document.getElementById('prevMonthLabel').textContent = `O‘tgan oy (${prevStr}) oyligi`;
+        document.getElementById('prevMonthDetail').textContent = `1–15: ${formatSum(prevP1.earned)} • 16–oxiri: ${formatSum(prevP2.earned)}`;
+        document.getElementById('prevMonthEarned').textContent = `${formatSum(prevP1.earned + prevP2.earned)} so‘m`;
+
+        // Active period view
+        const viewOrders = getOrdersForMonthPeriod(monthStr, activePeriod);
+        const viewBucket = activePeriod === 'p1' ? p1 : activePeriod === 'p2' ? p2 : { sales: p1.sales + p2.sales, earned: monthlyEarned, uspCount: p1.uspCount + p2.uspCount };
+
+        document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${formatCompact(settings.minAmount)}+`;
+        document.getElementById('simBadgeText').textContent = `Vaqt: ${settings.simOffsetDays > 0 ? '+' + settings.simOffsetDays + ' kun' : 'Real'}`;
+        document.getElementById('simStatusModal').textContent = settings.simOffsetDays > 0 ? `+${settings.simOffsetDays} kun oldinda` : 'Real vaqt';
+
+        document.getElementById('monthTitleLabel').textContent = activePeriod === 'all' ? `Oylik (${monthStr})` : activePeriod === 'p1' ? `1–15 kun (${monthStr})` : `16–oxiri (${monthStr})`;
+        document.getElementById('earnedSalary').textContent = formatSum(viewBucket.earned);
+        document.getElementById('formulaSummary').textContent = `1–15: ${formatSum(p1.earned)} • 16–oxiri: ${formatSum(p2.earned)}`;
+        document.getElementById('activePeriodHint').textContent = activePeriod === 'all' ? 'Jami oylik (15+15 kun)' : activePeriod === 'p1' ? '1–15 kun davri' : '16–oxiri davri';
+
+        // Period UI highlights
+        document.querySelectorAll('.period-box').forEach(b => b.classList.toggle('ring-2', b.dataset.period === activePeriod));
+        document.querySelectorAll('.period-tab').forEach(b => {
+          const on = b.dataset.period === activePeriod;
+          b.className = on ? 'period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#052E26] text-white' : 'period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100';
+        });
+
+        let zakazList = [], kuryerList = [], uspList = [], otkazList = [];
+        let sumZakaz = 0, sumKuryer = 0, sumUsp = 0, sumOtkaz = 0, autoOtkazCount = 0;
+        let uspBiflex = 0, uspDolion = 0, potential = 0;
+
+        viewOrders.forEach(o => {
+          const amt = Number(o.amount) || 0;
+          if (o.status === 'zakaz') { zakazList.push(o); sumZakaz += amt; if (amt >= settings.minAmount) potential += amt * rateDec; }
+          else if (o.status === 'kuryer') { kuryerList.push(o); sumKuryer += amt; if (amt >= settings.minAmount) potential += amt * rateDec; }
+          else if (o.status === 'usp') { uspList.push(o); sumUsp += amt; uspBiflex += Number(o.biflexQty) || 0; uspDolion += Number(o.dolionQty) || 0; }
+          else { otkazList.push(o); sumOtkaz += amt; if (o.autoOtkaz) autoOtkazCount++; }
+        });
+
         document.getElementById('uspBiflexCount').textContent = uspBiflex;
         document.getElementById('uspDolionCount').textContent = uspDolion;
-        document.getElementById('thresholdLabel').textContent = settings.thresholdMode === 'monthly_total'
-          ? `Rejim: Oylik jami ≥ ${formatCompact(settings.minAmount)}`
-          : `Har zakaz ≥ ${formatSum(settings.minAmount)} so‘m`;
         document.getElementById('potentialIncomeText').textContent = `Yo‘lda: +${formatSum(potential)} so‘m`;
 
-        // Conversion Ring
-        const finishedCount = uspList.length + otkazList.length;
-        const convPct = finishedCount > 0 ? Math.round((uspList.length / finishedCount) * 100) : 0;
+        const finished = uspList.length + otkazList.length;
+        const convPct = finished > 0 ? Math.round((uspList.length / finished) * 100) : 0;
         document.getElementById('convPercentText').textContent = convPct + '%';
-        const dashOffset = 113.1 - (113.1 * convPct) / 100;
-        document.getElementById('convCircle').style.strokeDashoffset = dashOffset;
+        document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * convPct) / 100;
 
-        // Pipeline Cards
-        document.getElementById('cntZakaz').textContent = zakazList.length;
-        document.getElementById('sumZakaz').textContent = formatCompact(sumZakaz);
-        document.getElementById('cntKuryer').textContent = kuryerList.length;
-        document.getElementById('sumKuryer').textContent = formatCompact(sumKuryer);
-        document.getElementById('cntUsp').textContent = uspList.length;
-        document.getElementById('sumUsp').textContent = formatCompact(sumUsp);
-        document.getElementById('cntOtkaz').textContent = otkazList.length;
-        document.getElementById('sumOtkaz').textContent = formatCompact(sumOtkaz);
+        document.getElementById('cntZakaz').textContent = zakazList.length; document.getElementById('sumZakaz').textContent = formatCompact(sumZakaz);
+        document.getElementById('cntKuryer').textContent = kuryerList.length; document.getElementById('sumKuryer').textContent = formatCompact(sumKuryer);
+        document.getElementById('cntUsp').textContent = uspList.length; document.getElementById('sumUsp').textContent = formatCompact(sumUsp);
+        document.getElementById('cntOtkaz').textContent = otkazList.length; document.getElementById('sumOtkaz').textContent = formatCompact(sumOtkaz);
         document.getElementById('subOtkaz').textContent = `${autoOtkazCount} avto`;
 
-        // Active Tab Styling
         document.querySelectorAll('.filter-tab').forEach(btn => {
-          const isMatch = btn.dataset.filter === activeFilter;
-          btn.className = isMatch
-            ? 'filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all bg-slate-900 text-white shadow-sm'
-            : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200';
+          const on = btn.dataset.filter === activeFilter;
+          btn.className = on ? 'filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-sm' : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200';
         });
 
-        document.querySelectorAll('.pipe-card').forEach(card => {
-          if (card.dataset.filter === activeFilter) {
-            card.classList.add('ring-2', 'ring-emerald-500', 'border-emerald-400');
-          } else {
-            card.classList.remove('ring-2', 'ring-emerald-500', 'border-emerald-400');
-          }
-        });
-
-        // Filter & Sort List
-        let filtered = monthOrders.filter(o => {
+        let filtered = viewOrders.filter(o => {
           if (activeFilter !== 'all' && o.status !== activeFilter) return false;
           if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase();
-            const hay = `${o.clientName} ${o.clientPhone} ${o.note || ''} ${o.biflexQty > 0 ? 'biflex' : ''} ${o.dolionQty > 0 ? 'dolion' : ''}`.toLowerCase();
-            return hay.includes(q);
+            return `${o.clientName} ${o.clientPhone} ${o.note || ''}`.toLowerCase().includes(q);
           }
           return true;
-        });
-
-        filtered.sort((a, b) => b.createdAt - a.createdAt);
+        }).sort((a, b) => b.createdAt - a.createdAt);
 
         const listEl = document.getElementById('ordersList');
         const emptyEl = document.getElementById('emptyState');
-
-        if (filtered.length === 0) {
-          listEl.innerHTML = '';
-          emptyEl.classList.remove('hidden');
-          return;
-        }
+        if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
         emptyEl.classList.add('hidden');
-
         listEl.innerHTML = filtered.map(o => renderOrderCard(o, now, rateDec)).join('');
       }
 
       function renderOrderCard(o, now, rateDec) {
         const amt = Number(o.amount) || 0;
-        const eligible = settings.thresholdMode === 'monthly_total' ? true : amt >= settings.minAmount;
-        const comm = eligible ? amt * rateDec : 0;
-
-        let badgeHtml = '', timerBannerHtml = '', actionsHtml = '';
-        const created = o.createdAt;
-        const courierAt = o.courierAt || (created + DAY_MS);
+        const comm = amt >= settings.minAmount ? amt * rateDec : 0;
+        const dayBucket = new Date(o.createdAt).getDate() <= 15 ? '1–15' : '16–oxiri';
+        let badge = '', timer = '', actions = '';
 
         if (o.status === 'zakaz') {
-          const leftMs = Math.max(0, (created + DAY_MS) - now);
-          const pct = Math.min(100, Math.max(5, Math.round(((now - created) / DAY_MS) * 100)));
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">🆕 Zakaz</span>`;
-          timerBannerHtml = `
-            <div class="mt-2.5 bg-sky-50/90 border border-sky-200/80 rounded-2xl p-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold text-sky-900">
-                <span>1-bosqich • Kuryerga o‘tishiga:</span>
-                <span>⏳ ${formatCountdown(leftMs)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-sky-200/70 rounded-full overflow-hidden mt-1.5">
-                <div class="h-full bg-sky-500 rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>`;
-          actionsHtml = `
-            <button type="button" data-action="to_kuryer" data-id="${o.id}" class="btn-press flex-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 py-2 rounded-xl text-[11px] font-extrabold">🚚 Kuryerga</button>
-            <button type="button" data-action="to_usp" data-id="${o.id}" class="btn-press flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-[11px] font-extrabold shadow-sm">✅ Uspeshniy</button>
-            <button type="button" data-action="to_otkaz" data-id="${o.id}" class="btn-press px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-2 rounded-xl text-[11px] font-extrabold">✕</button>`;
+          const left = Math.max(0, (o.createdAt + DAY_MS) - now);
+          badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">🆕 Zakaz</span>`;
+          timer = `<div class="mt-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-sky-900"><span>Kuryerga:</span><span>⏳ ${formatCountdown(left)}</span></div>`;
+          actions = `<button data-action="to_kuryer" data-id="${o.id}" class="flex-1 bg-amber-50 text-amber-800 border border-amber-200 py-2 rounded-xl text-[11px] font-extrabold">🚚 Kuryer</button><button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-[11px] font-extrabold">✅ Usp</button><button data-action="to_otkaz" data-id="${o.id}" class="px-3 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-[11px] font-extrabold">✕</button>`;
         } else if (o.status === 'kuryer') {
-          const baseTime = settings.otkazBase === 'from_created' ? created : courierAt;
-          const totalWindow = 3 * DAY_MS;
-          const leftMs = Math.max(0, (baseTime + totalWindow) - now);
-          const pct = Math.min(100, Math.max(5, Math.round(((now - baseTime) / totalWindow) * 100)));
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">🚚 Kuryerda</span>`;
-          timerBannerHtml = `
-            <div class="mt-2.5 bg-amber-50/90 border border-amber-200/80 rounded-2xl p-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold text-amber-950">
-                <span>2-bosqich • Avtomat otkazgacha:</span>
-                <span>⏳ ${formatCountdown(leftMs)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-amber-200/70 rounded-full overflow-hidden mt-1.5">
-                <div class="h-full bg-amber-500 rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>`;
-          actionsHtml = `
-            <button type="button" data-action="to_usp" data-id="${o.id}" class="btn-press flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-extrabold shadow-sm">✅ Uspeshniy (+${formatCompact(comm)})</button>
-            <button type="button" data-action="to_otkaz" data-id="${o.id}" class="btn-press flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-2.5 rounded-xl text-xs font-extrabold">❌ Otkaz</button>`;
+          const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS);
+          const left = Math.max(0, (base + 3 * DAY_MS) - now);
+          badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">🚚 Kuryerda</span>`;
+          timer = `<div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-amber-950"><span>Avto-otkazgacha:</span><span>⏳ ${formatCountdown(left)}</span></div>`;
+          actions = `<button data-action="to_usp" data-id="${o.id}" class="flex-[2] bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold">✅ Usp (+${formatCompact(comm)})</button><button data-action="to_otkaz" data-id="${o.id}" class="flex-1 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-xs font-extrabold">❌ Otkaz</button>`;
         } else if (o.status === 'usp') {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✅ Uspeshniy</span>`;
-          timerBannerHtml = `
-            <div class="mt-2.5 bg-emerald-50 border border-emerald-200/80 rounded-2xl px-3 py-2 flex items-center justify-between text-[11px]">
-              <span class="font-bold text-emerald-900">Hisoblangan ulush (${settings.rate}%):</span>
-              <span class="font-extrabold text-emerald-700">${eligible ? '+' + formatSum(comm) + ' so‘m' : 'Chegaraga yetmagan (0)'}</span>
-            </div>`;
-          actionsHtml = `
-            <button type="button" data-action="restore_kuryer" data-id="${o.id}" class="btn-press flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">↩️ Kuryerga qaytarish</button>`;
+          badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✅ Uspeshniy</span>`;
+          timer = `<div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-emerald-900"><span>Ulush (${settings.rate}%):</span><span>+${formatSum(comm)} so‘m</span></div>`;
+          actions = `<button data-action="restore_kuryer" data-id="${o.id}" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">↩️ Kuryerga qaytarish</button>`;
         } else {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">${o.autoOtkaz ? '⏰ Avto-Otkaz' : '❌ Otkaz'}</span>`;
-          timerBannerHtml = `
-            <div class="mt-2.5 bg-rose-50 border border-rose-200/80 rounded-2xl px-3 py-2 text-[11px] font-semibold text-rose-800">
-              Sabab: <b>${escapeHtml(o.otkazReason || 'Ko‘rsatilmagan')}</b>
-            </div>`;
-          actionsHtml = `
-            <button type="button" data-action="restore_zakaz" data-id="${o.id}" class="btn-press flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">🔄 Yangi zakazga tiklash</button>
-            <button type="button" data-action="to_usp" data-id="${o.id}" class="btn-press flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-2 rounded-xl text-[11px] font-extrabold">✅ Uspeshniy qilish</button>`;
+          badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">${o.autoOtkaz ? '⏰ Avto-Otkaz' : '❌ Otkaz'}</span>`;
+          timer = `<div class="mt-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-rose-800">Sabab: <b>${escapeHtml(o.otkazReason || '')}</b></div>`;
+          actions = `<button data-action="restore_zakaz" data-id="${o.id}" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">🔄 Tiklash</button><button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-200 py-2 rounded-xl text-[11px] font-extrabold">✅ Usp</button>`;
         }
-
-        const productsHtml = [
-          o.biflexQty > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">Biflex Pro ×${o.biflexQty}</span>` : '',
-          o.dolionQty > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold">Dolion Gel ×${o.dolionQty}</span>` : ''
-        ].filter(Boolean).join(' ');
 
         return `
           <article class="bg-white rounded-[24px] p-4 border border-slate-200/80 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(o.clientName)}</h4>
-                  ${badgeHtml}
+                  ${badge}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${dayBucket}</span>
                 </div>
-                <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500 font-semibold">
-                  <a href="tel:${escapeHtml(o.clientPhone)}" class="text-emerald-700 font-bold hover:underline">${escapeHtml(o.clientPhone)}</a>
-                  <span>•</span>
-                  <span>${formatDateTime(o.createdAt)}</span>
-                </div>
+                <div class="text-[11px] text-slate-500 font-semibold mt-1">${escapeHtml(o.clientPhone)} • ${formatDateTime(o.createdAt)}</div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-sm font-extrabold text-slate-900">${formatSum(amt)} <span class="text-[10px] font-bold text-slate-400">so‘m</span></p>
-                <div class="flex items-center justify-end gap-1 mt-1">
-                  <button type="button" data-action="copy_sms" data-id="${o.id}" title="Tasdiq SMS nusxalash" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center text-xs">💬</button>
-                  <button type="button" data-action="edit" data-id="${o.id}" title="Tahrirlash" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 flex items-center justify-center text-xs">✏️</button>
-                  <button type="button" data-action="delete" data-id="${o.id}" title="O‘chirish" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center text-xs">🗑️</button>
+                <p class="text-sm font-extrabold text-slate-900">${formatSum(amt)} <span class="text-[10px] text-slate-400">so‘m</span></p>
+                <div class="flex justify-end gap-1 mt-1">
+                  <button data-action="edit" data-id="${o.id}" class="w-7 h-7 rounded-lg bg-slate-100 text-xs">✏️</button>
+                  <button data-action="delete" data-id="${o.id}" class="w-7 h-7 rounded-lg bg-slate-100 text-xs">🗑️</button>
                 </div>
               </div>
             </div>
-
-            <div class="flex items-center gap-1.5 flex-wrap mt-2.5">
-              ${productsHtml}
-              ${o.note ? `<span class="text-[11px] text-slate-500 font-medium truncate">• ${escapeHtml(o.note)}</span>` : ''}
+            <div class="flex gap-1.5 flex-wrap mt-2">
+              ${o.biflexQty > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">Biflex Pro ×${o.biflexQty}</span>` : ''}
+              ${o.dolionQty > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold">Dolion Gel ×${o.dolionQty}</span>` : ''}
             </div>
-
-            ${timerBannerHtml}
-
-            <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-100">
-              ${actionsHtml}
-            </div>
+            ${timer}
+            <div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-100">${actions}</div>
           </article>`;
       }
 
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      }
-
-      // Form Helpers
       function updateFormCalculations() {
         document.getElementById('biflexQtyText').textContent = formBiflex;
         document.getElementById('dolionQtyText').textContent = formDolion;
         document.getElementById('unitPriceDisplay').textContent = formatSum(settings.unitPrice);
         document.getElementById('formRateLabel').textContent = settings.rate;
-
-        if (!customPriceTouched) {
-          const totalUnits = Math.max(1, formBiflex + formDolion);
-          const autoTotal = totalUnits * settings.unitPrice;
-          document.getElementById('orderAmountInput').value = formatSum(autoTotal);
-        }
-
-        const rawAmt = Number(document.getElementById('orderAmountInput').value.replace(/\D/g, '')) || 0;
-        const rateDec = (Number(settings.rate) || 12) / 100;
-        const isEligible = settings.thresholdMode === 'monthly_total' ? true : rawAmt >= settings.minAmount;
-        const comm = isEligible ? rawAmt * rateDec : 0;
-
+        if (!customPriceTouched) document.getElementById('orderAmountInput').value = formatSum(Math.max(1, formBiflex + formDolion) * settings.unitPrice);
+        const amt = Number(document.getElementById('orderAmountInput').value.replace(/\D/g, '')) || 0;
+        const comm = amt >= settings.minAmount ? amt * ((Number(settings.rate) || 12) / 100) : 0;
         document.getElementById('formCommissionPreview').textContent = `+${formatSum(comm)} so‘m`;
-        const warnEl = document.getElementById('formThresholdWarn');
-        if (settings.thresholdMode === 'per_order' && rawAmt > 0 && rawAmt < settings.minAmount) {
-          warnEl.classList.remove('hidden');
-        } else {
-          warnEl.classList.add('hidden');
-        }
+        document.getElementById('formThresholdWarn').classList.toggle('hidden', !(amt > 0 && amt < settings.minAmount));
       }
 
       function openOrderModal(orderToEdit = null) {
-        const modal = document.getElementById('orderModal');
         document.getElementById('repeatOtkazAlert').classList.add('hidden');
-
         if (orderToEdit) {
-          document.getElementById('modalTitle').textContent = 'Zakazni tahrirlash';
+          document.getElementById('modalTitle').textContent = 'Tahrirlash';
           document.getElementById('editOrderId').value = orderToEdit.id;
-          formBiflex = Number(orderToEdit.biflexQty) || 0;
-          formDolion = Number(orderToEdit.dolionQty) || 0;
-          customPriceTouched = true;
+          formBiflex = Number(orderToEdit.biflexQty) || 0; formDolion = Number(orderToEdit.dolionQty) || 0; customPriceTouched = true;
           document.getElementById('orderAmountInput').value = formatSum(orderToEdit.amount);
           document.getElementById('clientNameInput').value = orderToEdit.clientName;
           document.getElementById('clientPhoneInput').value = orderToEdit.clientPhone;
           document.getElementById('orderDateTimeInput').value = toLocalInputString(orderToEdit.createdAt);
           document.getElementById('orderNoteInput').value = orderToEdit.note || '';
         } else {
-          document.getElementById('modalTitle').textContent = 'Yangi zakaz kiritish';
+          document.getElementById('modalTitle').textContent = 'Yangi zakaz';
           document.getElementById('editOrderId').value = '';
-          formBiflex = 1;
-          formDolion = 0;
-          customPriceTouched = false;
+          formBiflex = 1; formDolion = 0; customPriceTouched = false;
           document.getElementById('clientNameInput').value = '';
           document.getElementById('clientPhoneInput').value = '+998 ';
           document.getElementById('orderDateTimeInput').value = toLocalInputString(getNowMs());
           document.getElementById('orderNoteInput').value = '';
         }
-
         updateFormCalculations();
-        modal.classList.remove('hidden');
+        document.getElementById('orderModal').classList.remove('hidden');
       }
 
-      function checkRepeatOtkaz(phoneVal) {
-        const cleaned = cleanPhone(phoneVal);
-        const alertEl = document.getElementById('repeatOtkazAlert');
-        if (cleaned.length < 7) {
-          alertEl.classList.add('hidden');
-          return;
-        }
-        const prevOtkaz = orders.filter(o => o.status === 'otkaz' && cleanPhone(o.clientPhone) === cleaned);
-        if (prevOtkaz.length > 0) {
-          alertEl.innerHTML = `⚠️ Diqqat! Bu raqam egasi (<b>${escapeHtml(prevOtkaz[0].clientName)}</b>) avval <b>${prevOtkaz.length} marta otkaz</b> qilgan (${escapeHtml(prevOtkaz[0].otkazReason || '')}). Yuborishdan oldin qo‘ng‘iroq qilib tasdiqlating!`;
-          alertEl.classList.remove('hidden');
-        } else {
-          alertEl.classList.add('hidden');
-        }
-      }
-
-      // Event Listeners
+      document.querySelectorAll('.period-box, .period-tab').forEach(el => el.addEventListener('click', () => { activePeriod = el.dataset.period; renderAll(); }));
+      document.getElementById('btnJumpPrevMonth').addEventListener('click', () => { document.getElementById('monthPicker').value = getPrevMonthStr(getSelectedMonth()); activePeriod = 'all'; renderAll(); });
       document.getElementById('btnOpenAdd').addEventListener('click', () => openOrderModal());
       document.getElementById('btnEmptyAdd').addEventListener('click', () => openOrderModal());
       document.getElementById('btnCloseOrderModal').addEventListener('click', () => document.getElementById('orderModal').classList.add('hidden'));
-
       document.getElementById('btnBiflexPlus').addEventListener('click', () => { formBiflex++; updateFormCalculations(); });
-      document.getElementById('btnBiflexMinus').addEventListener('click', () => { if (formBiflex > 0 && (formBiflex + formDolion > 1)) { formBiflex--; updateFormCalculations(); } });
+      document.getElementById('btnBiflexMinus').addEventListener('click', () => { if (formBiflex > 0 && formBiflex + formDolion > 1) { formBiflex--; updateFormCalculations(); } });
       document.getElementById('btnDolionPlus').addEventListener('click', () => { formDolion++; updateFormCalculations(); });
-      document.getElementById('btnDolionMinus').addEventListener('click', () => { if (formDolion > 0 && (formBiflex + formDolion > 1)) { formDolion--; updateFormCalculations(); } });
+      document.getElementById('btnDolionMinus').addEventListener('click', () => { if (formDolion > 0 && formBiflex + formDolion > 1) { formDolion--; updateFormCalculations(); } });
       document.getElementById('btnComboPreset').addEventListener('click', () => { formBiflex = 1; formDolion = 1; customPriceTouched = false; updateFormCalculations(); });
-
-      document.getElementById('orderAmountInput').addEventListener('input', e => {
-        customPriceTouched = true;
-        const digits = e.target.value.replace(/\D/g, '');
-        e.target.value = digits ? formatSum(Number(digits)) : '';
-        updateFormCalculations();
+      document.getElementById('btnResetCalcPrice').addEventListener('click', () => { customPriceTouched = false; updateFormCalculations(); });
+      document.getElementById('orderAmountInput').addEventListener('input', e => { customPriceTouched = true; const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? formatSum(Number(d)) : ''; updateFormCalculations(); });
+      document.getElementById('clientPhoneInput').addEventListener('input', e => {
+        const c = cleanPhone(e.target.value);
+        const el = document.getElementById('repeatOtkazAlert');
+        if (c.length < 7) { el.classList.add('hidden'); return; }
+        const prev = orders.filter(o => o.status === 'otkaz' && cleanPhone(o.clientPhone) === c);
+        if (prev.length) { el.innerHTML = `⚠️ Bu raqam avval <b>${prev.length} marta otkaz</b> qilgan.`; el.classList.remove('hidden'); } else el.classList.add('hidden');
       });
-
-      document.getElementById('btnResetCalcPrice').addEventListener('click', () => {
-        customPriceTouched = false;
-        updateFormCalculations();
-      });
-
-      document.getElementById('clientPhoneInput').addEventListener('input', e => checkRepeatOtkaz(e.target.value));
 
       document.getElementById('orderForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -1007,299 +811,93 @@
         const clientName = document.getElementById('clientNameInput').value.trim();
         const clientPhone = document.getElementById('clientPhoneInput').value.trim();
         const note = document.getElementById('orderNoteInput').value.trim();
-        const dtVal = document.getElementById('orderDateTimeInput').value;
-        const createdAt = dtVal ? new Date(dtVal).getTime() : getNowMs();
-
-        if (!clientName || !clientPhone || amount <= 0) {
-          showToast('Iltimos, barcha maydonlarni to‘ldiring');
-          return;
-        }
+        const createdAt = new Date(document.getElementById('orderDateTimeInput').value || getNowMs()).getTime();
+        if (!clientName || !clientPhone || amount <= 0) return;
 
         if (editId) {
-          const idx = orders.findIndex(o => o.id === editId);
-          if (idx !== -1) {
-            orders[idx] = {
-              ...orders[idx],
-              biflexQty: formBiflex,
-              dolionQty: formDolion,
-              amount,
-              clientName,
-              clientPhone,
-              note,
-              createdAt,
-              courierAt: createdAt + DAY_MS
-            };
-            showToast('✅ Zakaz yangilandi');
-          }
+          const i = orders.findIndex(o => o.id === editId);
+          if (i !== -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt, courierAt: createdAt + DAY_MS };
+          showToast('✅ Yangilandi');
         } else {
-          orders.unshift({
-            id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            biflexQty: formBiflex,
-            dolionQty: formDolion,
-            amount,
-            clientName,
-            clientPhone,
-            note,
-            status: 'zakaz',
-            createdAt,
-            courierAt: createdAt + DAY_MS,
-            autoOtkaz: false,
-            otkazReason: ''
-          });
-          showToast('🆕 Yangi zakaz qo‘shildi');
+          orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS, autoOtkaz: false, otkazReason: '' });
+          showToast('🆕 Qo‘shildi');
         }
-
-        saveOrders();
-        document.getElementById('orderModal').classList.add('hidden');
-        renderAll();
+        saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll();
       });
 
-      // Delegated Card Actions
       document.getElementById('ordersList').addEventListener('click', e => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
-        const action = btn.dataset.action;
-        const id = btn.dataset.id;
-        const order = orders.find(o => o.id === id);
-        if (!order) return;
-
-        if (action === 'to_kuryer') {
-          order.status = 'kuryer';
-          order.courierAt = getNowMs();
-          saveOrders();
-          renderAll();
-          showToast('🚚 Zakaz kuryerga o‘tkazildi');
-        } else if (action === 'to_usp') {
-          order.status = 'usp';
-          order.autoOtkaz = false;
-          order.closedAt = getNowMs();
-          saveOrders();
-          renderAll();
-          launchConfetti();
-          showToast('🎉 Tabriklaymiz! Uspeshniy qo‘shildi');
-        } else if (action === 'to_otkaz') {
-          pendingOtkazId = id;
-          document.getElementById('otkazClientSubtitle').textContent = `${order.clientName} • ${formatSum(order.amount)} so‘m`;
-          document.getElementById('customReasonInput').value = '';
-          document.getElementById('otkazModal').classList.remove('hidden');
-        } else if (action === 'restore_kuryer') {
-          order.status = 'kuryer';
-          order.courierAt = getNowMs();
-          saveOrders();
-          renderAll();
-          showToast('↩️ Kuryer holatiga qaytarildi');
-        } else if (action === 'restore_zakaz') {
-          order.status = 'zakaz';
-          order.createdAt = getNowMs();
-          order.courierAt = order.createdAt + DAY_MS;
-          order.autoOtkaz = false;
-          order.otkazReason = '';
-          saveOrders();
-          renderAll();
-          showToast('🔄 Yangi zakaz sifatida tiklandi');
-        } else if (action === 'edit') {
-          openOrderModal(order);
-        } else if (action === 'delete') {
-          pendingDeleteId = id;
-          document.getElementById('deleteModalDesc').textContent = `${order.clientName} (${formatSum(order.amount)} so‘m) zakazi butunlay o‘chiriladi.`;
-          document.getElementById('deleteModal').classList.remove('hidden');
-        } else if (action === 'copy_sms') {
-          const items = [
-            order.biflexQty > 0 ? `Biflex Pro (${order.biflexQty} ta)` : '',
-            order.dolionQty > 0 ? `Dolion Gel (${order.dolionQty} ta)` : ''
-          ].filter(Boolean).join(' va ');
-          const sms = `Assalomu alaykum, ${order.clientName}! Shifofordan buyurtmangiz: ${items}, jami ${formatSum(order.amount)} so‘m. Yetkazib berishga tayyormiz, qabul qilasizmi?`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(sms).then(() => showToast('💬 Tasdiq SMS matni nusxalandi!'));
-          } else {
-            showToast('💬 Matn tayyorlandi');
-          }
-        }
+        const o = orders.find(x => x.id === btn.dataset.id);
+        if (!o) return;
+        const act = btn.dataset.action;
+        if (act === 'to_kuryer') { o.status = 'kuryer'; o.courierAt = getNowMs(); saveOrders(); renderAll(); showToast('🚚 Kuryerda'); }
+        else if (act === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; saveOrders(); renderAll(); launchConfetti(); showToast('🎉 Uspeshniy'); }
+        else if (act === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${formatSum(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); }
+        else if (act === 'restore_kuryer') { o.status = 'kuryer'; o.courierAt = getNowMs(); saveOrders(); renderAll(); }
+        else if (act === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNowMs(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); }
+        else if (act === 'edit') openOrderModal(o);
+        else if (act === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = `${o.clientName} zakazi o‘chiriladi.`; document.getElementById('deleteModal').classList.remove('hidden'); }
       });
 
-      // Otkaz Modal Handlers
       document.getElementById('btnCloseOtkazModal').addEventListener('click', () => document.getElementById('otkazModal').classList.add('hidden'));
-      document.querySelectorAll('.reason-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyManualOtkaz(btn.dataset.reason));
-      });
-      document.getElementById('btnSaveCustomReason').addEventListener('click', () => {
-        const val = document.getElementById('customReasonInput').value.trim() || 'Qo‘lda otkaz qilindi';
-        applyManualOtkaz(val);
-      });
+      document.querySelectorAll('.reason-btn').forEach(b => b.addEventListener('click', () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); }));
+      document.getElementById('btnSaveCustomReason').addEventListener('click', () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Otkaz'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
 
-      function applyManualOtkaz(reason) {
-        if (!pendingOtkazId) return;
-        const order = orders.find(o => o.id === pendingOtkazId);
-        if (order) {
-          order.status = 'otkaz';
-          order.autoOtkaz = false;
-          order.otkazReason = reason;
-          order.closedAt = getNowMs();
-          saveOrders();
-          renderAll();
-          showToast('❌ Zakaz otkazga o‘tkazildi');
-        }
-        pendingOtkazId = null;
-        document.getElementById('otkazModal').classList.add('hidden');
-      }
-
-      // Delete Modal Handlers
       document.getElementById('btnCancelDelete').addEventListener('click', () => document.getElementById('deleteModal').classList.add('hidden'));
-      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
-        if (pendingDeleteId) {
-          orders = orders.filter(o => o.id !== pendingDeleteId);
-          saveOrders();
-          renderAll();
-          showToast('🗑️ Zakaz o‘chirildi');
-        }
-        pendingDeleteId = null;
-        document.getElementById('deleteModal').classList.add('hidden');
-      });
+      document.getElementById('btnConfirmDelete').addEventListener('click', () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); });
 
-      // Settings & Simulation Handlers
-      function openSettingsModal() {
+      function openSettings() {
         document.getElementById('setRateInput').value = settings.rate;
         document.getElementById('setUnitPriceInput').value = settings.unitPrice;
         document.getElementById('setMinAmountInput').value = settings.minAmount;
         document.getElementById('setOtkazBaseSelect').value = settings.otkazBase;
-        document.querySelectorAll('input[name="thresholdMode"]').forEach(r => {
-          r.checked = r.value === settings.thresholdMode;
-        });
         document.getElementById('settingsModal').classList.remove('hidden');
       }
-
-      document.getElementById('btnSettings').addEventListener('click', openSettingsModal);
-      document.getElementById('btnRulesPill').addEventListener('click', openSettingsModal);
-      document.getElementById('btnSimFloat').addEventListener('click', openSettingsModal);
+      document.getElementById('btnSettings').addEventListener('click', openSettings);
+      document.getElementById('btnRulesPill').addEventListener('click', openSettings);
+      document.getElementById('btnSimFloat').addEventListener('click', openSettings);
       document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-
       document.getElementById('btnSaveSettings').addEventListener('click', () => {
         settings.rate = Math.max(1, Math.min(100, Number(document.getElementById('setRateInput').value) || 12));
         settings.unitPrice = Math.max(1000, Number(document.getElementById('setUnitPriceInput').value) || 750000);
         settings.minAmount = Math.max(0, Number(document.getElementById('setMinAmountInput').value) || 750000);
         settings.otkazBase = document.getElementById('setOtkazBaseSelect').value;
-        const checkedRadio = document.querySelector('input[name="thresholdMode"]:checked');
-        if (checkedRadio) settings.thresholdMode = checkedRadio.value;
-        saveSettings();
-        document.getElementById('settingsModal').classList.add('hidden');
-        renderAll();
-        showToast('⚙️ Sozlamalar saqlandi');
+        saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); showToast('⚙️ Saqlandi');
       });
+      document.getElementById('btnSimPlus1Day').addEventListener('click', () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); });
+      document.getElementById('btnSimPlus3Days').addEventListener('click', () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); });
+      document.getElementById('btnSimReset').addEventListener('click', () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); });
 
-      document.getElementById('btnSimPlus1Day').addEventListener('click', () => {
-        settings.simOffsetDays = (settings.simOffsetDays || 0) + 1;
-        saveSettings();
-        renderAll();
-        showToast(`⏩ Vaqt +1 kun surildi (jami +${settings.simOffsetDays} kun)`);
-      });
-
-      document.getElementById('btnSimPlus3Days').addEventListener('click', () => {
-        settings.simOffsetDays = (settings.simOffsetDays || 0) + 3;
-        saveSettings();
-        renderAll();
-        showToast(`⏩ Vaqt +3 kun surildi (jami +${settings.simOffsetDays} kun)`);
-      });
-
-      document.getElementById('btnSimReset').addEventListener('click', () => {
-        settings.simOffsetDays = 0;
-        saveSettings();
-        renderAll();
-        showToast('🕒 Real vaqtga qaytarildi');
-      });
-
-      // Filters & Search
-      document.querySelectorAll('.filter-tab, .pipe-card').forEach(el => {
-        el.addEventListener('click', () => {
-          activeFilter = el.dataset.filter;
-          renderAll();
-        });
-      });
-
-      document.getElementById('searchInput').addEventListener('input', e => {
-        searchQuery = e.target.value;
-        document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery);
-        renderAll();
-      });
-
-      document.getElementById('btnClearSearch').addEventListener('click', () => {
-        searchQuery = '';
-        document.getElementById('searchInput').value = '';
-        document.getElementById('btnClearSearch').classList.add('hidden');
-        renderAll();
-      });
-
+      document.querySelectorAll('.filter-tab, .pipe-card').forEach(el => el.addEventListener('click', () => { activeFilter = el.dataset.filter; renderAll(); }));
+      document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery); renderAll(); });
+      document.getElementById('btnClearSearch').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('btnClearSearch').classList.add('hidden'); renderAll(); });
       document.getElementById('monthPicker').addEventListener('change', renderAll);
 
-      // Export CSV & JSON Backup
       document.getElementById('btnExportCsv').addEventListener('click', () => {
-        const monthStr = getSelectedMonth();
-        const list = getMonthOrders(monthStr);
-        if (!list.length) { showToast('Eksport uchun zakaz yo‘q'); return; }
-        const header = ['Sana', 'Mijoz', 'Telefon', 'Biflex Pro', 'Dolion Gel', 'Summa', 'Holat', 'Sabab/Izoh'];
-        const rows = list.map(o => [
-          formatDateTime(o.createdAt),
-          `"${(o.clientName || '').replace(/"/g, '""')}"`,
-          `"${o.clientPhone || ''}"`,
-          o.biflexQty || 0,
-          o.dolionQty || 0,
-          o.amount || 0,
-          o.status,
-          `"${(o.otkazReason || o.note || '').replace(/"/g, '""')}"`
-        ]);
-        const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
-        downloadFile(csv, `shifofor_${monthStr}.csv`, 'text/csv;charset=utf-8;');
-        showToast('📊 Excel (CSV) yuklab olindi');
+        const list = getOrdersForMonthPeriod(getSelectedMonth(), activePeriod);
+        if (!list.length) return showToast('Zakaz yo‘q');
+        const rows = list.map(o => [formatDateTime(o.createdAt), `"${o.clientName}"`, `"${o.clientPhone}"`, o.biflexQty || 0, o.dolionQty || 0, o.amount || 0, o.status].join(','));
+        downloadFile('\uFEFF' + ['Sana,Mijoz,Telefon,Biflex Pro,Dolion Gel,Summa,Holat', ...rows].join('\n'), `shifofor_${getSelectedMonth()}_${activePeriod}.csv`, 'text/csv;charset=utf-8;');
       });
-
       document.getElementById('btnBackupJson').addEventListener('click', () => {
-        const payload = JSON.stringify({ settings, orders, exportedAt: new Date().toISOString() }, null, 2);
-        downloadFile(payload, `shifofor_zaxira_${getSelectedMonth()}.json`, 'application/json');
-        showToast('💾 Zaxira fayl saqlandi');
+        downloadFile(JSON.stringify({ settings, orders }, null, 2), `shifofor_zaxira_${getSelectedMonth()}.json`, 'application/json');
       });
-
       document.getElementById('importJsonInput').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (Array.isArray(parsed.orders)) {
-              orders = parsed.orders;
-              if (parsed.settings) settings = { ...defaultSettings, ...parsed.settings };
-              saveOrders();
-              saveSettings();
-              renderAll();
-              document.getElementById('settingsModal').classList.add('hidden');
-              showToast('✅ Zaxira muvaffaqiyatli tiklandi');
-            } else {
-              showToast('❌ Noto‘g‘ri zaxira fayl');
-            }
-          } catch {
-            showToast('❌ Faylni o‘qishda xatolik');
-          }
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.orders)) { orders = p.orders; saveOrders(); renderAll(); showToast('✅ Tiklandi'); } } catch {}
         };
-        reader.readAsText(file);
+        r.readAsText(f);
       });
-
       function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click();
       }
 
-      // Live Background Timers
       setInterval(renderAll, 15000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
       window.addEventListener('focus', renderAll);
-
-      // Initial Boot
       renderAll();
     })();
   </script>
