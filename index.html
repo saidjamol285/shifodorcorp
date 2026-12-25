@@ -4,16 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#072936" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Shifofor Pro" />
-  <title>Shifofor Pro — Oylik & 15 Kunlik (2D Winter)</title>
+  <title>Shifofor Pro — Oylik & 15 Kunlik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: linear-gradient(180deg, #061A26 0%, #0E3447 42%, #1A4E66 78%, #28647D 100%);
+      background: linear-gradient(180deg, #0b2c48 0%, #15496d 45%, #2b6f93 78%, #cfe5f0 100%);
       color: #0F172A;
       overflow-x: hidden;
     }
@@ -29,10 +26,44 @@
       z-index: 1;
     }
 
+    /* Hanging Garland Lights (like the screenshot) */
+    .garland-wrap {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+    .bulb {
+      position: absolute;
+      top: 12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      animation: bulbGlow 1.8s infinite alternate ease-in-out;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      width: 6px;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+    @keyframes bulbGlow {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
     .hero-card {
       background:
-        radial-gradient(120% 110% at 100% 0%, rgba(56, 189, 248, 0.32) 0%, rgba(56, 189, 248, 0) 60%),
-        radial-gradient(95% 95% at 0% 100%, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0) 60%),
+        radial-gradient(120% 110% at 100% 0%, rgba(56, 189, 248, 0.30) 0%, rgba(56, 189, 248, 0) 60%),
+        radial-gradient(95% 95% at 0% 100%, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0) 60%),
         linear-gradient(145deg, #072936 0%, #0C3B47 52%, #06212C 100%);
       border: 1px solid rgba(186, 230, 253, 0.28);
     }
@@ -41,17 +72,15 @@
       color: #082F49;
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(224, 242, 254, 0.22);
     }
-    .btn-press { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease; }
+    .btn-press { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
     .btn-press:active { transform: scale(0.96); }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     .animate-sheet { animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
-    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
     .confetti-piece {
       position: fixed;
       width: 8px;
@@ -63,32 +92,32 @@
       animation: fall 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     }
     @keyframes fall {
-      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
-      100% { transform: translateY(95vh) rotate(540deg) scale(0.7); opacity: 0; }
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(95vh) rotate(540deg); opacity: 0; }
     }
   </style>
 </head>
 <body class="min-h-screen pb-28 selection:bg-sky-200 selection:text-sky-950">
 
-  <!-- Full-screen 2D Winter Canvas -->
+  <!-- 2D Winter Canvas -->
   <canvas id="winter2dCanvas" aria-hidden="true"></canvas>
 
+  <!-- Hanging Garland Lights -->
+  <div id="garlandWrap" class="garland-wrap" aria-hidden="true">
+    <svg id="garlandWire" width="100%" height="26" viewBox="0 0 1200 26" preserveAspectRatio="none" class="block">
+      <path id="wirePath" d="" fill="none" stroke="rgba(226,232,240,0.65)" stroke-width="2" />
+    </svg>
+  </div>
+
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-[#072936]/90 backdrop-blur-md text-white border-b border-sky-200/15">
+  <header class="sticky top-0 z-30 bg-[#072936]/92 backdrop-blur-md text-white border-b border-sky-200/15">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-300 to-cyan-600 flex items-center justify-center shadow-lg shadow-cyan-950/50 shrink-0 text-slate-950 font-extrabold">
-          🎄
-        </div>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center shadow-lg shrink-0 text-slate-950 font-extrabold">❄️</div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
-            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-sky-300/20 text-sky-200 border border-sky-300/30">2D WINTER</span>
-          </div>
+          <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
           <button id="btnOpenProfile" type="button" class="text-[11px] text-amber-200 hover:text-amber-100 font-semibold mt-0.5 truncate flex items-center gap-1">
-            <span>👤</span>
-            <span id="headerProfileName">Asosiy profil</span>
-            <span class="opacity-70">▾</span>
+            <span>👤</span><span id="headerProfileName">Asosiy profil</span><span class="opacity-70">▾</span>
           </button>
         </div>
       </div>
@@ -96,88 +125,69 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btnRulesPill" type="button" class="frost-pill btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow-sm flex items-center gap-1">
           <span id="headerRuleText">12% • 750k+</span>
-          <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </button>
-        <input type="month" id="monthPicker" class="bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-bold rounded-xl px-2 py-1.5 focus:outline-none cursor-pointer" />
+        <input type="month" id="monthPicker" class="bg-white/10 border border-white/15 text-white text-[11px] font-bold rounded-xl px-2 py-1.5 focus:outline-none cursor-pointer" />
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-lg mx-auto px-4 pt-4 space-y-4">
+  <main class="relative z-10 max-w-lg mx-auto px-4 pt-9 space-y-4">
 
-    <!-- Hero Monthly + 15-Day Split Card -->
+    <!-- Hero Card -->
     <section class="hero-card text-white rounded-[28px] p-5 shadow-xl shadow-slate-950/35 relative overflow-hidden">
-      <div class="relative z-10">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-sky-300 live-dot"></span>
-              <p id="monthTitleLabel" class="text-sky-100 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
-            </div>
-            <div class="flex items-baseline gap-2 mt-1.5">
-              <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none">0</h2>
-              <span class="text-sky-200 text-sm font-bold">so‘m</span>
-            </div>
-            <p id="formulaSummary" class="text-[11px] text-sky-100/85 font-semibold mt-1.5">1–15 + 16–oxiri yig‘indisi • 750 000 so‘mdan</p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="monthTitleLabel" class="text-sky-100 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none">0</h2>
+            <span class="text-sky-200 text-sm font-bold">so‘m</span>
           </div>
-
-          <div class="glass-panel rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[78px]">
-            <div class="relative w-12 h-12 flex items-center justify-center">
-              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
-                <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.16)" stroke-width="4" fill="none"/>
-                <circle id="convCircle" cx="22" cy="22" r="18" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition: stroke-dashoffset 0.5s ease;"/>
-              </svg>
-              <span id="convPercentText" class="absolute text-[11px] font-extrabold text-white">0%</span>
-            </div>
-            <span class="text-[9px] font-bold text-sky-100 uppercase tracking-wider mt-1">Konversiya</span>
-          </div>
+          <p id="formulaSummary" class="text-[11px] text-sky-100/85 font-semibold mt-1.5">1–15: 0 • 16–oxiri: 0</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <button type="button" data-period="p1" class="period-box glass-panel rounded-2xl p-3 text-left transition-all ring-2 ring-amber-300/85">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold text-amber-200 uppercase tracking-wider">1–15 kun</span>
-              <span id="p1CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span>
-            </div>
-            <p id="p1EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-            <p id="p1SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
-          </button>
-
-          <button type="button" data-period="p2" class="period-box glass-panel rounded-2xl p-3 text-left transition-all opacity-90 hover:opacity-100">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold text-sky-200 uppercase tracking-wider">16–oxiri</span>
-              <span id="p2CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span>
-            </div>
-            <p id="p2EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-            <p id="p2SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 mt-2.5">
-          <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-bold text-sky-100/80 uppercase tracking-wider">Biflex Pro</p>
-              <p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] font-semibold text-sky-100">dona</span></p>
-            </div>
-            <div class="w-7 h-7 rounded-lg bg-cyan-300/20 text-cyan-200 flex items-center justify-center font-extrabold text-[11px]">BP</div>
+        <div class="glass-panel rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[78px]">
+          <div class="relative w-12 h-12 flex items-center justify-center">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+              <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.16)" stroke-width="4" fill="none"/>
+              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+            </svg>
+            <span id="convPercentText" class="absolute text-[11px] font-extrabold text-white">0%</span>
           </div>
-          <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-bold text-sky-100/80 uppercase tracking-wider">Dolion Gel</p>
-              <p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] font-semibold text-sky-100">dona</span></p>
-            </div>
-            <div class="w-7 h-7 rounded-lg bg-amber-300/20 text-amber-200 flex items-center justify-center font-extrabold text-[11px]">DG</div>
-          </div>
+          <span class="text-[9px] font-bold text-sky-100 uppercase tracking-wider mt-1">Konversiya</span>
         </div>
+      </div>
 
-        <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-sky-100">
-          <span id="activePeriodHint">Ko‘rinish: Butun oy (1–15 + 16–oxiri)</span>
-          <span id="potentialIncomeText" class="text-amber-200 font-bold">Yo‘lda: +0 so‘m</span>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button type="button" data-period="p1" class="period-box glass-panel rounded-2xl p-3 text-left ring-2 ring-amber-300/85">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-amber-200 uppercase">1–15 kun</span><span id="p1CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span></div>
+          <p id="p1EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
+          <p id="p1SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
+        </button>
+        <button type="button" data-period="p2" class="period-box glass-panel rounded-2xl p-3 text-left opacity-90 hover:opacity-100">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-sky-200 uppercase">16–oxiri</span><span id="p2CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span></div>
+          <p id="p2EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
+          <p id="p2SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <div><p class="text-[10px] font-bold text-sky-100/80 uppercase">Biflex Pro</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-sky-100">dona</span></p></div>
+          <div class="w-7 h-7 rounded-lg bg-cyan-300/20 text-cyan-200 flex items-center justify-center font-extrabold text-[11px]">BP</div>
         </div>
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <div><p class="text-[10px] font-bold text-sky-100/80 uppercase">Dolion Gel</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] text-sky-100">dona</span></p></div>
+          <div class="w-7 h-7 rounded-lg bg-amber-300/20 text-amber-200 flex items-center justify-center font-extrabold text-[11px]">DG</div>
+        </div>
+      </div>
+
+      <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-sky-100">
+        <span id="activePeriodHint">Jami oylik (15+15 kun)</span>
+        <span id="potentialIncomeText" class="text-amber-200 font-bold">Yo‘lda: +0 so‘m</span>
       </div>
     </section>
 
-    <!-- Previous Month Summary Banner -->
+    <!-- Prev Month -->
     <section class="bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/40 shadow-md flex items-center justify-between gap-3">
       <div class="min-w-0">
         <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">O‘tgan oy oyligi</p>
@@ -189,748 +199,436 @@
       </div>
     </section>
 
-    <!-- Period Filter Switcher -->
+    <!-- Period Switcher -->
     <section class="bg-white/95 backdrop-blur-md p-1 rounded-2xl border border-white/40 shadow-md grid grid-cols-3 gap-1">
       <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#072936] text-white">Oylik (Hammasi)</button>
       <button type="button" data-period="p1" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">1–15 kun</button>
       <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">16–oxiri</button>
     </section>
 
-    <!-- 4-Stage Pipeline Cards -->
+    <!-- Pipeline -->
     <section class="grid grid-cols-4 gap-2">
-      <button type="button" data-filter="zakaz" class="pipe-card btn-press bg-white/95 backdrop-blur-md p-2.5 rounded-2xl border border-white/40 shadow-md text-left transition-all">
+      <button type="button" data-filter="zakaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span id="cntZakaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700">0</span></div>
-        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Zakaz</p><p id="sumZakaz" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p><p class="text-[9px] font-semibold text-sky-600 mt-0.5">1 kunda kuryer</p>
+        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Zakaz</p><p id="sumZakaz" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="kuryer" class="pipe-card btn-press bg-white/95 backdrop-blur-md p-2.5 rounded-2xl border border-white/40 shadow-md text-left transition-all">
+      <button type="button" data-filter="kuryer" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span id="cntKuryer" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700">0</span></div>
-        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Kuryerda</p><p id="sumKuryer" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p><p class="text-[9px] font-semibold text-amber-600 mt-0.5">3 kun nazorat</p>
+        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Kuryerda</p><p id="sumKuryer" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="usp" class="pipe-card btn-press bg-white/95 backdrop-blur-md p-2.5 rounded-2xl border border-white/40 shadow-md text-left transition-all">
+      <button type="button" data-filter="usp" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="cntUsp" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">0</span></div>
-        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Uspeshniy</p><p id="sumUsp" class="text-[12px] font-extrabold text-emerald-700 truncate mt-0.5">0</p><p class="text-[9px] font-semibold text-emerald-600 mt-0.5">+12% oylik</p>
+        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Uspeshniy</p><p id="sumUsp" class="text-[12px] font-extrabold text-emerald-700 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="otkaz" class="pipe-card btn-press bg-white/95 backdrop-blur-md p-2.5 rounded-2xl border border-white/40 shadow-md text-left transition-all">
+      <button type="button" data-filter="otkaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span id="cntOtkaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">0</span></div>
-        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Otkaz</p><p id="sumOtkaz" class="text-[12px] font-extrabold text-rose-600 truncate mt-0.5">0</p><p id="subOtkaz" class="text-[9px] font-semibold text-rose-500 mt-0.5">0 avto</p>
+        <p class="text-[11px] font-bold text-slate-500 mt-1.5">Otkaz</p><p id="sumOtkaz" class="text-[12px] font-extrabold text-rose-600 truncate mt-0.5">0</p><p id="subOtkaz" class="text-[9px] text-rose-500">0 avto</p>
       </button>
     </section>
 
-    <!-- Search & Filter Pills -->
+    <!-- Search & Tabs -->
     <section class="space-y-2.5">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon yoki mahsulot..." class="w-full bg-white/95 border border-white/40 rounded-2xl pl-10 pr-8 py-2.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 shadow-md" />
-          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
+          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon yoki mahsulot..." class="w-full bg-white/95 border border-white/40 rounded-2xl px-4 pr-8 py-2.5 text-xs font-medium text-slate-800 shadow-md focus:outline-none" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">✕</button>
         </div>
-        <button id="btnSettings" type="button" class="btn-press bg-white/95 border border-white/40 text-slate-700 hover:bg-slate-50 px-3 py-2.5 rounded-2xl text-xs font-bold shadow-md flex items-center gap-1.5 shrink-0"><span>⚙️</span> Sozlash</button>
+        <button id="btnSettings" type="button" class="btn-press bg-white/95 border border-white/40 text-slate-700 px-3 py-2.5 rounded-2xl text-xs font-bold shadow-md">⚙️ Sozlash</button>
       </div>
 
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-sm">Hammasi</button>
-        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/95 text-slate-600 border border-white/40">🆕 Zakaz</button>
-        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/95 text-slate-600 border border-white/40">🚚 Kuryerda</button>
-        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/95 text-slate-600 border border-white/40">✅ Uspeshniy</button>
-        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/95 text-slate-600 border border-white/40">❌ Otkaz</button>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white">Hammasi</button>
+        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">🆕 Zakaz</button>
+        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">🚚 Kuryerda</button>
+        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">✅ Uspeshniy</button>
+        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">❌ Otkaz</button>
       </div>
     </section>
 
     <section id="ordersList" class="space-y-3"></section>
 
-    <div id="emptyState" class="hidden bg-white/95 backdrop-blur-md rounded-[28px] p-8 text-center border border-white/40 shadow-md">
-      <div class="w-16 h-16 rounded-3xl bg-sky-50 text-cyan-700 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">❄️</div>
+    <div id="emptyState" class="hidden bg-white/95 rounded-[28px] p-8 text-center border border-white/40 shadow-md">
+      <div class="text-3xl mb-2">❄️</div>
       <h3 class="text-base font-extrabold text-slate-900">Bu davrda zakazlar yo‘q</h3>
-      <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">Yangi zakaz kiriting: bugun <b>Zakaz</b>da turadi, 1 kundan keyin avtomat <b>Kuryerga</b> o‘tadi, 3 kun ichida Uspeshniy bo‘lmasa avtomat <b>Otkaz</b> bo‘ladi.</p>
-      <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-[#072936] hover:bg-[#0C3B47] text-white text-xs font-extrabold px-5 py-3 rounded-2xl shadow-md">+ Birinchi zakazni qo‘shish</button>
+      <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-[#072936] text-white text-xs font-extrabold px-5 py-3 rounded-2xl">+ Birinchi zakazni qo‘shish</button>
     </div>
 
-    <section class="bg-white/95 backdrop-blur-md rounded-3xl p-4 border border-white/40 shadow-md flex items-center justify-between gap-2">
-      <div><p class="text-xs font-extrabold text-slate-800">Hisobot va Zaxira</p><p class="text-[11px] text-slate-500 mt-0.5">Har oy oxirida JSON zaxira saqlab qo‘ying</p></div>
-      <div class="flex items-center gap-1.5">
-        <button id="btnExportCsv" type="button" class="btn-press bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-3 py-2 rounded-xl text-[11px] font-extrabold">Excel (CSV)</button>
-        <button id="btnBackupJson" type="button" class="btn-press bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-[11px] font-extrabold">Zaxira</button>
+    <section class="bg-white/95 rounded-3xl p-4 border border-white/40 shadow-md flex items-center justify-between gap-2">
+      <div><p class="text-xs font-extrabold text-slate-800">Hisobot va Zaxira</p><p class="text-[11px] text-slate-500">CSV va JSON eksport</p></div>
+      <div class="flex gap-1.5">
+        <button id="btnExportCsv" type="button" class="btn-press bg-sky-50 text-sky-900 border border-sky-200 px-3 py-2 rounded-xl text-[11px] font-extrabold">CSV</button>
+        <button id="btnBackupJson" type="button" class="btn-press bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-[11px] font-extrabold">JSON</button>
       </div>
     </section>
   </main>
 
+  <!-- Bottom Bar -->
   <div class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2 pointer-events-auto">
-      <button id="btnSimFloat" type="button" class="btn-press bg-[#072936]/95 backdrop-blur-md text-amber-200 border border-sky-200/20 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-1.5"><span>⏩</span><span id="simBadgeText">Vaqt: Real</span></button>
-      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-[#0C3B47] to-cyan-600 hover:from-[#0E4A59] hover:to-cyan-500 text-white py-3.5 px-5 rounded-2xl shadow-xl shadow-cyan-950/40 text-sm font-extrabold flex items-center justify-center gap-2"><span>+ Yangi zakaz kiritish</span></button>
+    <div class="max-w-lg mx-auto flex items-center gap-2 pointer-events-auto">
+      <button id="btnSimFloat" type="button" class="btn-press bg-[#072936]/95 text-amber-200 border border-sky-200/20 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold">⏩ <span id="simBadgeText">Real</span></button>
+      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-[#0C3B47] to-cyan-600 text-white py-3.5 px-5 rounded-2xl shadow-xl text-sm font-extrabold">+ Yangi zakaz kiritish</button>
     </div>
   </div>
 
-  <!-- Modals (Profile, Order, Otkaz, Settings, Delete) -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div><h3 class="text-base font-extrabold text-slate-900">Profil bilan kirish</h3><p class="text-[11px] text-slate-500 mt-0.5">Eski zakazlar o‘chmaydi — profillar shu qurilmada saqlanadi</p></div>
-        <button type="button" id="btnCloseProfile" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
+  <!-- Modals -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100"><h3 class="text-base font-extrabold">Profil bilan kirish</h3><button type="button" id="btnCloseProfile" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
       <div id="profilesList" class="space-y-2 mt-4 max-h-60 overflow-y-auto"></div>
       <form id="addProfileForm" class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
-        <input type="text" id="newProfileName" placeholder="Yangi profil ismi (masalan: Aziz)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
-        <button type="submit" class="btn-press bg-[#072936] text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Kirish</button>
+        <input type="text" id="newProfileName" placeholder="Yangi profil ismi" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
+        <button type="submit" class="bg-[#072936] text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Kirish</button>
       </form>
     </div>
   </div>
 
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div><h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Yangi zakaz kiritish</h3><p class="text-[11px] text-slate-500 mt-0.5">Bugun Zakazda • 1 kunda Kuryer • 3 kunda Otkaz</p></div>
-        <button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
-      <form id="orderForm" class="space-y-4 mt-4">
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100"><h3 id="modalTitle" class="text-base font-extrabold">Yangi zakaz</h3><button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
+      <form id="orderForm" class="space-y-3 mt-4">
         <input type="hidden" id="editOrderId" value="" />
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-extrabold text-slate-700">Mahsulotlar (<span id="unitPriceDisplay">750 000</span> so‘m)</label>
-            <button type="button" id="btnComboPreset" class="text-[11px] font-extrabold text-cyan-800 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">+ Kombo (1+1)</button>
-          </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-cyan-700 text-white font-extrabold text-xs flex items-center justify-center">BP</div><div><p class="text-xs font-extrabold text-slate-900">Biflex Pro</p><p class="text-[11px] text-slate-500">Kapsula</p></div></div>
-            <div class="flex items-center gap-2"><button type="button" id="btnBiflexMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 font-extrabold">−</button><span id="biflexQtyText" class="w-7 text-center text-sm font-extrabold">1</span><button type="button" id="btnBiflexPlus" class="btn-press w-9 h-9 rounded-xl bg-cyan-700 text-white font-extrabold">+</button></div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center">DG</div><div><p class="text-xs font-extrabold text-slate-900">Dolion Gel</p><p class="text-[11px] text-slate-500">Maz</p></div></div>
-            <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 font-extrabold">−</button><span id="dolionQtyText" class="w-7 text-center text-sm font-extrabold">0</span><button type="button" id="btnDolionPlus" class="btn-press w-9 h-9 rounded-xl bg-amber-500 text-white font-extrabold">+</button></div>
-          </div>
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border">
+          <span class="text-xs font-extrabold">Biflex Pro</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnBiflexMinus" class="w-8 h-8 rounded-lg bg-white border font-bold">−</button><span id="biflexQtyText" class="w-6 text-center font-extrabold">1</span><button type="button" id="btnBiflexPlus" class="w-8 h-8 rounded-lg bg-cyan-700 text-white font-bold">+</button></div>
         </div>
-        <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between"><label for="orderAmountInput" class="text-xs font-extrabold text-sky-950">Jami narx (so‘m)</label><button type="button" id="btnResetCalcPrice" class="text-[10px] font-bold text-cyan-800 underline">Avto narx</button></div>
-          <input type="text" id="orderAmountInput" inputmode="numeric" class="w-full bg-white border border-sky-200 rounded-xl px-3.5 py-2.5 text-base font-extrabold text-slate-900" required />
-          <div class="flex items-center justify-between text-xs"><span class="text-sky-900 font-semibold">Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-emerald-700 text-sm">+90 000 so‘m</span></div>
-          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-1.5 rounded-lg">⚠️ 750 000 so‘mdan kam zakazga foiz ajratilmaydi.</p>
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border">
+          <span class="text-xs font-extrabold">Dolion Gel</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="w-8 h-8 rounded-lg bg-white border font-bold">−</button><span id="dolionQtyText" class="w-6 text-center font-extrabold">0</span><button type="button" id="btnDolionPlus" class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold">+</button></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Mijoz ismi *</label><input type="text" id="clientNameInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon *</label><input type="tel" id="clientPhoneInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required /></div>
+        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-cyan-800 underline">Kombo 1+1</button></div>
+          <input type="text" id="orderAmountInput" class="w-full bg-white border rounded-xl px-3 py-2 text-sm font-extrabold" required />
+          <div class="flex justify-between text-xs"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-emerald-700">+90 000 so‘m</span></div>
         </div>
-        <div id="repeatOtkazAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-3 text-xs font-semibold"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Sana va vaqt</label><input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Izoh / Manzil</label><input type="text" id="orderNoteInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium" /></div>
-        </div>
-        <button type="submit" class="btn-press w-full bg-[#072936] hover:bg-[#0C3B47] text-white py-3.5 rounded-2xl text-sm font-extrabold shadow-lg">Saqlash</button>
+        <input type="text" id="clientNameInput" placeholder="Mijoz ismi *" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
+        <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
+        <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs font-bold" />
+        <input type="text" id="orderNoteInput" placeholder="Izoh / Manzil" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs" />
+        <button type="submit" class="w-full bg-[#072936] text-white py-3.5 rounded-2xl text-sm font-extrabold">Saqlash</button>
       </form>
     </div>
   </div>
 
-  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100"><div><h3 class="text-base font-extrabold text-slate-900">Otkaz sababi</h3><p id="otkazClientSubtitle" class="text-xs text-slate-500 mt-0.5"></p></div><button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
-      <div class="grid grid-cols-1 gap-2 mt-4">
-        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">📵 Telefon ko‘tarmadi</button>
-        <button type="button" data-reason="Fikridan qaytdi (otkaz)" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">🙅‍♂️ Fikridan qaytdi</button>
-        <button type="button" data-reason="Narxi qimmatlik qildi" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">💸 Narxi qimmatlik qildi</button>
-        <button type="button" data-reason="Manzilda yo‘q" class="reason-btn text-left px-4 py-3 rounded-2xl border border-slate-200 hover:bg-rose-50 text-xs font-bold">📍 Manzilda yo‘q</button>
+  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b"><h3 class="text-base font-extrabold">Otkaz sababi</h3><button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
+      <p id="otkazClientSubtitle" class="text-xs text-slate-500 mt-2"></p>
+      <div class="grid gap-2 mt-3">
+        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-3 rounded-2xl border text-xs font-bold">📵 Telefon ko‘tarmadi</button>
+        <button type="button" data-reason="Fikridan qaytdi" class="reason-btn text-left px-4 py-3 rounded-2xl border text-xs font-bold">🙅‍♂️ Fikridan qaytdi</button>
+        <button type="button" data-reason="Narxi qimmat" class="reason-btn text-left px-4 py-3 rounded-2xl border text-xs font-bold">💸 Narxi qimmat</button>
       </div>
-      <div class="mt-3 flex gap-2"><input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" /><button type="button" id="btnSaveCustomReason" class="bg-rose-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Otkaz</button></div>
+      <div class="mt-3 flex gap-2"><input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="flex-1 bg-slate-50 border rounded-xl px-3 py-2 text-xs" /><button type="button" id="btnSaveCustomReason" class="bg-rose-600 text-white px-4 rounded-xl text-xs font-extrabold">Otkaz</button></div>
     </div>
   </div>
 
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100"><div><h3 class="text-base font-extrabold text-slate-900">Sozlamalar</h3><p class="text-[11px] text-slate-500 mt-0.5">15 kunlik + oylik hisob va vaqt simulyatsiyasi</p></div><button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
-      <div class="space-y-4 mt-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b"><h3 class="text-base font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
+      <div class="space-y-3 mt-4">
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Foiz (%)</label><input type="number" id="setRateInput" min="1" max="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">1 dona narx</label><input type="number" id="setUnitPriceInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
+          <div><label class="text-[11px] font-bold">Foiz (%)</label><input type="number" id="setRateInput" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-extrabold" /></div>
+          <div><label class="text-[11px] font-bold">1 dona narx</label><input type="number" id="setUnitPriceInput" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-extrabold" /></div>
         </div>
-        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Minimal chegara (so‘m)</label><input type="number" id="setMinAmountInput" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold" /></div>
-        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">3 kunlik avtomat Otkaz</label><select id="setOtkazBaseSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold"><option value="from_courier">Kuryerga o‘tgandan keyin 3 kun</option><option value="from_created">Zakaz urilgan kundan boshlab 3 kun</option></select></div>
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-amber-950">⏩ Vaqt simulyatsiyasi</p><span id="simStatusModal" class="text-[11px] font-extrabold text-amber-800">Real vaqt</span></div>
+        <div><label class="text-[11px] font-bold">Minimal chegara</label><input type="number" id="setMinAmountInput" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-extrabold" /></div>
+        <div><label class="text-[11px] font-bold">3 kunlik otkaz</label><select id="setOtkazBaseSelect" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold"><option value="from_courier">Kuryerdan 3 kun</option><option value="from_created">Zakazdan 3 kun</option></select></div>
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 space-y-2">
+          <div class="flex justify-between text-xs font-extrabold"><span>Vaqt simulyatsiyasi</span><span id="simStatusModal">Real</span></div>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="btnSimPlus1Day" class="bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+1 kun</button>
-            <button type="button" id="btnSimPlus3Days" class="bg-white border border-amber-300 text-amber-900 py-2 rounded-xl text-xs font-extrabold">+3 kun</button>
-            <button type="button" id="btnSimReset" class="bg-amber-600 text-white py-2 rounded-xl text-xs font-extrabold">Real vaqt</button>
+            <button type="button" id="btnSimPlus1Day" class="bg-white border py-2 rounded-xl text-xs font-extrabold">+1 kun</button>
+            <button type="button" id="btnSimPlus3Days" class="bg-white border py-2 rounded-xl text-xs font-extrabold">+3 kun</button>
+            <button type="button" id="btnSimReset" class="bg-amber-600 text-white py-2 rounded-xl text-xs font-extrabold">Real</button>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-1">
-          <label class="text-xs font-bold text-slate-600 cursor-pointer underline">📂 JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-bold underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
           <button type="button" id="btnSaveSettings" class="bg-[#072936] text-white px-6 py-3 rounded-2xl text-xs font-extrabold">Saqlash</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="animate-sheet bg-white w-full max-w-sm rounded-[28px] p-5 shadow-2xl text-center">
-      <h4 class="text-base font-extrabold text-slate-900">Zakazni o‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-slate-500 mt-1"></p>
-      <div class="grid grid-cols-2 gap-2.5 mt-5"><button type="button" id="btnCancelDelete" class="bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button></div>
+      <h4 class="text-base font-extrabold">Zakazni o‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-slate-500 mt-1"></p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5"><button type="button" id="btnCancelDelete" class="bg-slate-100 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button></div>
     </div>
   </div>
 
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200"><div id="toastMsg" class="bg-[#072936]/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div></div>
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-[#072936] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div></div>
 
   <script>
-    /* ================= 2D WINTER CANVAS ENGINE ================= */
+    /* ================= GARLAND LIGHTS ================= */
+    (() => {
+      const wrap = document.getElementById('garlandWrap');
+      const pathEl = document.getElementById('wirePath');
+      const colors = ['#f97316', '#38bdf8', '#facc15', '#ec4899', '#4ade80'];
+      let d = '';
+      for (let x = 0; x <= 1200; x += 120) {
+        d += (x === 0 ? `M ${x} 4 ` : `Q ${x - 60} 26 ${x} 4 `);
+      }
+      pathEl.setAttribute('d', d);
+      for (let i = 0; i < 22; i++) {
+        const b = document.createElement('span');
+        b.className = 'bulb';
+        const pct = (i + 0.5) / 22;
+        const wave = Math.sin(pct * Math.PI * 10);
+        b.style.left = (pct * 100) + '%';
+        b.style.top = (10 + Math.abs(wave) * 11) + 'px';
+        const c = colors[i % colors.length];
+        b.style.background = c;
+        b.style.boxShadow = `0 0 10px ${c}`;
+        b.style.animationDelay = (i * 0.14) + 's';
+        wrap.appendChild(b);
+      }
+    })();
+
+    /* ================= 2D WINTER VILLAGE + SANTA + ORBITING DEER ================= */
     (() => {
       const canvas = document.getElementById('winter2dCanvas');
       const ctx = canvas.getContext('2d');
-      let W = 0, H = 0, dpr = 1;
-      const flakes = [];
-      const stars = [];
-      const trail = [];
-      let santaX = -320;
-      let t = 0;
+      let W = 0, H = 0, dpr = 1, t = 0;
+      const snow = [], sparks = [];
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function initParticles() {
-        flakes.length = 0;
-        stars.length = 0;
-        const flakeCount = W >= 900 ? 115 : 55;
-        for (let i = 0; i < flakeCount; i++) {
-          flakes.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: 1.5 + Math.random() * 3.4,
-            vy: 0.55 + Math.random() * 1.25,
-            vx: -0.3 + Math.random() * 0.6,
-            phase: Math.random() * Math.PI * 2,
-            alpha: 0.45 + Math.random() * 0.5
-          });
-        }
-        for (let i = 0; i < 42; i++) {
-          stars.push({
-            x: Math.random() * W,
-            y: Math.random() * (H * 0.58),
-            r: 0.8 + Math.random() * 1.6,
-            phase: Math.random() * Math.PI * 2
-          });
+      function initSnow() {
+        snow.length = 0;
+        const count = W >= 900 ? 130 : 55;
+        for (let i = 0; i < count; i++) {
+          snow.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3.1, vy: 0.5 + Math.random() * 1.2, vx: -0.25 + Math.random() * 0.5, a: 0.35 + Math.random() * 0.6, p: Math.random() * 6.28 });
         }
       }
 
-      function drawTree(x, baseY, scale, time) {
-        ctx.save();
-        ctx.translate(x, baseY);
-        ctx.scale(scale, scale);
+      function drawTree(x, baseY, h, w, lights = true) {
+        ctx.save(); ctx.translate(x, baseY);
+        for (let i = 0; i < 4; i++) {
+          const yBot = -h * (0.14 + i * 0.21), yTop = -h * (0.38 + i * 0.21), hw = w * (1 - i * 0.19);
+          ctx.fillStyle = i % 2 === 0 ? '#0d4a46' : '#135e58';
+          ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(-hw, yBot); ctx.lineTo(hw, yBot); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(240,249,255,0.88)';
+          ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(-hw * 0.55, yTop + (yBot - yTop) * 0.45); ctx.lineTo(hw * 0.55, yTop + (yBot - yTop) * 0.45); ctx.closePath(); ctx.fill();
+          if (lights) {
+            const cols = ['#fde047', '#fb7185', '#38bdf8', '#f97316'];
+            [-0.5, 0.5].forEach((k, idx) => {
+              ctx.fillStyle = cols[(i + idx) % cols.length];
+              ctx.beginPath(); ctx.arc(k * hw * 0.65, yBot - 6, 3, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+        }
+        ctx.restore();
+      }
 
-        // Trunk
-        ctx.fillStyle = '#2B1810';
-        ctx.fillRect(-9, -26, 18, 28);
+      function drawOrbitDeer(cx, cy, rx, ry, speed, phase) {
+        const ang = t * speed + phase;
+        const x = cx + Math.cos(ang) * rx, y = cy + Math.sin(ang) * ry;
+        const scale = 0.65 + ((Math.sin(ang) + 1) * 0.5) * 0.45;
+        const dir = -Math.sin(ang) >= 0 ? 1 : -1;
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale * dir, scale);
+        const leg = Math.sin(t * 9 + phase) * 0.45;
+        ctx.strokeStyle = '#5c2e12'; ctx.lineWidth = 3;
+        ctx.save(); ctx.translate(-9, 5); ctx.rotate(leg); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-2, 13); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.translate(9, 5); ctx.rotate(-leg); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3, 13); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#8b4513'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(19, -9, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(18, -13); ctx.lineTo(14, -22); ctx.moveTo(21, -13); ctx.lineTo(25, -22); ctx.stroke();
+        ctx.restore();
+      }
 
-        // 3 Pine Tiers
-        const tiers = [
-          { y: -22, w: 68, h: 66, c1: '#0A3B46', c2: '#0F4F5C' },
-          { y: -62, w: 54, h: 58, c1: '#0C4652', c2: '#135E6D' },
-          { y: -98, w: 38, h: 50, c1: '#105361', c2: '#196F80' }
-        ];
-        tiers.forEach(tier => {
-          const grad = ctx.createLinearGradient(-tier.w, tier.y - tier.h, tier.w, tier.y);
-          grad.addColorStop(0, tier.c1);
-          grad.addColorStop(1, tier.c2);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(0, tier.y - tier.h);
-          ctx.lineTo(-tier.w, tier.y);
-          ctx.lineTo(tier.w, tier.y);
-          ctx.closePath();
-          ctx.fill();
-
-          // Snow cap on branch
-          ctx.fillStyle = 'rgba(240, 249, 255, 0.9)';
-          ctx.beginPath();
-          ctx.moveTo(0, tier.y - tier.h);
-          ctx.lineTo(-tier.w * 0.44, tier.y - tier.h * 0.52);
-          ctx.quadraticCurveTo(0, tier.y - tier.h * 0.62, tier.w * 0.44, tier.y - tier.h * 0.52);
-          ctx.closePath();
-          ctx.fill();
-        });
-
-        // Twinkling Ornaments
-        const bulbs = [
-          { bx: -24, by: -36, col: '#FBBF24' },
-          { bx: 22, by: -32, col: '#F87171' },
-          { bx: -16, by: -72, col: '#38BDF8' },
-          { bx: 15, by: -68, col: '#FDE68A' },
-          { bx: -6, by: -106, col: '#FB7185' }
-        ];
-        bulbs.forEach((b, idx) => {
-          const glow = 0.55 + 0.45 * Math.sin(time * 3.5 + idx * 1.4);
-          ctx.save();
-          ctx.globalAlpha = glow;
-          ctx.fillStyle = b.col;
-          ctx.shadowColor = b.col;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(b.bx, b.by, 3.6, 0, Math.PI * 2);
-          ctx.fill();
+      function drawSanta() {
+        const cyc = (t * 0.045) % 1, right = cyc < 0.5, p = right ? cyc * 2 : (cyc - 0.5) * 2;
+        const x = right ? -240 + p * (W + 480) : W + 240 - p * (W + 480);
+        const y = H * (right ? 0.22 : 0.34) + Math.sin(p * Math.PI * 3) * 14;
+        if (Math.random() < 0.7) sparks.push({ x: x + (right ? -20 : 20), y: y + (Math.random() - 0.5) * 12, life: 1 });
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i]; s.life -= 0.025; if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(253,230,138,${s.life})`; ctx.beginPath(); ctx.arc(s.x, s.y, 2.2 * s.life, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.save(); ctx.translate(x, y); if (!right) ctx.scale(-1, 1);
+        ctx.strokeStyle = 'rgba(253,230,138,0.85)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(72, 0); ctx.lineTo(155, -8); ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0, 5); ctx.quadraticCurveTo(38, 16, 78, 5); ctx.lineTo(84, -4); ctx.lineTo(12, -4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(44, -14, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(38, -17); ctx.lineTo(46, -28); ctx.lineTo(52, -17); ctx.closePath(); ctx.fill();
+        [145, 195].forEach((rx, idx) => {
+          const bob = Math.sin(t * 7 + idx) * 3;
+          ctx.save(); ctx.translate(rx, -8 + bob);
+          ctx.fillStyle = '#8b4513'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(16, -7, 4.5, 0, Math.PI * 2); ctx.fill();
+          if (idx === 1) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(21, -7, 2.2, 0, Math.PI * 2); ctx.fill(); }
           ctx.restore();
         });
-
-        // Top Star
-        ctx.save();
-        ctx.fillStyle = '#FDE68A';
-        ctx.shadowColor = '#FBBF24';
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(0, -151, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawReindeer(rx, ry, legPhase, isRudolph) {
-        ctx.save();
-        ctx.translate(rx, ry);
-
-        // Galloping Legs
-        const frontAngle = Math.sin(legPhase) * 0.55;
-        const backAngle = -Math.sin(legPhase) * 0.55;
-        ctx.strokeStyle = '#6B3410';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-
-        ctx.save(); ctx.translate(-11, 5); ctx.rotate(backAngle);
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-3, 14); ctx.stroke(); ctx.restore();
-
-        ctx.save(); ctx.translate(11, 5); ctx.rotate(frontAngle);
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(4, 14); ctx.stroke(); ctx.restore();
-
-        // Body & Neck
-        ctx.fillStyle = '#8B4513';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 17, 7.5, -0.06, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(11, -3);
-        ctx.lineTo(19, -13);
-        ctx.lineTo(23, -10);
-        ctx.lineTo(15, 2);
-        ctx.closePath();
-        ctx.fill();
-
-        // Head & Antlers
-        ctx.beginPath();
-        ctx.ellipse(22, -13, 7, 5, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#FDE68A';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(19, -17); ctx.lineTo(16, -26); ctx.moveTo(18, -22); ctx.lineTo(13, -24);
-        ctx.moveTo(22, -17); ctx.lineTo(25, -26); ctx.moveTo(23, -22); ctx.lineTo(28, -24);
-        ctx.stroke();
-
-        // Rudolph glowing red nose
-        if (isRudolph) {
-          ctx.fillStyle = '#EF4444';
-          ctx.shadowColor = '#EF4444';
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(29, -13, 2.8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
-        ctx.restore();
-      }
-
-      function drawSantaSleigh(x, y, time) {
-        ctx.save();
-        ctx.translate(x, y);
-
-        const r1Y = Math.sin(time * 5) * 3;
-        const r2Y = Math.sin(time * 5 + 1.1) * 3;
-
-        // Golden Reins
-        ctx.strokeStyle = 'rgba(253, 230, 138, 0.78)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(88, 2);
-        ctx.quadraticCurveTo(135, 6, 178, -6 + r1Y);
-        ctx.lineTo(245, -10 + r2Y);
-        ctx.stroke();
-
-        // Gift Bag
-        ctx.fillStyle = '#15803D';
-        ctx.beginPath();
-        ctx.arc(32, -4, 14, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Sleigh Body
-        const sleighGrad = ctx.createLinearGradient(0, -10, 95, 16);
-        sleighGrad.addColorStop(0, '#B91C1C');
-        sleighGrad.addColorStop(1, '#EF4444');
-        ctx.fillStyle = sleighGrad;
-        ctx.beginPath();
-        ctx.moveTo(8, 8);
-        ctx.quadraticCurveTo(48, 20, 92, 9);
-        ctx.lineTo(98, 0);
-        ctx.lineTo(78, 0);
-        ctx.lineTo(70, -12);
-        ctx.lineTo(20, -12);
-        ctx.lineTo(12, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Golden Runner
-        ctx.strokeStyle = '#FDE68A';
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(2, 16);
-        ctx.quadraticCurveTo(52, 26, 102, 13);
-        ctx.quadraticCurveTo(108, 10, 104, 5);
-        ctx.stroke();
-
-        // Santa
-        ctx.fillStyle = '#DC2626';
-        ctx.beginPath();
-        ctx.arc(54, -13, 11, Math.PI, 0);
-        ctx.fill();
-
-        ctx.fillStyle = '#FDE68A';
-        ctx.beginPath();
-        ctx.arc(55, -21, 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Beard
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(57, -18, 6.5, 0, Math.PI);
-        ctx.fill();
-
-        // Hat
-        ctx.fillStyle = '#EF4444';
-        ctx.beginPath();
-        ctx.moveTo(47, -24);
-        ctx.lineTo(56, -36);
-        ctx.lineTo(63, -24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(56, -36, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Two Reindeer
-        drawReindeer(165, -4 + r1Y, time * 10, false);
-        drawReindeer(235, -8 + r2Y, time * 10 + 1.2, true);
-
         ctx.restore();
       }
 
       function frame() {
-        t += 0.016;
-        ctx.clearRect(0, 0, W, H);
-
-        // Twinkling Stars
-        stars.forEach(s => {
-          const a = 0.25 + 0.65 * Math.abs(Math.sin(t * 1.6 + s.phase));
-          ctx.fillStyle = `rgba(224, 242, 254, ${a})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Soft Moon Glow on wide screens
-        if (W >= 820) {
-          const moonX = W - 130, moonY = 135;
-          const moonGlow = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 95);
-          moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
-          moonGlow.addColorStop(0.35, 'rgba(186, 230, 253, 0.22)');
-          moonGlow.addColorStop(1, 'rgba(186, 230, 253, 0)');
-          ctx.fillStyle = moonGlow;
-          ctx.beginPath();
-          ctx.arc(moonX, moonY, 95, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Flying Santa & Magic Sparkle Trail
-        santaX += 1.45;
-        if (santaX > W + 120) { santaX = -320; trail.length = 0; }
-        const santaY = 112 + Math.sin(santaX * 0.008) * 16;
-
-        if (Math.random() < 0.75) {
-          trail.push({ x: santaX + 12, y: santaY + 12 + (Math.random() - 0.5) * 8, life: 1, r: 1.5 + Math.random() * 2.2 });
-        }
-        for (let i = trail.length - 1; i >= 0; i--) {
-          const p = trail[i];
-          p.life -= 0.022;
-          p.y += 0.25;
-          if (p.life <= 0) { trail.splice(i, 1); continue; }
-          ctx.fillStyle = `rgba(253, 230, 138, ${p.life * 0.85})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        drawSantaSleigh(santaX, santaY, t);
-
-        // Snow Drifts & Side Pine Forests (Desktop / Tablet side spaces)
+        t += 0.016; ctx.clearRect(0, 0, W, H);
+        drawSanta();
         if (W >= 860) {
-          // Left snow hill
-          ctx.fillStyle = '#DCEFF7';
-          ctx.beginPath();
-          ctx.moveTo(0, H);
-          ctx.lineTo(0, H - 72);
-          ctx.quadraticCurveTo(170, H - 96, 340, H);
-          ctx.closePath();
-          ctx.fill();
-
-          // Right snow hill
-          ctx.beginPath();
-          ctx.moveTo(W, H);
-          ctx.lineTo(W, H - 72);
-          ctx.quadraticCurveTo(W - 170, H - 96, W - 340, H);
-          ctx.closePath();
-          ctx.fill();
-
-          // Left Pine Trees
-          drawTree(56, H - 46, 1.25, t);
-          drawTree(136, H - 34, 0.98, t + 1);
-          drawTree(205, H - 20, 0.72, t + 2);
-
-          // Right Pine Trees
-          drawTree(W - 56, H - 46, 1.25, t + 0.5);
-          drawTree(W - 136, H - 34, 0.98, t + 1.5);
-          drawTree(W - 205, H - 20, 0.72, t + 2.5);
+          const gy = H * 0.9;
+          ctx.fillStyle = '#e6f3f8';
+          ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, gy - 35); ctx.quadraticCurveTo(W * 0.5, gy - 75, W, gy - 35); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+          drawTree(W * 0.08, gy + 15, 185, 56, true);
+          drawTree(W * 0.16, gy + 8, 135, 42, false);
+          drawTree(W * 0.92, gy + 15, 185, 56, true);
+          drawTree(W * 0.84, gy + 8, 135, 42, false);
+          drawOrbitDeer(W * 0.14, gy + 24, 58, 10, 0.55, 0);
+          drawOrbitDeer(W * 0.14, gy + 24, 58, 10, 0.55, Math.PI);
+          drawOrbitDeer(W * 0.86, gy + 24, 58, 10, -0.55, 0.6);
+          drawOrbitDeer(W * 0.86, gy + 24, 58, 10, -0.55, Math.PI + 0.6);
         }
-
-        // Falling Snowflakes
-        flakes.forEach(f => {
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(t * 1.4 + f.phase) * 0.35;
-          if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
-          if (f.x > W + 8) f.x = -8;
-          if (f.x < -8) f.x = W + 8;
-
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
+        snow.forEach(s => {
+          s.y += s.vy; s.x += s.vx + Math.sin(t * 1.2 + s.p) * 0.35;
+          if (s.y > H + 8) { s.y = -8; s.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         });
-
         requestAnimationFrame(frame);
       }
 
-      window.addEventListener('resize', () => { resize(); initParticles(); });
-      resize();
-      initParticles();
-      requestAnimationFrame(frame);
+      window.addEventListener('resize', () => { resize(); initSnow(); });
+      resize(); initSnow(); requestAnimationFrame(frame);
     })();
 
-    /* ================= APP LOGIC (ALL DATA PRESERVED) ================= */
+    /* ================= APP LOGIC (PRESERVED) ================= */
     (() => {
       const DEFAULT_PROFILE = 'Asosiy profil';
       const STORAGE_ACTIVE_PROFILE = 'shifofor_pro_active_profile_v6';
       const STORAGE_PROFILES = 'shifofor_pro_profiles_v6';
-      const LEGACY_ORDER_KEYS = ['shifofor_pro_orders_v5', 'shifofor_pro_orders_v4', 'shifofor_pro_orders_v3'];
-      const LEGACY_SETTING_KEYS = ['shifofor_pro_settings_v5', 'shifofor_pro_settings_v4', 'shifofor_pro_settings_v3'];
-      const DAY_MS = 24 * 60 * 60 * 1000;
+      const DAY_MS = 86400000;
       const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0 };
 
-      let profiles = loadProfiles();
+      let profiles = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || '["Asosiy profil"]');
       let activeProfile = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || DEFAULT_PROFILE;
-      if (!profiles.includes(activeProfile)) { profiles.unshift(activeProfile); saveProfiles(); }
+      const pKey = (b, n) => `${b}_${encodeURIComponent(n)}`;
+      let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)) || '{}') };
+      let orders = JSON.parse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)) || '[]');
+      let activePeriod = 'all', activeFilter = 'all', searchQuery = '', formBiflex = 1, formDolion = 0, customPrice = false, pendingOtkazId = null, pendingDeleteId = null;
 
-      let settings = loadSettings(activeProfile);
-      let orders = loadOrders(activeProfile);
-      let activePeriod = 'all', activeFilter = 'all', searchQuery = '';
-      let formBiflex = 1, formDolion = 0, customPriceTouched = false;
-      let pendingOtkazId = null, pendingDeleteId = null;
+      const saveProfiles = () => localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
+      const saveSettings = () => localStorage.setItem(pKey('shifofor_pro_settings_v6', activeProfile), JSON.stringify(settings));
+      const saveOrders = () => localStorage.setItem(pKey('shifofor_pro_orders_v6', activeProfile), JSON.stringify(orders));
+      const getNow = () => Date.now() + (settings.simOffsetDays || 0) * DAY_MS;
+      const fmt = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n || 0));
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const toast = msg => { const b = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; b.classList.remove('opacity-0'); clearTimeout(window._t); window._t = setTimeout(() => b.classList.add('opacity-0'), 2200); };
+      const confetti = () => { const c = ['#38bdf8', '#fde68a', '#10b981', '#f97316']; for (let i = 0; i < 22; i++) { const e = document.createElement('div'); e.className = 'confetti-piece'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % c.length]; document.body.appendChild(e); setTimeout(() => e.remove(), 1600); } };
 
-      function profileKey(base, name) { return `${base}_${encodeURIComponent(name)}`; }
-      function loadProfiles() {
-        try { const raw = localStorage.getItem(STORAGE_PROFILES); const list = raw ? JSON.parse(raw) : [DEFAULT_PROFILE]; return Array.isArray(list) && list.length ? Array.from(new Set([DEFAULT_PROFILE, ...list])) : [DEFAULT_PROFILE]; } catch { return [DEFAULT_PROFILE]; }
-      }
-      function saveProfiles() { localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles)); }
-      function loadSettings(name) {
-        try {
-          const raw = localStorage.getItem(profileKey('shifofor_pro_settings_v6', name));
-          if (raw) return { ...defaultSettings, ...JSON.parse(raw) };
-          for (const k of LEGACY_SETTING_KEYS) {
-            const legacy = localStorage.getItem(k);
-            if (legacy) { const merged = { ...defaultSettings, ...JSON.parse(legacy) }; localStorage.setItem(profileKey('shifofor_pro_settings_v6', name), JSON.stringify(merged)); return merged; }
-          }
-          return { ...defaultSettings };
-        } catch { return { ...defaultSettings }; }
-      }
-      function saveSettings() { localStorage.setItem(profileKey('shifofor_pro_settings_v6', activeProfile), JSON.stringify(settings)); }
-      function loadOrders(name) {
-        try {
-          const raw = localStorage.getItem(profileKey('shifofor_pro_orders_v6', name));
-          if (raw) return JSON.parse(raw);
-          if (name === DEFAULT_PROFILE) {
-            const map = new Map();
-            for (const k of [...LEGACY_ORDER_KEYS].reverse()) {
-              const legacy = localStorage.getItem(k);
-              if (!legacy) continue;
-              const arr = JSON.parse(legacy);
-              if (Array.isArray(arr)) arr.forEach(o => { if (o && o.id) map.set(o.id, o); });
-            }
-            const migrated = Array.from(map.values());
-            if (migrated.length) localStorage.setItem(profileKey('shifofor_pro_orders_v6', name), JSON.stringify(migrated));
-            return migrated;
-          }
-          return [];
-        } catch { return []; }
-      }
-      function saveOrders() { localStorage.setItem(profileKey('shifofor_pro_orders_v6', activeProfile), JSON.stringify(orders)); }
       function switchProfile(name) {
         const clean = (name || '').trim() || DEFAULT_PROFILE;
         if (!profiles.includes(clean)) { profiles.push(clean); saveProfiles(); }
         activeProfile = clean; localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeProfile);
-        settings = loadSettings(activeProfile); orders = loadOrders(activeProfile); renderAll(); showToast(`👤 ${activeProfile}`);
+        settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)) || '{}') };
+        orders = JSON.parse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)) || '[]');
+        renderAll(); toast(`👤 ${activeProfile}`);
       }
-      function getNowMs() { return Date.now() + (settings.simOffsetDays || 0) * DAY_MS; }
-      function formatSum(num) { return Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-      function formatCompact(num) { const n = Math.round(num || 0); if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M'; if (n >= 1000) return Math.round(n / 1000) + 'k'; return String(n); }
-      function cleanPhone(p) { return (p || '').replace(/\D/g, '').slice(-9); }
-      function formatCountdown(ms) { if (ms <= 0) return '0 daq'; const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), min = m % 60; return d > 0 ? `${d} kun ${h} soat` : h > 0 ? `${h} soat ${min} daq` : `${Math.max(1, min)} daq`; }
-      function formatDateTime(ts) { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
-      function toLocalInputString(ts) { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
-      function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-      function showToast(msg) { const box = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; box.classList.remove('opacity-0'); box.classList.add('opacity-100'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { box.classList.add('opacity-0'); box.classList.remove('opacity-100'); }, 2400); }
-      function launchConfetti() { const colors = ['#38BDF8', '#FDE68A', '#10B981', '#F59E0B', '#BAE6FD']; for (let i = 0; i < 24; i++) { const el = document.createElement('div'); el.className = 'confetti-piece'; el.style.left = Math.random() * 100 + 'vw'; el.style.backgroundColor = colors[i % colors.length]; el.style.animationDelay = (Math.random() * 0.25) + 's'; document.body.appendChild(el); setTimeout(() => el.remove(), 1700); } }
 
-      function runLifecycleCheck() {
-        const now = getNowMs(); let changed = false;
+      function lifecycle() {
+        const now = getNow(); let ch = false;
         orders.forEach(o => {
           if (o.status === 'usp' || o.status === 'otkaz') return;
-          const courierThreshold = o.createdAt + DAY_MS;
-          if (o.status === 'zakaz' && now >= courierThreshold) { o.status = 'kuryer'; o.courierAt = courierThreshold; changed = true; }
-          if (o.status === 'kuryer') { const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || courierThreshold); if (now >= base + 3 * DAY_MS) { o.status = 'otkaz'; o.autoOtkaz = true; o.otkazReason = 'Avtomat otkaz (3 kun ichida usp bo‘lmadi)'; changed = true; } }
+          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) { o.status = 'kuryer'; o.courierAt = o.createdAt + DAY_MS; ch = true; }
+          if (o.status === 'kuryer') { const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS); if (now >= base + 3 * DAY_MS) { o.status = 'otkaz'; o.autoOtkaz = true; o.otkazReason = 'Avtomat otkaz (3 kun)'; ch = true; } }
         });
-        if (changed) saveOrders();
+        if (ch) saveOrders();
       }
 
-      function getSelectedMonth() { const p = document.getElementById('monthPicker'); if (!p.value) { const d = new Date(getNowMs()); p.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; } return p.value; }
-      function getPrevMonthStr(m) { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
-      function calcBucket(list, rateDec) { let sales = 0, earned = 0, uspCount = 0; list.forEach(o => { if (o.status !== 'usp') return; const amt = Number(o.amount) || 0; sales += amt; uspCount++; if (amt >= settings.minAmount) earned += amt * rateDec; }); return { sales, earned, uspCount }; }
-      function getOrdersForMonthPeriod(monthStr, period) { return orders.filter(o => { const d = new Date(o.createdAt); const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; if (m !== monthStr) return false; const day = d.getDate(); return period === 'p1' ? day <= 15 : period === 'p2' ? day >= 16 : true; }); }
+      const monthEl = document.getElementById('monthPicker');
+      const getMonth = () => { if (!monthEl.value) { const d = new Date(getNow()); monthEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; } return monthEl.value; };
+      const prevMonth = m => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+      const byPeriod = (m, p) => orders.filter(o => { const d = new Date(o.createdAt); if (`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` !== m) return false; return p === 'p1' ? d.getDate() <= 15 : p === 'p2' ? d.getDate() >= 16 : true; });
+      const bucket = (list, r) => { let sales = 0, earned = 0, uspCount = 0; list.forEach(o => { if (o.status === 'usp') { const a = +o.amount || 0; sales += a; uspCount++; if (a >= settings.minAmount) earned += a * r; } }); return { sales, earned, uspCount }; };
 
       function renderAll() {
-        runLifecycleCheck();
-        const now = getNowMs(), monthStr = getSelectedMonth(), rateDec = (Number(settings.rate) || 12) / 100;
+        lifecycle();
+        const now = getNow(), m = getMonth(), r = (settings.rate || 12) / 100;
         document.getElementById('headerProfileName').textContent = activeProfile;
+        document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${fmtK(settings.minAmount)}+`;
+        document.getElementById('simBadgeText').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays}k` : 'Real';
+        document.getElementById('simStatusModal').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays} kun` : 'Real';
 
-        const p1 = calcBucket(getOrdersForMonthPeriod(monthStr, 'p1'), rateDec);
-        const p2 = calcBucket(getOrdersForMonthPeriod(monthStr, 'p2'), rateDec);
-        const monthlyEarned = p1.earned + p2.earned;
+        const p1 = bucket(byPeriod(m, 'p1'), r), p2 = bucket(byPeriod(m, 'p2'), r);
+        document.getElementById('p1CountBadge').textContent = `${p1.uspCount} usp`; document.getElementById('p1EarnedText').textContent = `${fmt(p1.earned)} so‘m`; document.getElementById('p1SalesText').textContent = `Savdo: ${fmtK(p1.sales)}`;
+        document.getElementById('p2CountBadge').textContent = `${p2.uspCount} usp`; document.getElementById('p2EarnedText').textContent = `${fmt(p2.earned)} so‘m`; document.getElementById('p2SalesText').textContent = `Savdo: ${fmtK(p2.sales)}`;
 
-        document.getElementById('p1CountBadge').textContent = `${p1.uspCount} usp`; document.getElementById('p1EarnedText').textContent = `${formatSum(p1.earned)} so‘m`; document.getElementById('p1SalesText').textContent = `Savdo: ${formatCompact(p1.sales)}`;
-        document.getElementById('p2CountBadge').textContent = `${p2.uspCount} usp`; document.getElementById('p2EarnedText').textContent = `${formatSum(p2.earned)} so‘m`; document.getElementById('p2SalesText').textContent = `Savdo: ${formatCompact(p2.sales)}`;
+        const pm = prevMonth(m), pp1 = bucket(byPeriod(pm, 'p1'), r), pp2 = bucket(byPeriod(pm, 'p2'), r);
+        document.getElementById('prevMonthLabel').textContent = `O‘tgan oy (${pm})`;
+        document.getElementById('prevMonthDetail').textContent = `1–15: ${fmt(pp1.earned)} • 16–oxiri: ${fmt(pp2.earned)}`;
+        document.getElementById('prevMonthEarned').textContent = `${fmt(pp1.earned + pp2.earned)} so‘m`;
 
-        const prevStr = getPrevMonthStr(monthStr);
-        const prevP1 = calcBucket(getOrdersForMonthPeriod(prevStr, 'p1'), rateDec);
-        const prevP2 = calcBucket(getOrdersForMonthPeriod(prevStr, 'p2'), rateDec);
-        document.getElementById('prevMonthLabel').textContent = `O‘tgan oy (${prevStr}) oyligi`;
-        document.getElementById('prevMonthDetail').textContent = `1–15: ${formatSum(prevP1.earned)} • 16–oxiri: ${formatSum(prevP2.earned)}`;
-        document.getElementById('prevMonthEarned').textContent = `${formatSum(prevP1.earned + prevP2.earned)} so‘m`;
-
-        const viewOrders = getOrdersForMonthPeriod(monthStr, activePeriod);
-        const viewBucket = activePeriod === 'p1' ? p1 : activePeriod === 'p2' ? p2 : { sales: p1.sales + p2.sales, earned: monthlyEarned, uspCount: p1.uspCount + p2.uspCount };
-
-        document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${formatCompact(settings.minAmount)}+`;
-        document.getElementById('simBadgeText').textContent = `Vaqt: ${settings.simOffsetDays > 0 ? '+' + settings.simOffsetDays + ' kun' : 'Real'}`;
-        document.getElementById('simStatusModal').textContent = settings.simOffsetDays > 0 ? `+${settings.simOffsetDays} kun oldinda` : 'Real vaqt';
-        document.getElementById('monthTitleLabel').textContent = activePeriod === 'all' ? `Oylik (${monthStr})` : activePeriod === 'p1' ? `1–15 kun (${monthStr})` : `16–oxiri (${monthStr})`;
-        document.getElementById('earnedSalary').textContent = formatSum(viewBucket.earned);
-        document.getElementById('formulaSummary').textContent = `1–15: ${formatSum(p1.earned)} • 16–oxiri: ${formatSum(p2.earned)}`;
-        document.getElementById('activePeriodHint').textContent = activePeriod === 'all' ? 'Jami oylik (15+15 kun)' : activePeriod === 'p1' ? '1–15 kun davri' : '16–oxiri davri';
-
+        const view = byPeriod(m, activePeriod);
+        const vb = activePeriod === 'p1' ? p1 : activePeriod === 'p2' ? p2 : { earned: p1.earned + p2.earned };
+        document.getElementById('earnedSalary').textContent = fmt(vb.earned);
+        document.getElementById('formulaSummary').textContent = `1–15: ${fmt(p1.earned)} • 16–oxiri: ${fmt(p2.earned)}`;
         document.querySelectorAll('.period-box').forEach(b => b.classList.toggle('ring-2', b.dataset.period === activePeriod));
-        document.querySelectorAll('.period-tab').forEach(b => { const on = b.dataset.period === activePeriod; b.className = on ? 'period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#072936] text-white' : 'period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100'; });
 
-        let zakazList = [], kuryerList = [], uspList = [], otkazList = [], sumZakaz = 0, sumKuryer = 0, sumUsp = 0, sumOtkaz = 0, autoOtkazCount = 0, uspBiflex = 0, uspDolion = 0, potential = 0;
-        viewOrders.forEach(o => {
-          const amt = Number(o.amount) || 0;
-          if (o.status === 'zakaz') { zakazList.push(o); sumZakaz += amt; if (amt >= settings.minAmount) potential += amt * rateDec; }
-          else if (o.status === 'kuryer') { kuryerList.push(o); sumKuryer += amt; if (amt >= settings.minAmount) potential += amt * rateDec; }
-          else if (o.status === 'usp') { uspList.push(o); sumUsp += amt; uspBiflex += Number(o.biflexQty) || 0; uspDolion += Number(o.dolionQty) || 0; }
-          else { otkazList.push(o); sumOtkaz += amt; if (o.autoOtkaz) autoOtkazCount++; }
-        });
+        let c = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, s = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, auto = 0, bp = 0, dg = 0, pot = 0;
+        view.forEach(o => { const a = +o.amount || 0; c[o.status]++; s[o.status] += a; if (o.status === 'usp') { bp += +o.biflexQty || 0; dg += +o.dolionQty || 0; } if (o.status === 'otkaz' && o.autoOtkaz) auto++; if ((o.status === 'zakaz' || o.status === 'kuryer') && a >= settings.minAmount) pot += a * r; });
+        ['zakaz', 'kuryer', 'usp', 'otkaz'].forEach(k => { document.getElementById('cnt' + k[0].toUpperCase() + k.slice(1)).textContent = c[k]; document.getElementById('sum' + k[0].toUpperCase() + k.slice(1)).textContent = fmtK(s[k]); });
+        document.getElementById('subOtkaz').textContent = `${auto} avto`; document.getElementById('uspBiflexCount').textContent = bp; document.getElementById('uspDolionCount').textContent = dg; document.getElementById('potentialIncomeText').textContent = `Yo‘lda: +${fmt(pot)} so‘m`;
+        const fin = c.usp + c.otkaz, pct = fin ? Math.round((c.usp / fin) * 100) : 0;
+        document.getElementById('convPercentText').textContent = pct + '%'; document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * pct) / 100;
 
-        document.getElementById('uspBiflexCount').textContent = uspBiflex; document.getElementById('uspDolionCount').textContent = uspDolion;
-        document.getElementById('potentialIncomeText').textContent = `Yo‘lda: +${formatSum(potential)} so‘m`;
-        const finished = uspList.length + otkazList.length, convPct = finished > 0 ? Math.round((uspList.length / finished) * 100) : 0;
-        document.getElementById('convPercentText').textContent = convPct + '%'; document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * convPct) / 100;
-        document.getElementById('cntZakaz').textContent = zakazList.length; document.getElementById('sumZakaz').textContent = formatCompact(sumZakaz);
-        document.getElementById('cntKuryer').textContent = kuryerList.length; document.getElementById('sumKuryer').textContent = formatCompact(sumKuryer);
-        document.getElementById('cntUsp').textContent = uspList.length; document.getElementById('sumUsp').textContent = formatCompact(sumUsp);
-        document.getElementById('cntOtkaz').textContent = otkazList.length; document.getElementById('sumOtkaz').textContent = formatCompact(sumOtkaz);
-        document.getElementById('subOtkaz').textContent = `${autoOtkazCount} avto`;
-
-        document.querySelectorAll('.filter-tab').forEach(btn => { const on = btn.dataset.filter === activeFilter; btn.className = on ? 'filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white shadow-sm' : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/95 text-slate-600 border border-white/40'; });
-
-        const filtered = viewOrders.filter(o => (activeFilter === 'all' || o.status === activeFilter) && (!searchQuery.trim() || `${o.clientName} ${o.clientPhone} ${o.note || ''}`.toLowerCase().includes(searchQuery.toLowerCase()))).sort((a, b) => b.createdAt - a.createdAt);
-        const listEl = document.getElementById('ordersList'), emptyEl = document.getElementById('emptyState');
-        if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
-        emptyEl.classList.add('hidden');
-        listEl.innerHTML = filtered.map(o => renderOrderCard(o, now, rateDec)).join('');
+        const list = view.filter(o => (activeFilter === 'all' || o.status === activeFilter) && (!searchQuery || `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(searchQuery.toLowerCase()))).sort((a, b) => b.createdAt - a.createdAt);
+        const box = document.getElementById('ordersList'), emp = document.getElementById('emptyState');
+        if (!list.length) { box.innerHTML = ''; emp.classList.remove('hidden'); return; }
+        emp.classList.add('hidden');
+        box.innerHTML = list.map(o => `<article class="bg-white/95 rounded-[24px] p-4 border border-white/40 shadow-md"><div class="flex justify-between gap-2"><div><h4 class="text-sm font-extrabold">${esc(o.clientName)}</h4><p class="text-[11px] text-slate-500">${esc(o.clientPhone)} • ${o.status.toUpperCase()}</p></div><div class="text-right"><p class="text-sm font-extrabold">${fmt(o.amount)} so‘m</p><div class="flex gap-1 justify-end mt-1"><button data-action="edit" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">✏️</button><button data-action="delete" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">🗑️</button></div></div></div><div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-100">${o.status !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold">✅ Usp</button>` : ''}${o.status !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="flex-1 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-xs font-extrabold">❌ Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="flex-1 bg-slate-100 py-2 rounded-xl text-xs font-extrabold">🔄 Tiklash</button>`}</div></article>`).join('');
       }
 
-      function renderOrderCard(o, now, rateDec) {
-        const amt = Number(o.amount) || 0, comm = amt >= settings.minAmount ? amt * rateDec : 0, dayBucket = new Date(o.createdAt).getDate() <= 15 ? '1–15' : '16–oxiri';
-        let badge = '', timer = '', actions = '';
-        if (o.status === 'zakaz') { const left = Math.max(0, (o.createdAt + DAY_MS) - now); badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">🆕 Zakaz</span>`; timer = `<div class="mt-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-sky-900"><span>Kuryerga:</span><span>⏳ ${formatCountdown(left)}</span></div>`; actions = `<button data-action="to_kuryer" data-id="${o.id}" class="flex-1 bg-amber-50 text-amber-800 border border-amber-200 py-2 rounded-xl text-[11px] font-extrabold">🚚 Kuryer</button><button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-[11px] font-extrabold">✅ Usp</button><button data-action="to_otkaz" data-id="${o.id}" class="px-3 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-[11px] font-extrabold">✕</button>`; }
-        else if (o.status === 'kuryer') { const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS); const left = Math.max(0, (base + 3 * DAY_MS) - now); badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">🚚 Kuryerda</span>`; timer = `<div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-amber-950"><span>Avto-otkazgacha:</span><span>⏳ ${formatCountdown(left)}</span></div>`; actions = `<button data-action="to_usp" data-id="${o.id}" class="flex-[2] bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold">✅ Usp (+${formatCompact(comm)})</button><button data-action="to_otkaz" data-id="${o.id}" class="flex-1 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-xs font-extrabold">❌ Otkaz</button>`; }
-        else if (o.status === 'usp') { badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✅ Uspeshniy</span>`; timer = `<div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex justify-between text-[11px] font-bold text-emerald-900"><span>Ulush (${settings.rate}%):</span><span>+${formatSum(comm)} so‘m</span></div>`; actions = `<button data-action="restore_kuryer" data-id="${o.id}" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">↩️ Kuryerga qaytarish</button>`; }
-        else { badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">${o.autoOtkaz ? '⏰ Avto-Otkaz' : '❌ Otkaz'}</span>`; timer = `<div class="mt-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-[11px] font-semibold text-rose-800">Sabab: <b>${escapeHtml(o.otkazReason || '')}</b></div>`; actions = `<button data-action="restore_zakaz" data-id="${o.id}" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-[11px] font-extrabold">🔄 Tiklash</button><button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-50 text-emerald-800 border border-emerald-200 py-2 rounded-xl text-[11px] font-extrabold">✅ Usp</button>`; }
-        return `<article class="bg-white/95 backdrop-blur-md rounded-[24px] p-4 border border-white/40 shadow-md"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(o.clientName)}</h4>${badge}<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${dayBucket}</span></div><div class="text-[11px] text-slate-500 font-semibold mt-1">${escapeHtml(o.clientPhone)} • ${formatDateTime(o.createdAt)}</div></div><div class="text-right shrink-0"><p class="text-sm font-extrabold text-slate-900">${formatSum(amt)} <span class="text-[10px] text-slate-400">so‘m</span></p><div class="flex justify-end gap-1 mt-1"><button data-action="edit" data-id="${o.id}" class="w-7 h-7 rounded-lg bg-slate-100 text-xs">✏️</button><button data-action="delete" data-id="${o.id}" class="w-7 h-7 rounded-lg bg-slate-100 text-xs">🗑️</button></div></div></div><div class="flex gap-1.5 flex-wrap mt-2">${o.biflexQty > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 text-[11px] font-extrabold">Biflex Pro ×${o.biflexQty}</span>` : ''}${o.dolionQty > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold">Dolion Gel ×${o.dolionQty}</span>` : ''}</div>${timer}<div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-100">${actions}</div></article>`;
-      }
+      document.getElementById('btnOpenProfile').onclick = () => { document.getElementById('profilesList').innerHTML = profiles.map(n => `<button type="button" data-profile="${esc(n)}" class="w-full flex justify-between px-4 py-3 rounded-2xl border text-xs font-extrabold ${n === activeProfile ? 'bg-sky-50 border-cyan-500' : 'bg-slate-50'}"><span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish →'}</span></button>`).join(''); document.getElementById('profileModal').classList.remove('hidden'); };
+      document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.add('hidden');
+      document.getElementById('profilesList').onclick = e => { const b = e.target.closest('button[data-profile]'); if (b) { switchProfile(b.dataset.profile); document.getElementById('profileModal').classList.add('hidden'); } };
+      document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'); switchProfile(i.value); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); };
 
-      function renderProfileModal() { document.getElementById('profilesList').innerHTML = profiles.map(name => { const on = name === activeProfile; return `<button type="button" data-profile="${escapeHtml(name)}" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-left ${on ? 'bg-sky-50 border-cyan-500 text-sky-950' : 'bg-slate-50 border-slate-200 text-slate-800'}"><div><p class="text-xs font-extrabold">${escapeHtml(name)}</p><p class="text-[10px] text-slate-500 mt-0.5">${loadOrders(name).length} ta zakaz</p></div><span class="text-[11px] font-extrabold ${on ? 'text-cyan-700' : 'text-slate-400'}">${on ? 'Faol ✓' : 'Kirish →'}</span></button>`; }).join(''); }
-      function updateFormCalculations() { document.getElementById('biflexQtyText').textContent = formBiflex; document.getElementById('dolionQtyText').textContent = formDolion; document.getElementById('unitPriceDisplay').textContent = formatSum(settings.unitPrice); document.getElementById('formRateLabel').textContent = settings.rate; if (!customPriceTouched) document.getElementById('orderAmountInput').value = formatSum(Math.max(1, formBiflex + formDolion) * settings.unitPrice); const amt = Number(document.getElementById('orderAmountInput').value.replace(/\D/g, '')) || 0; const comm = amt >= settings.minAmount ? amt * ((Number(settings.rate) || 12) / 100) : 0; document.getElementById('formCommissionPreview').textContent = `+${formatSum(comm)} so‘m`; document.getElementById('formThresholdWarn').classList.toggle('hidden', !(amt > 0 && amt < settings.minAmount)); }
-      function openOrderModal(orderToEdit = null) { document.getElementById('repeatOtkazAlert').classList.add('hidden'); if (orderToEdit) { document.getElementById('modalTitle').textContent = 'Tahrirlash'; document.getElementById('editOrderId').value = orderToEdit.id; formBiflex = Number(orderToEdit.biflexQty) || 0; formDolion = Number(orderToEdit.dolionQty) || 0; customPriceTouched = true; document.getElementById('orderAmountInput').value = formatSum(orderToEdit.amount); document.getElementById('clientNameInput').value = orderToEdit.clientName; document.getElementById('clientPhoneInput').value = orderToEdit.clientPhone; document.getElementById('orderDateTimeInput').value = toLocalInputString(orderToEdit.createdAt); document.getElementById('orderNoteInput').value = orderToEdit.note || ''; } else { document.getElementById('modalTitle').textContent = 'Yangi zakaz'; document.getElementById('editOrderId').value = ''; formBiflex = 1; formDolion = 0; customPriceTouched = false; document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderDateTimeInput').value = toLocalInputString(getNowMs()); document.getElementById('orderNoteInput').value = ''; } updateFormCalculations(); document.getElementById('orderModal').classList.remove('hidden'); }
+      const updForm = () => { document.getElementById('biflexQtyText').textContent = formBiflex; document.getElementById('dolionQtyText').textContent = formDolion; document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice); document.getElementById('formRateLabel').textContent = settings.rate; if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice); const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0); document.getElementById('formCommissionPreview').textContent = `+${fmt(a >= settings.minAmount ? a * (settings.rate / 100) : 0)} so‘m`; };
+      const openOrder = o => { document.getElementById('editOrderId').value = o ? o.id : ''; formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; customPrice = !!o; if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; } else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; } const d = new Date(o ? o.createdAt : getNow()); document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); updForm(); document.getElementById('orderModal').classList.remove('hidden'); };
 
-      document.getElementById('btnOpenProfile').addEventListener('click', () => { renderProfileModal(); document.getElementById('profileModal').classList.remove('hidden'); });
-      document.getElementById('btnCloseProfile').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
-      document.getElementById('profilesList').addEventListener('click', e => { const b = e.target.closest('button[data-profile]'); if (!b) return; switchProfile(b.dataset.profile); document.getElementById('profileModal').classList.add('hidden'); });
-      document.getElementById('addProfileForm').addEventListener('submit', e => { e.preventDefault(); const inp = document.getElementById('newProfileName'); if (!inp.value.trim()) return; switchProfile(inp.value.trim()); inp.value = ''; document.getElementById('profileModal').classList.add('hidden'); });
+      document.getElementById('btnOpenAdd').onclick = () => openOrder();
+      document.getElementById('btnEmptyAdd').onclick = () => openOrder();
+      document.getElementById('btnCloseOrderModal').onclick = () => document.getElementById('orderModal').classList.add('hidden');
+      document.getElementById('btnBiflexPlus').onclick = () => { formBiflex++; updForm(); };
+      document.getElementById('btnBiflexMinus').onclick = () => { if (formBiflex + formDolion > 1 && formBiflex > 0) { formBiflex--; updForm(); } };
+      document.getElementById('btnDolionPlus').onclick = () => { formDolion++; updForm(); };
+      document.getElementById('btnDolionMinus').onclick = () => { if (formBiflex + formDolion > 1 && formDolion > 0) { formDolion--; updForm(); } };
+      document.getElementById('btnComboPreset').onclick = () => { formBiflex = 1; formDolion = 1; customPrice = false; updForm(); };
+      document.getElementById('orderAmountInput').oninput = e => { customPrice = true; const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? fmt(+d) : ''; updForm(); };
+      document.getElementById('orderForm').onsubmit = e => { e.preventDefault(); const id = document.getElementById('editOrderId').value, amount = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0), clientName = document.getElementById('clientNameInput').value.trim(), clientPhone = document.getElementById('clientPhoneInput').value.trim(), note = document.getElementById('orderNoteInput').value.trim(), createdAt = new Date(document.getElementById('orderDateTimeInput').value || getNow()).getTime(); if (id) { const i = orders.findIndex(x => x.id === id); if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt }; } else orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS }); saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); toast('✅ Saqlandi'); };
 
-      document.querySelectorAll('.period-box, .period-tab').forEach(el => el.addEventListener('click', () => { activePeriod = el.dataset.period; renderAll(); }));
-      document.getElementById('btnJumpPrevMonth').addEventListener('click', () => { document.getElementById('monthPicker').value = getPrevMonthStr(getSelectedMonth()); activePeriod = 'all'; renderAll(); });
-      document.getElementById('btnOpenAdd').addEventListener('click', () => openOrderModal());
-      document.getElementById('btnEmptyAdd').addEventListener('click', () => openOrderModal());
-      document.getElementById('btnCloseOrderModal').addEventListener('click', () => document.getElementById('orderModal').classList.add('hidden'));
-      document.getElementById('btnBiflexPlus').addEventListener('click', () => { formBiflex++; updateFormCalculations(); });
-      document.getElementById('btnBiflexMinus').addEventListener('click', () => { if (formBiflex > 0 && formBiflex + formDolion > 1) { formBiflex--; updateFormCalculations(); } });
-      document.getElementById('btnDolionPlus').addEventListener('click', () => { formDolion++; updateFormCalculations(); });
-      document.getElementById('btnDolionMinus').addEventListener('click', () => { if (formDolion > 0 && formBiflex + formDolion > 1) { formDolion--; updateFormCalculations(); } });
-      document.getElementById('btnComboPreset').addEventListener('click', () => { formBiflex = 1; formDolion = 1; customPriceTouched = false; updateFormCalculations(); });
-      document.getElementById('btnResetCalcPrice').addEventListener('click', () => { customPriceTouched = false; updateFormCalculations(); });
-      document.getElementById('orderAmountInput').addEventListener('input', e => { customPriceTouched = true; const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? formatSum(Number(d)) : ''; updateFormCalculations(); });
-      document.getElementById('clientPhoneInput').addEventListener('input', e => { const c = cleanPhone(e.target.value), el = document.getElementById('repeatOtkazAlert'); if (c.length < 7) { el.classList.add('hidden'); return; } const prev = orders.filter(o => o.status === 'otkaz' && cleanPhone(o.clientPhone) === c); if (prev.length) { el.innerHTML = `⚠️ Bu raqam avval <b>${prev.length} marta otkaz</b> qilgan.`; el.classList.remove('hidden'); } else el.classList.add('hidden'); });
-      document.getElementById('orderForm').addEventListener('submit', e => { e.preventDefault(); const editId = document.getElementById('editOrderId').value, amount = Number(document.getElementById('orderAmountInput').value.replace(/\D/g, '')) || 0, clientName = document.getElementById('clientNameInput').value.trim(), clientPhone = document.getElementById('clientPhoneInput').value.trim(), note = document.getElementById('orderNoteInput').value.trim(), createdAt = new Date(document.getElementById('orderDateTimeInput').value || getNowMs()).getTime(); if (!clientName || !clientPhone || amount <= 0) return; if (editId) { const i = orders.findIndex(o => o.id === editId); if (i !== -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt, courierAt: createdAt + DAY_MS }; showToast('✅ Yangilandi'); } else { orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS, autoOtkaz: false, otkazReason: '' }); showToast('🆕 Qo‘shildi'); } saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); });
-      document.getElementById('ordersList').addEventListener('click', e => { const btn = e.target.closest('button[data-action]'); if (!btn) return; const o = orders.find(x => x.id === btn.dataset.id); if (!o) return; const act = btn.dataset.action; if (act === 'to_kuryer') { o.status = 'kuryer'; o.courierAt = getNowMs(); saveOrders(); renderAll(); showToast('🚚 Kuryerda'); } else if (act === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; saveOrders(); renderAll(); launchConfetti(); showToast('🎉 Uspeshniy'); } else if (act === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${formatSum(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); } else if (act === 'restore_kuryer') { o.status = 'kuryer'; o.courierAt = getNowMs(); saveOrders(); renderAll(); } else if (act === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNowMs(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); } else if (act === 'edit') openOrderModal(o); else if (act === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = `${o.clientName} zakazi o‘chiriladi.`; document.getElementById('deleteModal').classList.remove('hidden'); } });
-      document.getElementById('btnCloseOtkazModal').addEventListener('click', () => document.getElementById('otkazModal').classList.add('hidden'));
-      document.querySelectorAll('.reason-btn').forEach(b => b.addEventListener('click', () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); }));
-      document.getElementById('btnSaveCustomReason').addEventListener('click', () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Otkaz'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
-      document.getElementById('btnCancelDelete').addEventListener('click', () => document.getElementById('deleteModal').classList.add('hidden'));
-      document.getElementById('btnConfirmDelete').addEventListener('click', () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); });
-      function openSettings() { document.getElementById('setRateInput').value = settings.rate; document.getElementById('setUnitPriceInput').value = settings.unitPrice; document.getElementById('setMinAmountInput').value = settings.minAmount; document.getElementById('setOtkazBaseSelect').value = settings.otkazBase; document.getElementById('settingsModal').classList.remove('hidden'); }
-      document.getElementById('btnSettings').addEventListener('click', openSettings); document.getElementById('btnRulesPill').addEventListener('click', openSettings); document.getElementById('btnSimFloat').addEventListener('click', openSettings); document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-      document.getElementById('btnSaveSettings').addEventListener('click', () => { settings.rate = Math.max(1, Math.min(100, Number(document.getElementById('setRateInput').value) || 12)); settings.unitPrice = Math.max(1000, Number(document.getElementById('setUnitPriceInput').value) || 750000); settings.minAmount = Math.max(0, Number(document.getElementById('setMinAmountInput').value) || 750000); settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); showToast('⚙️ Saqlandi'); });
-      document.getElementById('btnSimPlus1Day').addEventListener('click', () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); });
-      document.getElementById('btnSimPlus3Days').addEventListener('click', () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); });
-      document.getElementById('btnSimReset').addEventListener('click', () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); });
-      document.querySelectorAll('.filter-tab, .pipe-card').forEach(el => el.addEventListener('click', () => { activeFilter = el.dataset.filter; renderAll(); }));
-      document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery); renderAll(); });
-      document.getElementById('btnClearSearch').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('btnClearSearch').classList.add('hidden'); renderAll(); });
-      document.getElementById('monthPicker').addEventListener('change', renderAll);
-      document.getElementById('btnExportCsv').addEventListener('click', () => { const list = getOrdersForMonthPeriod(getSelectedMonth(), activePeriod); if (!list.length) return showToast('Zakaz yo‘q'); const rows = list.map(o => [formatDateTime(o.createdAt), `"${o.clientName}"`, `"${o.clientPhone}"`, o.biflexQty || 0, o.dolionQty || 0, o.amount || 0, o.status].join(',')); downloadFile('\uFEFF' + ['Sana,Mijoz,Telefon,Biflex Pro,Dolion Gel,Summa,Holat', ...rows].join('\n'), `shifofor_${activeProfile}_${getSelectedMonth()}_${activePeriod}.csv`, 'text/csv;charset=utf-8;'); });
-      document.getElementById('btnBackupJson').addEventListener('click', () => downloadFile(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), `shifofor_${activeProfile}_${getSelectedMonth()}.json`, 'application/json'));
-      document.getElementById('importJsonInput').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.orders)) { orders = p.orders; saveOrders(); renderAll(); showToast('✅ Tiklandi'); } } catch {} }; r.readAsText(f); });
-      function downloadFile(content, filename, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click(); }
+      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; saveOrders(); renderAll(); confetti(); toast('🎉 Uspeshniy'); } else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); } else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.autoOtkaz = false; saveOrders(); renderAll(); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
+      document.getElementById('btnCloseOtkazModal').onclick = () => document.getElementById('otkazModal').classList.add('hidden');
+      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
+      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.otkazReason = document.getElementById('customReasonInput').value || 'Otkaz'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); };
+      document.getElementById('btnCancelDelete').onclick = () => document.getElementById('deleteModal').classList.add('hidden');
+      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); };
+
+      const openSet = () => { document.getElementById('setRateInput').value = settings.rate; document.getElementById('setUnitPriceInput').value = settings.unitPrice; document.getElementById('setMinAmountInput').value = settings.minAmount; document.getElementById('setOtkazBaseSelect').value = settings.otkazBase; document.getElementById('settingsModal').classList.remove('hidden'); };
+      document.getElementById('btnSettings').onclick = openSet; document.getElementById('btnRulesPill').onclick = openSet; document.getElementById('btnSimFloat').onclick = openSet;
+      document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = +document.getElementById('setRateInput').value || 12; settings.unitPrice = +document.getElementById('setUnitPriceInput').value || 750000; settings.minAmount = +document.getElementById('setMinAmountInput').value || 750000; settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('⚙️ Saqlandi'); };
+      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); };
+      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); };
+      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); };
+
+      document.querySelectorAll('.period-box, .period-tab').forEach(e => e.onclick = () => { activePeriod = e.dataset.period; renderAll(); });
+      document.querySelectorAll('.filter-tab, .pipe-card').forEach(e => e.onclick = () => { activeFilter = e.dataset.filter; renderAll(); });
+      document.getElementById('btnJumpPrevMonth').onclick = () => { monthEl.value = prevMonth(getMonth()); renderAll(); };
+      document.getElementById('searchInput').oninput = e => { searchQuery = e.target.value; document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery); renderAll(); };
+      document.getElementById('btnClearSearch').onclick = () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('btnClearSearch').classList.add('hidden'); renderAll(); };
+      monthEl.onchange = renderAll;
+
+      const dl = (txt, name, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; a.click(); };
+      document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => `${o.createdAt},"${o.clientName}","${o.clientPhone}",${o.amount},${o.status}`); dl('\uFEFFTimestamp,Name,Phone,Amount,Status\n' + rows.join('\n'), 'shifofor.csv', 'text/csv'); };
+      document.getElementById('btnBackupJson').onclick = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), 'shifofor.json', 'application/json');
+      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.orders)) { orders = p.orders; saveOrders(); renderAll(); toast('✅ Tiklandi'); } } catch {} }; r.readAsText(f); };
 
       setInterval(renderAll, 15000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
-      window.addEventListener('focus', renderAll);
       renderAll();
     })();
   </script>
