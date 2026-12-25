@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#072936" />
+  <meta name="theme-color" content="#050B14" />
   <title>Shifofor Pro — Oylik & 15 Kunlik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: linear-gradient(180deg, #0b2c48 0%, #15496d 45%, #2b6f93 78%, #cfe5f0 100%);
+      background: radial-gradient(circle at 50% 0%, #0D2238 0%, #060D18 55%, #03070E 100%);
       color: #0F172A;
       overflow-x: hidden;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    #winter2dCanvas {
+    #quantumCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -26,61 +26,31 @@
       z-index: 1;
     }
 
-    /* Hanging Garland Lights (like the screenshot) */
-    .garland-wrap {
-      position: fixed;
-      top: 56px;
-      left: 0;
-      right: 0;
-      height: 44px;
-      pointer-events: none;
-      z-index: 20;
-      overflow: hidden;
-    }
-    .bulb {
-      position: absolute;
-      top: 12px;
-      width: 10px;
-      height: 14px;
-      border-radius: 50% 50% 45% 45%;
-      animation: bulbGlow 1.8s infinite alternate ease-in-out;
-    }
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 2px;
-      width: 6px;
-      height: 5px;
-      background: #1e293b;
-      border-radius: 2px;
-    }
-    @keyframes bulbGlow {
-      0% { opacity: 0.45; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1.08); }
-    }
-
     .hero-card {
       background:
-        radial-gradient(120% 110% at 100% 0%, rgba(56, 189, 248, 0.30) 0%, rgba(56, 189, 248, 0) 60%),
-        radial-gradient(95% 95% at 0% 100%, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0) 60%),
-        linear-gradient(145deg, #072936 0%, #0C3B47 52%, #06212C 100%);
-      border: 1px solid rgba(186, 230, 253, 0.28);
+        radial-gradient(120% 110% at 100% 0%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 60%),
+        radial-gradient(95% 95% at 0% 100%, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0) 60%),
+        linear-gradient(145deg, rgba(8, 22, 38, 0.92) 0%, rgba(11, 34, 54, 0.94) 52%, rgba(5, 14, 26, 0.96) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.26);
     }
-    .frost-pill {
-      background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 55%, #FDE68A 100%);
-      color: #082F49;
+    .gold-pill {
+      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+      color: #090D16;
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(224, 242, 254, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
     .btn-press { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1); }
     .btn-press:active { transform: scale(0.96); }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     .animate-sheet { animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
     .confetti-piece {
       position: fixed;
       width: 8px;
@@ -97,33 +67,31 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-sky-200 selection:text-sky-950">
+<body class="min-h-screen pb-28 selection:bg-amber-200 selection:text-slate-950">
 
-  <!-- 2D Winter Canvas -->
-  <canvas id="winter2dCanvas" aria-hidden="true"></canvas>
-
-  <!-- Hanging Garland Lights -->
-  <div id="garlandWrap" class="garland-wrap" aria-hidden="true">
-    <svg id="garlandWire" width="100%" height="26" viewBox="0 0 1200 26" preserveAspectRatio="none" class="block">
-      <path id="wirePath" d="" fill="none" stroke="rgba(226,232,240,0.65)" stroke-width="2" />
-    </svg>
-  </div>
+  <!-- Interactive 3D Quantum Neural & Cashflow Canvas -->
+  <canvas id="quantumCanvas" aria-hidden="true"></canvas>
 
   <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-[#072936]/92 backdrop-blur-md text-white border-b border-sky-200/15">
+  <header class="sticky top-0 z-30 bg-[#060E1A]/85 backdrop-blur-xl text-white border-b border-sky-400/15">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center shadow-lg shrink-0 text-slate-950 font-extrabold">❄️</div>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 text-slate-950 font-extrabold">
+          ⚡
+        </div>
         <div class="min-w-0">
-          <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
-          <button id="btnOpenProfile" type="button" class="text-[11px] text-amber-200 hover:text-amber-100 font-semibold mt-0.5 truncate flex items-center gap-1">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
+            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">PRO ENGINE</span>
+          </div>
+          <button id="btnOpenProfile" type="button" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold mt-0.5 truncate flex items-center gap-1">
             <span>👤</span><span id="headerProfileName">Asosiy profil</span><span class="opacity-70">▾</span>
           </button>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnRulesPill" type="button" class="frost-pill btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow-sm flex items-center gap-1">
+        <button id="btnRulesPill" type="button" class="gold-pill btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shadow-sm flex items-center gap-1">
           <span id="headerRuleText">12% • 750k+</span>
         </button>
         <input type="month" id="monthPicker" class="bg-white/10 border border-white/15 text-white text-[11px] font-bold rounded-xl px-2 py-1.5 focus:outline-none cursor-pointer" />
@@ -131,96 +99,99 @@
     </div>
   </header>
 
-  <main class="relative z-10 max-w-lg mx-auto px-4 pt-9 space-y-4">
+  <main class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-4">
 
     <!-- Hero Card -->
-    <section class="hero-card text-white rounded-[28px] p-5 shadow-xl shadow-slate-950/35 relative overflow-hidden">
+    <section class="hero-card text-white rounded-[28px] p-5 shadow-2xl shadow-black/50 relative overflow-hidden">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p id="monthTitleLabel" class="text-sky-100 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
-          <div class="flex items-baseline gap-2 mt-1.5">
-            <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none">0</h2>
-            <span class="text-sky-200 text-sm font-bold">so‘m</span>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            <p id="monthTitleLabel" class="text-sky-200 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
           </div>
-          <p id="formulaSummary" class="text-[11px] text-sky-100/85 font-semibold mt-1.5">1–15: 0 • 16–oxiri: 0</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none bg-gradient-to-r from-white via-sky-100 to-amber-200 bg-clip-text text-transparent">0</h2>
+            <span class="text-amber-300 text-sm font-bold">so‘m</span>
+          </div>
+          <p id="formulaSummary" class="text-[11px] text-slate-300 font-semibold mt-1.5">1–15: 0 • 16–oxiri: 0</p>
         </div>
 
         <div class="glass-panel rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[78px]">
           <div class="relative w-12 h-12 flex items-center justify-center">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
-              <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.16)" stroke-width="4" fill="none"/>
-              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+              <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.14)" stroke-width="4" fill="none"/>
+              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
             </svg>
             <span id="convPercentText" class="absolute text-[11px] font-extrabold text-white">0%</span>
           </div>
-          <span class="text-[9px] font-bold text-sky-100 uppercase tracking-wider mt-1">Konversiya</span>
+          <span class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Konversiya</span>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-4">
         <button type="button" data-period="p1" class="period-box glass-panel rounded-2xl p-3 text-left ring-2 ring-amber-300/85">
-          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-amber-200 uppercase">1–15 kun</span><span id="p1CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span></div>
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-amber-300 uppercase">1–15 kun</span><span id="p1CountBadge" class="text-[10px] font-bold text-slate-200">0 usp</span></div>
           <p id="p1EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-          <p id="p1SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
+          <p id="p1SalesText" class="text-[10px] text-slate-300 mt-0.5">Savdo: 0</p>
         </button>
         <button type="button" data-period="p2" class="period-box glass-panel rounded-2xl p-3 text-left opacity-90 hover:opacity-100">
-          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-sky-200 uppercase">16–oxiri</span><span id="p2CountBadge" class="text-[10px] font-bold text-sky-100">0 usp</span></div>
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-emerald-300 uppercase">16–oxiri</span><span id="p2CountBadge" class="text-[10px] font-bold text-slate-200">0 usp</span></div>
           <p id="p2EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-          <p id="p2SalesText" class="text-[10px] text-sky-100/80 mt-0.5">Savdo: 0</p>
+          <p id="p2SalesText" class="text-[10px] text-slate-300 mt-0.5">Savdo: 0</p>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-2.5">
         <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
-          <div><p class="text-[10px] font-bold text-sky-100/80 uppercase">Biflex Pro</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-sky-100">dona</span></p></div>
-          <div class="w-7 h-7 rounded-lg bg-cyan-300/20 text-cyan-200 flex items-center justify-center font-extrabold text-[11px]">BP</div>
+          <div><p class="text-[10px] font-bold text-slate-300 uppercase">Biflex Pro</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-slate-300">dona</span></p></div>
+          <div class="w-7 h-7 rounded-lg bg-cyan-400/20 text-cyan-300 flex items-center justify-center font-extrabold text-[11px]">BP</div>
         </div>
         <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center justify-between">
-          <div><p class="text-[10px] font-bold text-sky-100/80 uppercase">Dolion Gel</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] text-sky-100">dona</span></p></div>
-          <div class="w-7 h-7 rounded-lg bg-amber-300/20 text-amber-200 flex items-center justify-center font-extrabold text-[11px]">DG</div>
+          <div><p class="text-[10px] font-bold text-slate-300 uppercase">Dolion Gel</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] text-slate-300">dona</span></p></div>
+          <div class="w-7 h-7 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center font-extrabold text-[11px]">DG</div>
         </div>
       </div>
 
-      <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-sky-100">
+      <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-slate-300">
         <span id="activePeriodHint">Jami oylik (15+15 kun)</span>
-        <span id="potentialIncomeText" class="text-amber-200 font-bold">Yo‘lda: +0 so‘m</span>
+        <span id="potentialIncomeText" class="text-amber-300 font-bold">Yo‘lda: +0 so‘m</span>
       </div>
     </section>
 
     <!-- Prev Month -->
-    <section class="bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/40 shadow-md flex items-center justify-between gap-3">
+    <section class="bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/30 shadow-lg flex items-center justify-between gap-3">
       <div class="min-w-0">
         <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">O‘tgan oy oyligi</p>
         <p id="prevMonthDetail" class="text-[11px] text-slate-600 font-semibold mt-0.5 truncate">1–15: 0 • 16–oxiri: 0</p>
       </div>
       <div class="text-right shrink-0">
         <p id="prevMonthEarned" class="text-sm font-extrabold text-slate-900">0 so‘m</p>
-        <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-cyan-700 hover:underline">Ko‘rish →</button>
+        <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-emerald-700 hover:underline">Ko‘rish →</button>
       </div>
     </section>
 
     <!-- Period Switcher -->
-    <section class="bg-white/95 backdrop-blur-md p-1 rounded-2xl border border-white/40 shadow-md grid grid-cols-3 gap-1">
-      <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#072936] text-white">Oylik (Hammasi)</button>
+    <section class="bg-white/95 backdrop-blur-md p-1 rounded-2xl border border-white/30 shadow-lg grid grid-cols-3 gap-1">
+      <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-[#081626] text-white">Oylik (Hammasi)</button>
       <button type="button" data-period="p1" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">1–15 kun</button>
       <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-600 hover:bg-slate-100">16–oxiri</button>
     </section>
 
     <!-- Pipeline -->
     <section class="grid grid-cols-4 gap-2">
-      <button type="button" data-filter="zakaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
+      <button type="button" data-filter="zakaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/30 shadow-lg text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span id="cntZakaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700">0</span></div>
         <p class="text-[11px] font-bold text-slate-500 mt-1.5">Zakaz</p><p id="sumZakaz" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="kuryer" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
+      <button type="button" data-filter="kuryer" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/30 shadow-lg text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span id="cntKuryer" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700">0</span></div>
         <p class="text-[11px] font-bold text-slate-500 mt-1.5">Kuryerda</p><p id="sumKuryer" class="text-[12px] font-extrabold text-slate-900 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="usp" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
+      <button type="button" data-filter="usp" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/30 shadow-lg text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="cntUsp" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">0</span></div>
         <p class="text-[11px] font-bold text-slate-500 mt-1.5">Uspeshniy</p><p id="sumUsp" class="text-[12px] font-extrabold text-emerald-700 truncate mt-0.5">0</p>
       </button>
-      <button type="button" data-filter="otkaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/40 shadow-md text-left">
+      <button type="button" data-filter="otkaz" class="pipe-card btn-press bg-white/95 p-2.5 rounded-2xl border border-white/30 shadow-lg text-left">
         <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span id="cntOtkaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">0</span></div>
         <p class="text-[11px] font-bold text-slate-500 mt-1.5">Otkaz</p><p id="sumOtkaz" class="text-[12px] font-extrabold text-rose-600 truncate mt-0.5">0</p><p id="subOtkaz" class="text-[9px] text-rose-500">0 avto</p>
       </button>
@@ -230,33 +201,33 @@
     <section class="space-y-2.5">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon yoki mahsulot..." class="w-full bg-white/95 border border-white/40 rounded-2xl px-4 pr-8 py-2.5 text-xs font-medium text-slate-800 shadow-md focus:outline-none" />
+          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon yoki mahsulot..." class="w-full bg-white/95 border border-white/30 rounded-2xl px-4 pr-8 py-2.5 text-xs font-medium text-slate-800 shadow-lg focus:outline-none" />
           <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">✕</button>
         </div>
-        <button id="btnSettings" type="button" class="btn-press bg-white/95 border border-white/40 text-slate-700 px-3 py-2.5 rounded-2xl text-xs font-bold shadow-md">⚙️ Sozlash</button>
+        <button id="btnSettings" type="button" class="btn-press bg-white/95 border border-white/30 text-slate-700 px-3 py-2.5 rounded-2xl text-xs font-bold shadow-lg">⚙️ Sozlash</button>
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-white">Hammasi</button>
-        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">🆕 Zakaz</button>
-        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">🚚 Kuryerda</button>
-        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">✅ Uspeshniy</button>
-        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-600">❌ Otkaz</button>
+        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950">Hammasi</button>
+        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-700">🆕 Zakaz</button>
+        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-700">🚚 Kuryerda</button>
+        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-700">✅ Uspeshniy</button>
+        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-700">❌ Otkaz</button>
       </div>
     </section>
 
     <section id="ordersList" class="space-y-3"></section>
 
-    <div id="emptyState" class="hidden bg-white/95 rounded-[28px] p-8 text-center border border-white/40 shadow-md">
-      <div class="text-3xl mb-2">❄️</div>
+    <div id="emptyState" class="hidden bg-white/95 rounded-[28px] p-8 text-center border border-white/30 shadow-lg">
+      <div class="text-3xl mb-2">⚡</div>
       <h3 class="text-base font-extrabold text-slate-900">Bu davrda zakazlar yo‘q</h3>
-      <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-[#072936] text-white text-xs font-extrabold px-5 py-3 rounded-2xl">+ Birinchi zakazni qo‘shish</button>
+      <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-[#081626] text-white text-xs font-extrabold px-5 py-3 rounded-2xl">+ Birinchi zakazni qo‘shish</button>
     </div>
 
-    <section class="bg-white/95 rounded-3xl p-4 border border-white/40 shadow-md flex items-center justify-between gap-2">
+    <section class="bg-white/95 rounded-3xl p-4 border border-white/30 shadow-lg flex items-center justify-between gap-2">
       <div><p class="text-xs font-extrabold text-slate-800">Hisobot va Zaxira</p><p class="text-[11px] text-slate-500">CSV va JSON eksport</p></div>
       <div class="flex gap-1.5">
-        <button id="btnExportCsv" type="button" class="btn-press bg-sky-50 text-sky-900 border border-sky-200 px-3 py-2 rounded-xl text-[11px] font-extrabold">CSV</button>
+        <button id="btnExportCsv" type="button" class="btn-press bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-2 rounded-xl text-[11px] font-extrabold">CSV</button>
         <button id="btnBackupJson" type="button" class="btn-press bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-[11px] font-extrabold">JSON</button>
       </div>
     </section>
@@ -265,24 +236,24 @@
   <!-- Bottom Bar -->
   <div class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
     <div class="max-w-lg mx-auto flex items-center gap-2 pointer-events-auto">
-      <button id="btnSimFloat" type="button" class="btn-press bg-[#072936]/95 text-amber-200 border border-sky-200/20 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold">⏩ <span id="simBadgeText">Real</span></button>
-      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-[#0C3B47] to-cyan-600 text-white py-3.5 px-5 rounded-2xl shadow-xl text-sm font-extrabold">+ Yangi zakaz kiritish</button>
+      <button id="btnSimFloat" type="button" class="btn-press bg-[#081626]/95 text-amber-300 border border-sky-400/20 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold">⏩ <span id="simBadgeText">Real</span></button>
+      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 py-3.5 px-5 rounded-2xl shadow-xl shadow-emerald-500/25 text-sm font-extrabold">+ Yangi zakaz kiritish</button>
     </div>
   </div>
 
   <!-- Modals -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100"><h3 class="text-base font-extrabold">Profil bilan kirish</h3><button type="button" id="btnCloseProfile" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
       <div id="profilesList" class="space-y-2 mt-4 max-h-60 overflow-y-auto"></div>
       <form id="addProfileForm" class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
         <input type="text" id="newProfileName" placeholder="Yangi profil ismi" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
-        <button type="submit" class="bg-[#072936] text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Kirish</button>
+        <button type="submit" class="bg-[#081626] text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">Kirish</button>
       </form>
     </div>
   </div>
 
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100"><h3 id="modalTitle" class="text-base font-extrabold">Yangi zakaz</h3><button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
       <form id="orderForm" class="space-y-3 mt-4">
@@ -295,8 +266,8 @@
           <span class="text-xs font-extrabold">Dolion Gel</span>
           <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="w-8 h-8 rounded-lg bg-white border font-bold">−</button><span id="dolionQtyText" class="w-6 text-center font-extrabold">0</span><button type="button" id="btnDolionPlus" class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold">+</button></div>
         </div>
-        <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200 space-y-1.5">
-          <div class="flex justify-between text-xs font-bold"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-cyan-800 underline">Kombo 1+1</button></div>
+        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-emerald-800 underline">Kombo 1+1</button></div>
           <input type="text" id="orderAmountInput" class="w-full bg-white border rounded-xl px-3 py-2 text-sm font-extrabold" required />
           <div class="flex justify-between text-xs"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-emerald-700">+90 000 so‘m</span></div>
         </div>
@@ -304,12 +275,12 @@
         <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs font-bold" required />
         <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs font-bold" />
         <input type="text" id="orderNoteInput" placeholder="Izoh / Manzil" class="w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-xs" />
-        <button type="submit" class="w-full bg-[#072936] text-white py-3.5 rounded-2xl text-sm font-extrabold">Saqlash</button>
+        <button type="submit" class="w-full bg-[#081626] text-white py-3.5 rounded-2xl text-sm font-extrabold">Saqlash</button>
       </form>
     </div>
   </div>
 
-  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b"><h3 class="text-base font-extrabold">Otkaz sababi</h3><button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
       <p id="otkazClientSubtitle" class="text-xs text-slate-500 mt-2"></p>
@@ -322,7 +293,7 @@
     </div>
   </div>
 
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet bg-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b"><h3 class="text-base font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button></div>
       <div class="space-y-3 mt-4">
@@ -342,160 +313,263 @@
         </div>
         <div class="flex justify-between items-center">
           <label class="text-xs font-bold underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
-          <button type="button" id="btnSaveSettings" class="bg-[#072936] text-white px-6 py-3 rounded-2xl text-xs font-extrabold">Saqlash</button>
+          <button type="button" id="btnSaveSettings" class="bg-[#081626] text-white px-6 py-3 rounded-2xl text-xs font-extrabold">Saqlash</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="animate-sheet bg-white w-full max-w-sm rounded-[28px] p-5 shadow-2xl text-center">
       <h4 class="text-base font-extrabold">Zakazni o‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-slate-500 mt-1"></p>
       <div class="grid grid-cols-2 gap-2.5 mt-5"><button type="button" id="btnCancelDelete" class="bg-slate-100 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="bg-rose-600 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button></div>
     </div>
   </div>
 
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-[#072936] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div></div>
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-[#081626] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-emerald-400/30"></div></div>
 
   <script>
-    /* ================= GARLAND LIGHTS ================= */
+    /* ================= QUANTUM 3D NEURAL & GOLD CASHFLOW ENGINE ================= */
     (() => {
-      const wrap = document.getElementById('garlandWrap');
-      const pathEl = document.getElementById('wirePath');
-      const colors = ['#f97316', '#38bdf8', '#facc15', '#ec4899', '#4ade80'];
-      let d = '';
-      for (let x = 0; x <= 1200; x += 120) {
-        d += (x === 0 ? `M ${x} 4 ` : `Q ${x - 60} 26 ${x} 4 `);
-      }
-      pathEl.setAttribute('d', d);
-      for (let i = 0; i < 22; i++) {
-        const b = document.createElement('span');
-        b.className = 'bulb';
-        const pct = (i + 0.5) / 22;
-        const wave = Math.sin(pct * Math.PI * 10);
-        b.style.left = (pct * 100) + '%';
-        b.style.top = (10 + Math.abs(wave) * 11) + 'px';
-        const c = colors[i % colors.length];
-        b.style.background = c;
-        b.style.boxShadow = `0 0 10px ${c}`;
-        b.style.animationDelay = (i * 0.14) + 's';
-        wrap.appendChild(b);
-      }
-    })();
-
-    /* ================= 2D WINTER VILLAGE + SANTA + ORBITING DEER ================= */
-    (() => {
-      const canvas = document.getElementById('winter2dCanvas');
+      const canvas = document.getElementById('quantumCanvas');
       const ctx = canvas.getContext('2d');
       let W = 0, H = 0, dpr = 1, t = 0;
-      const snow = [], sparks = [];
+
+      const mouse = { x: -9999, y: -9999, active: false };
+      const nodes = [];
+      const pulses = [];
+      const ripples = [];
+      const goldStreams = [];
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = W * dpr; canvas.height = H * dpr;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function initSnow() {
-        snow.length = 0;
-        const count = W >= 900 ? 130 : 55;
-        for (let i = 0; i < count; i++) {
-          snow.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3.1, vy: 0.5 + Math.random() * 1.2, vx: -0.25 + Math.random() * 0.5, a: 0.35 + Math.random() * 0.6, p: Math.random() * 6.28 });
+      function initScene() {
+        nodes.length = 0;
+        pulses.length = 0;
+        goldStreams.length = 0;
+
+        const nodeCount = W >= 900 ? 78 : 40;
+        for (let i = 0; i < nodeCount; i++) {
+          const isGold = Math.random() < 0.28;
+          nodes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            z: 0.4 + Math.random() * 0.9,
+            isGold,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const streamCount = W >= 900 ? 45 : 22;
+        for (let i = 0; i < streamCount; i++) {
+          goldStreams.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vy: -(0.35 + Math.random() * 0.9),
+            r: 1 + Math.random() * 2.2,
+            alpha: 0.2 + Math.random() * 0.65,
+            wobble: Math.random() * Math.PI * 2
+          });
         }
       }
 
-      function drawTree(x, baseY, h, w, lights = true) {
-        ctx.save(); ctx.translate(x, baseY);
-        for (let i = 0; i < 4; i++) {
-          const yBot = -h * (0.14 + i * 0.21), yTop = -h * (0.38 + i * 0.21), hw = w * (1 - i * 0.19);
-          ctx.fillStyle = i % 2 === 0 ? '#0d4a46' : '#135e58';
-          ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(-hw, yBot); ctx.lineTo(hw, yBot); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = 'rgba(240,249,255,0.88)';
-          ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(-hw * 0.55, yTop + (yBot - yTop) * 0.45); ctx.lineTo(hw * 0.55, yTop + (yBot - yTop) * 0.45); ctx.closePath(); ctx.fill();
-          if (lights) {
-            const cols = ['#fde047', '#fb7185', '#38bdf8', '#f97316'];
-            [-0.5, 0.5].forEach((k, idx) => {
-              ctx.fillStyle = cols[(i + idx) % cols.length];
-              ctx.beginPath(); ctx.arc(k * hw * 0.65, yBot - 6, 3, 0, Math.PI * 2); ctx.fill();
-            });
+      window.addEventListener('pointermove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', e => {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 260, life: 1 });
+      }, { passive: true });
+
+      function drawPerspectiveGrid() {
+        const horizon = H * 0.66;
+        const grad = ctx.createLinearGradient(0, horizon, 0, H);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.08)');
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0.14)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, horizon, W, H - horizon);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+        ctx.lineWidth = 1;
+
+        // Horizontal wave lines
+        for (let row = 1; row <= 9; row++) {
+          const prog = row / 9;
+          const baseY = horizon + Math.pow(prog, 1.75) * (H - horizon);
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 48) {
+            const wave = Math.sin(x * 0.008 + t * 1.4 - row * 0.6) * (6 * prog);
+            if (x === 0) ctx.moveTo(x, baseY + wave);
+            else ctx.lineTo(x, baseY + wave);
           }
+          ctx.stroke();
         }
-        ctx.restore();
+
+        // Perspective radiating lines
+        const centerX = W * 0.5;
+        const cols = W >= 900 ? 16 : 10;
+        for (let c = -cols; c <= cols; c++) {
+          const topX = centerX + c * (W * 0.045);
+          const botX = centerX + c * (W * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(topX, horizon);
+          ctx.lineTo(botX, H);
+          ctx.stroke();
+        }
       }
 
-      function drawOrbitDeer(cx, cy, rx, ry, speed, phase) {
-        const ang = t * speed + phase;
-        const x = cx + Math.cos(ang) * rx, y = cy + Math.sin(ang) * ry;
-        const scale = 0.65 + ((Math.sin(ang) + 1) * 0.5) * 0.45;
-        const dir = -Math.sin(ang) >= 0 ? 1 : -1;
-        ctx.save(); ctx.translate(x, y); ctx.scale(scale * dir, scale);
-        const leg = Math.sin(t * 9 + phase) * 0.45;
-        ctx.strokeStyle = '#5c2e12'; ctx.lineWidth = 3;
-        ctx.save(); ctx.translate(-9, 5); ctx.rotate(leg); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-2, 13); ctx.stroke(); ctx.restore();
-        ctx.save(); ctx.translate(9, 5); ctx.rotate(-leg); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3, 13); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#8b4513'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(19, -9, 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(18, -13); ctx.lineTo(14, -22); ctx.moveTo(21, -13); ctx.lineTo(25, -22); ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawSanta() {
-        const cyc = (t * 0.045) % 1, right = cyc < 0.5, p = right ? cyc * 2 : (cyc - 0.5) * 2;
-        const x = right ? -240 + p * (W + 480) : W + 240 - p * (W + 480);
-        const y = H * (right ? 0.22 : 0.34) + Math.sin(p * Math.PI * 3) * 14;
-        if (Math.random() < 0.7) sparks.push({ x: x + (right ? -20 : 20), y: y + (Math.random() - 0.5) * 12, life: 1 });
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i]; s.life -= 0.025; if (s.life <= 0) { sparks.splice(i, 1); continue; }
-          ctx.fillStyle = `rgba(253,230,138,${s.life})`; ctx.beginPath(); ctx.arc(s.x, s.y, 2.2 * s.life, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.save(); ctx.translate(x, y); if (!right) ctx.scale(-1, 1);
-        ctx.strokeStyle = 'rgba(253,230,138,0.85)'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(72, 0); ctx.lineTo(155, -8); ctx.stroke();
-        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0, 5); ctx.quadraticCurveTo(38, 16, 78, 5); ctx.lineTo(84, -4); ctx.lineTo(12, -4); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(44, -14, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(38, -17); ctx.lineTo(46, -28); ctx.lineTo(52, -17); ctx.closePath(); ctx.fill();
-        [145, 195].forEach((rx, idx) => {
-          const bob = Math.sin(t * 7 + idx) * 3;
-          ctx.save(); ctx.translate(rx, -8 + bob);
-          ctx.fillStyle = '#8b4513'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(16, -7, 4.5, 0, Math.PI * 2); ctx.fill();
-          if (idx === 1) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(21, -7, 2.2, 0, Math.PI * 2); ctx.fill(); }
-          ctx.restore();
+      function drawAuroraOrbs() {
+        const orbs = [
+          { x: W * (0.2 + 0.08 * Math.sin(t * 0.35)), y: H * 0.25, r: 240, c: 'rgba(16, 185, 129, 0.14)' },
+          { x: W * (0.82 + 0.07 * Math.cos(t * 0.28)), y: H * 0.38, r: 260, c: 'rgba(56, 189, 248, 0.13)' },
+          { x: W * 0.5, y: H * (0.78 + 0.06 * Math.sin(t * 0.4)), r: 280, c: 'rgba(245, 158, 11, 0.10)' }
+        ];
+        orbs.forEach(o => {
+          const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+          g.addColorStop(0, o.c);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
         });
-        ctx.restore();
       }
 
       function frame() {
-        t += 0.016; ctx.clearRect(0, 0, W, H);
-        drawSanta();
-        if (W >= 860) {
-          const gy = H * 0.9;
-          ctx.fillStyle = '#e6f3f8';
-          ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, gy - 35); ctx.quadraticCurveTo(W * 0.5, gy - 75, W, gy - 35); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-          drawTree(W * 0.08, gy + 15, 185, 56, true);
-          drawTree(W * 0.16, gy + 8, 135, 42, false);
-          drawTree(W * 0.92, gy + 15, 185, 56, true);
-          drawTree(W * 0.84, gy + 8, 135, 42, false);
-          drawOrbitDeer(W * 0.14, gy + 24, 58, 10, 0.55, 0);
-          drawOrbitDeer(W * 0.14, gy + 24, 58, 10, 0.55, Math.PI);
-          drawOrbitDeer(W * 0.86, gy + 24, 58, 10, -0.55, 0.6);
-          drawOrbitDeer(W * 0.86, gy + 24, 58, 10, -0.55, Math.PI + 0.6);
-        }
-        snow.forEach(s => {
-          s.y += s.vy; s.x += s.vx + Math.sin(t * 1.2 + s.p) * 0.35;
-          if (s.y > H + 8) { s.y = -8; s.x = Math.random() * W; }
-          ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        t += 0.016;
+        ctx.clearRect(0, 0, W, H);
+
+        drawAuroraOrbs();
+        drawPerspectiveGrid();
+
+        // Rising Gold Cashflow Particles
+        goldStreams.forEach(p => {
+          p.y += p.vy;
+          p.x += Math.sin(t * 1.5 + p.wobble) * 0.3;
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(253, 224, 71, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
         });
+
+        // Update Nodes & Cursor Attraction
+        const maxDist = W >= 900 ? 165 : 125;
+        nodes.forEach(n => {
+          n.x += n.vx * n.z;
+          n.y += n.vy * n.z;
+
+          if (n.x < -20) n.x = W + 20;
+          if (n.x > W + 20) n.x = -20;
+          if (n.y < -20) n.y = H + 20;
+          if (n.y > H + 20) n.y = -20;
+
+          if (mouse.active) {
+            const dx = mouse.x - n.x;
+            const dy = mouse.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 210 && dist > 1) {
+              n.x += (dx / dist) * 0.45;
+              n.y += (dy / dist) * 0.45;
+              ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - dist / 210) * 0.45})`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+          }
+        });
+
+        // Connections + Energy Pulses
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.34;
+              ctx.strokeStyle = (a.isGold || b.isGold)
+                ? `rgba(251, 191, 36, ${alpha})`
+                : `rgba(52, 211, 153, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+
+              if (pulses.length < 24 && Math.random() < 0.0007) {
+                pulses.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, p: 0, gold: a.isGold || b.isGold });
+              }
+            }
+          }
+        }
+
+        // Draw Traveling Data/Cash Pulses
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const pl = pulses[i];
+          pl.p += 0.028;
+          if (pl.p >= 1) { pulses.splice(i, 1); continue; }
+          const px = pl.ax + (pl.bx - pl.ax) * pl.p;
+          const py = pl.ay + (pl.by - pl.ay) * pl.p;
+          ctx.save();
+          ctx.fillStyle = pl.gold ? '#FDE047' : '#38BDF8';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw Glowing Nodes
+        nodes.forEach(n => {
+          const pulse = 0.75 + 0.25 * Math.sin(t * 3 + n.phase);
+          const rad = (1.8 + n.z * 1.6) * pulse;
+          ctx.save();
+          ctx.fillStyle = n.isGold ? '#FBBF24' : '#34D399';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Click Shockwave Ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 5.5;
+          rp.life -= 0.022;
+          if (rp.life <= 0) { ripples.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(52, 211, 153, ${rp.life * 0.55})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         requestAnimationFrame(frame);
       }
 
-      window.addEventListener('resize', () => { resize(); initSnow(); });
-      resize(); initSnow(); requestAnimationFrame(frame);
+      window.addEventListener('resize', () => { resize(); initScene(); });
+      resize();
+      initScene();
+      requestAnimationFrame(frame);
     })();
 
-    /* ================= APP LOGIC (PRESERVED) ================= */
+    /* ================= APP LOGIC (ALL DATA PRESERVED) ================= */
     (() => {
       const DEFAULT_PROFILE = 'Asosiy profil';
       const STORAGE_ACTIVE_PROFILE = 'shifofor_pro_active_profile_v6';
@@ -518,7 +592,7 @@
       const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n || 0));
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       const toast = msg => { const b = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; b.classList.remove('opacity-0'); clearTimeout(window._t); window._t = setTimeout(() => b.classList.add('opacity-0'), 2200); };
-      const confetti = () => { const c = ['#38bdf8', '#fde68a', '#10b981', '#f97316']; for (let i = 0; i < 22; i++) { const e = document.createElement('div'); e.className = 'confetti-piece'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % c.length]; document.body.appendChild(e); setTimeout(() => e.remove(), 1600); } };
+      const confetti = () => { const c = ['#34d399', '#fbbf24', '#38bdf8', '#f97316']; for (let i = 0; i < 22; i++) { const e = document.createElement('div'); e.className = 'confetti-piece'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % c.length]; document.body.appendChild(e); setTimeout(() => e.remove(), 1600); } };
 
       function switchProfile(name) {
         const clean = (name || '').trim() || DEFAULT_PROFILE;
@@ -547,7 +621,7 @@
 
       function renderAll() {
         lifecycle();
-        const now = getNow(), m = getMonth(), r = (settings.rate || 12) / 100;
+        const m = getMonth(), r = (settings.rate || 12) / 100;
         document.getElementById('headerProfileName').textContent = activeProfile;
         document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${fmtK(settings.minAmount)}+`;
         document.getElementById('simBadgeText').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays}k` : 'Real';
@@ -579,10 +653,10 @@
         const box = document.getElementById('ordersList'), emp = document.getElementById('emptyState');
         if (!list.length) { box.innerHTML = ''; emp.classList.remove('hidden'); return; }
         emp.classList.add('hidden');
-        box.innerHTML = list.map(o => `<article class="bg-white/95 rounded-[24px] p-4 border border-white/40 shadow-md"><div class="flex justify-between gap-2"><div><h4 class="text-sm font-extrabold">${esc(o.clientName)}</h4><p class="text-[11px] text-slate-500">${esc(o.clientPhone)} • ${o.status.toUpperCase()}</p></div><div class="text-right"><p class="text-sm font-extrabold">${fmt(o.amount)} so‘m</p><div class="flex gap-1 justify-end mt-1"><button data-action="edit" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">✏️</button><button data-action="delete" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">🗑️</button></div></div></div><div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-100">${o.status !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold">✅ Usp</button>` : ''}${o.status !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="flex-1 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-xs font-extrabold">❌ Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="flex-1 bg-slate-100 py-2 rounded-xl text-xs font-extrabold">🔄 Tiklash</button>`}</div></article>`).join('');
+        box.innerHTML = list.map(o => `<article class="bg-white/95 rounded-[24px] p-4 border border-white/30 shadow-lg"><div class="flex justify-between gap-2"><div><h4 class="text-sm font-extrabold">${esc(o.clientName)}</h4><p class="text-[11px] text-slate-500">${esc(o.clientPhone)} • ${o.status.toUpperCase()}</p></div><div class="text-right"><p class="text-sm font-extrabold">${fmt(o.amount)} so‘m</p><div class="flex gap-1 justify-end mt-1"><button data-action="edit" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">✏️</button><button data-action="delete" data-id="${o.id}" class="px-2 py-0.5 rounded bg-slate-100 text-xs">🗑️</button></div></div></div><div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-100">${o.status !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-xs font-extrabold">✅ Usp</button>` : ''}${o.status !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="flex-1 bg-rose-50 text-rose-700 border border-rose-200 py-2 rounded-xl text-xs font-extrabold">❌ Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="flex-1 bg-slate-100 py-2 rounded-xl text-xs font-extrabold">🔄 Tiklash</button>`}</div></article>`).join('');
       }
 
-      document.getElementById('btnOpenProfile').onclick = () => { document.getElementById('profilesList').innerHTML = profiles.map(n => `<button type="button" data-profile="${esc(n)}" class="w-full flex justify-between px-4 py-3 rounded-2xl border text-xs font-extrabold ${n === activeProfile ? 'bg-sky-50 border-cyan-500' : 'bg-slate-50'}"><span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish →'}</span></button>`).join(''); document.getElementById('profileModal').classList.remove('hidden'); };
+      document.getElementById('btnOpenProfile').onclick = () => { document.getElementById('profilesList').innerHTML = profiles.map(n => `<button type="button" data-profile="${esc(n)}" class="w-full flex justify-between px-4 py-3 rounded-2xl border text-xs font-extrabold ${n === activeProfile ? 'bg-emerald-50 border-emerald-500' : 'bg-slate-50'}"><span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish →'}</span></button>`).join(''); document.getElementById('profileModal').classList.remove('hidden'); };
       document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.add('hidden');
       document.getElementById('profilesList').onclick = e => { const b = e.target.closest('button[data-profile]'); if (b) { switchProfile(b.dataset.profile); document.getElementById('profileModal').classList.add('hidden'); } };
       document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'); switchProfile(i.value); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); };
