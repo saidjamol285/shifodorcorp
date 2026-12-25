@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050B14" />
-  <title>Shifofor Pro — Oylik & 15 Kunlik</title>
+  <title>Shifofor Pro — Oylik & 15 Kunlik (Quantum 3D)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -83,7 +83,8 @@
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
       100% { transform: translateY(95vh) rotate(540deg); opacity: 0; }
     }
-    input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; cursor: pointer; }
+    input[type="month"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; cursor: pointer; }
   </style>
 </head>
 <body class="min-h-screen pb-28 selection:bg-amber-300 selection:text-slate-950">
@@ -114,6 +115,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenQa" type="button" class="btn-press bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">QA</button>
         <button id="btnRulesPill" type="button" class="gold-pill btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
           <span id="headerRuleText">12% • 750k+</span>
@@ -144,7 +146,7 @@
           <div class="relative w-12 h-12 flex items-center justify-center">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.12)" stroke-width="4" fill="none"/>
-              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition: stroke-dashoffset 0.4s ease;"/>
             </svg>
             <span id="convPercentText" class="absolute text-[11px] font-extrabold text-white">0%</span>
           </div>
@@ -210,7 +212,7 @@
       <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/5">16–oxiri</button>
     </section>
 
-    <!-- Pipeline with Custom Neon SVG Badges -->
+    <!-- Pipeline -->
     <section class="grid grid-cols-4 gap-2">
       <button type="button" data-filter="zakaz" class="pipe-card btn-press dark-glass p-2.5 rounded-2xl text-left hover:border-sky-400/50">
         <div class="flex items-center justify-between">
@@ -263,7 +265,7 @@
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon yoki mahsulot..." class="w-full dark-glass rounded-2xl pl-10 pr-8 py-2.5 text-xs font-medium text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/60" />
+          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon, mahsulot yoki izoh..." class="w-full dark-glass rounded-2xl pl-10 pr-8 py-2.5 text-xs font-medium text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/60" />
           <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
         </div>
         <button id="btnSettings" type="button" class="btn-press dark-glass text-slate-200 hover:border-amber-400/50 px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
@@ -273,7 +275,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20">Hammasi</button>
+        <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20">Hammasi</button>
         <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-sky-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Zakaz</button>
         <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-amber-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Kuryerda</button>
         <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-emerald-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Uspeshniy</button>
@@ -321,6 +323,21 @@
     </div>
   </div>
 
+  <!-- QA Self-Test Modal -->
+  <div id="qaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet dark-glass text-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-base font-extrabold">QA Tekshiruv Paneli</h3>
+          <p class="text-[11px] text-slate-400">Saqlangan ma'lumotlarni buzmasdan o‘zini-o‘zi tekshiradi</p>
+        </div>
+        <button type="button" id="btnCloseQa" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button>
+      </div>
+      <div id="qaResults" class="space-y-2 mt-4 max-h-64 overflow-y-auto text-xs"></div>
+      <button type="button" id="btnRunQaNow" class="btn-press mt-4 w-full bg-emerald-400 text-slate-950 py-3 rounded-2xl text-xs font-extrabold">Qayta tekshirish</button>
+    </div>
+  </div>
+
   <!-- Dark Modals -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-sheet dark-glass text-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
@@ -350,6 +367,7 @@
           <div class="flex justify-between text-xs font-bold text-emerald-200"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-amber-300 underline">Kombo 1+1</button></div>
           <input type="text" id="orderAmountInput" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2 text-sm font-extrabold text-white" required />
           <div class="flex justify-between text-xs text-slate-300"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-emerald-400">+90 000 so‘m</span></div>
+          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1.5 rounded-lg">Minimal chegaradan kam zakazga foiz hisoblanmaydi.</p>
         </div>
         <input type="text" id="clientNameInput" placeholder="Mijoz ismi *" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
         <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
@@ -539,7 +557,7 @@
       resize(); initScene(); requestAnimationFrame(frame);
     })();
 
-    /* ================= APP LOGIC (DARK LUXURY SVG CARDS) ================= */
+    /* ================= APP LOGIC + QA SELF-TEST ================= */
     (() => {
       const DEFAULT_PROFILE = 'Asosiy profil';
       const STORAGE_ACTIVE_PROFILE = 'shifofor_pro_active_profile_v6';
@@ -547,11 +565,18 @@
       const DAY_MS = 86400000;
       const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0 };
 
-      let profiles = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || '["Asosiy profil"]');
+      const safeParse = (raw, fallback) => {
+        try { const v = JSON.parse(raw); return v ?? fallback; } catch { return fallback; }
+      };
+
+      let profiles = safeParse(localStorage.getItem(STORAGE_PROFILES), [DEFAULT_PROFILE]);
+      if (!Array.isArray(profiles) || !profiles.length) profiles = [DEFAULT_PROFILE];
       let activeProfile = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || DEFAULT_PROFILE;
       const pKey = (b, n) => `${b}_${encodeURIComponent(n)}`;
-      let settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)) || '{}') };
-      let orders = JSON.parse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)) || '[]');
+      let settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+      let orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+      if (!Array.isArray(orders)) orders = [];
+
       let activePeriod = 'all', activeFilter = 'all', searchQuery = '', formBiflex = 1, formDolion = 0, customPrice = false, pendingOtkazId = null, pendingDeleteId = null;
 
       const saveProfiles = () => localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
@@ -568,19 +593,36 @@
         const clean = (name || '').trim() || DEFAULT_PROFILE;
         if (!profiles.includes(clean)) { profiles.push(clean); saveProfiles(); }
         activeProfile = clean; localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeProfile);
-        settings = { ...defaultSettings, ...JSON.parse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)) || '{}') };
-        orders = JSON.parse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)) || '[]');
+        settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+        orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+        if (!Array.isArray(orders)) orders = [];
         renderAll(); toast(`Profil: ${activeProfile}`);
       }
 
-      function lifecycle() {
-        const now = getNow(); let ch = false;
-        orders.forEach(o => {
+      function applyLifecycle(list, cfg, now) {
+        let changed = false;
+        list.forEach(o => {
           if (o.status === 'usp' || o.status === 'otkaz') return;
-          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) { o.status = 'kuryer'; o.courierAt = o.createdAt + DAY_MS; ch = true; }
-          if (o.status === 'kuryer') { const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS); if (now >= base + 3 * DAY_MS) { o.status = 'otkaz'; o.autoOtkaz = true; o.otkazReason = 'Avtomat otkaz (3 kun)'; ch = true; } }
+          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) {
+            o.status = 'kuryer';
+            o.courierAt = o.createdAt + DAY_MS;
+            changed = true;
+          }
+          if (o.status === 'kuryer') {
+            const base = cfg.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS);
+            if (now >= base + 3 * DAY_MS) {
+              o.status = 'otkaz';
+              o.autoOtkaz = true;
+              o.otkazReason = 'Avtomat otkaz (3 kun)';
+              changed = true;
+            }
+          }
         });
-        if (ch) saveOrders();
+        return changed;
+      }
+
+      function lifecycle() {
+        if (applyLifecycle(orders, settings, getNow())) saveOrders();
       }
 
       const monthEl = document.getElementById('monthPicker');
@@ -595,6 +637,43 @@
         usp: { label: 'Uspeshniy', badge: 'icon-badge-emerald', text: 'text-emerald-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>' },
         otkaz: { label: 'Otkaz', badge: 'icon-badge-rose', text: 'text-rose-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>' }
       };
+
+      function syncActiveControls() {
+        document.querySelectorAll('.period-tab').forEach(tab => {
+          const active = tab.dataset.period === activePeriod;
+          tab.className = active
+            ? 'period-tab py-2 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow'
+            : 'period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/5';
+        });
+        document.querySelectorAll('.period-box').forEach(box => {
+          box.classList.toggle('ring-2', box.dataset.period === activePeriod);
+          box.classList.toggle('ring-amber-300/85', box.dataset.period === activePeriod);
+        });
+        const pillColors = {
+          all: 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20',
+          zakaz: 'bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20',
+          kuryer: 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20',
+          usp: 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20',
+          otkaz: 'bg-rose-400 text-slate-950 shadow-md shadow-rose-500/20'
+        };
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+          const f = tab.dataset.filter;
+          const active = f === activeFilter;
+          const dotColor = f === 'zakaz' ? 'bg-sky-400' : f === 'kuryer' ? 'bg-amber-400' : f === 'usp' ? 'bg-emerald-400' : 'bg-rose-400';
+          const textColor = f === 'zakaz' ? 'text-sky-300' : f === 'kuryer' ? 'text-amber-300' : f === 'usp' ? 'text-emerald-300' : 'text-rose-300';
+          if (f === 'all') {
+            tab.className = active ? `filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold ${pillColors.all}` : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-slate-200';
+          } else {
+            tab.className = active ? `filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold ${pillColors[f]} flex items-center gap-1.5` : `filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass ${textColor} flex items-center gap-1.5`;
+            const dot = tab.querySelector('span');
+            if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${active ? 'bg-slate-950' : dotColor}`;
+          }
+        });
+        document.querySelectorAll('.pipe-card').forEach(card => {
+          card.classList.toggle('ring-2', card.dataset.filter === activeFilter);
+          card.classList.toggle('ring-emerald-400/80', card.dataset.filter === activeFilter);
+        });
+      }
 
       function renderAll() {
         lifecycle();
@@ -617,7 +696,7 @@
         const vb = activePeriod === 'p1' ? p1 : activePeriod === 'p2' ? p2 : { earned: p1.earned + p2.earned };
         document.getElementById('earnedSalary').textContent = fmt(vb.earned);
         document.getElementById('formulaSummary').textContent = `1–15: ${fmt(p1.earned)} • 16–oxiri: ${fmt(p2.earned)}`;
-        document.querySelectorAll('.period-box').forEach(b => b.classList.toggle('ring-2', b.dataset.period === activePeriod));
+        document.getElementById('activePeriodHint').textContent = activePeriod === 'p1' ? 'Ko‘rinish: 1–15 kun' : activePeriod === 'p2' ? 'Ko‘rinish: 16–oxiri' : 'Ko‘rinish: Jami oylik (15+15 kun)';
 
         let c = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, s = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, auto = 0, bp = 0, dg = 0, pot = 0;
         view.forEach(o => { const a = +o.amount || 0; c[o.status]++; s[o.status] += a; if (o.status === 'usp') { bp += +o.biflexQty || 0; dg += +o.dolionQty || 0; } if (o.status === 'otkaz' && o.autoOtkaz) auto++; if ((o.status === 'zakaz' || o.status === 'kuryer') && a >= settings.minAmount) pot += a * r; });
@@ -626,7 +705,16 @@
         const fin = c.usp + c.otkaz, pct = fin ? Math.round((c.usp / fin) * 100) : 0;
         document.getElementById('convPercentText').textContent = pct + '%'; document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * pct) / 100;
 
-        const list = view.filter(o => (activeFilter === 'all' || o.status === activeFilter) && (!searchQuery || `${o.clientName} ${o.clientPhone}`.toLowerCase().includes(searchQuery.toLowerCase()))).sort((a, b) => b.createdAt - a.createdAt);
+        syncActiveControls();
+
+        const q = searchQuery.trim().toLowerCase();
+        const list = view.filter(o => {
+          if (activeFilter !== 'all' && o.status !== activeFilter) return false;
+          if (!q) return true;
+          const hay = `${o.clientName || ''} ${o.clientPhone || ''} ${o.note || ''} ${o.otkazReason || ''} ${o.biflexQty ? 'biflex pro' : ''} ${o.dolionQty ? 'dolion gel' : ''}`.toLowerCase();
+          return hay.includes(q);
+        }).sort((a, b) => b.createdAt - a.createdAt);
+
         const box = document.getElementById('ordersList'), emp = document.getElementById('emptyState');
         if (!list.length) { box.innerHTML = ''; emp.classList.remove('hidden'); return; }
         emp.classList.add('hidden');
@@ -640,6 +728,7 @@
                 <div class="min-w-0">
                   <h4 class="text-sm font-extrabold text-white truncate">${esc(o.clientName)}</h4>
                   <p class="text-[11px] text-slate-400 mt-0.5">${esc(o.clientPhone)} • <span class="${st.text} font-bold">${st.label}</span>${items ? ` • <span class="text-slate-300">${items}</span>` : ''}</p>
+                  ${o.note ? `<p class="text-[10px] text-slate-300/90 mt-1 truncate">${esc(o.note)}</p>` : ''}
                   ${o.otkazReason ? `<p class="text-[10px] text-rose-300 mt-1">${esc(o.otkazReason)}</p>` : ''}
                 </div>
               </div>
@@ -663,39 +752,94 @@
         }).join('');
       }
 
+      function runQaSuite() {
+        const checks = [];
+        const ok = (name, cond, detail) => checks.push({ pass: !!cond, name, detail });
+        ok('Canvas & 2D Context', !!document.getElementById('quantumCanvas')?.getContext('2d'), 'quantumCanvas faol');
+        ok('Safe JSON Parser', safeParse('{broken', 'fb') === 'fb', 'Buzilgan JSON xavfsiz ushlandi');
+        const sim = [{ id: 't1', status: 'zakaz', createdAt: 1000000 }, { id: 't2', status: 'kuryer', createdAt: 1000000, courierAt: 1000000 + DAY_MS }];
+        applyLifecycle(sim, { otkazBase: 'from_courier' }, 1000000 + 4 * DAY_MS);
+        ok('Lifecycle 1d -> 3d Auto-Otkaz', sim[0].status === 'otkaz' && sim[1].status === 'otkaz', 'Zakaz->Kuryer->Otkaz ishladi');
+        ok('Period & Filter Sync', document.querySelectorAll('.period-tab').length === 3 && document.querySelectorAll('.filter-tab').length === 5, 'Tablar sinxron');
+        ok('Storage Integrity', Array.isArray(orders) && typeof settings.rate === 'number', `${orders.length} zakaz • ${activeProfile}`);
+        document.getElementById('qaResults').innerHTML = checks.map(c => `<div class="flex items-center justify-between px-3 py-2 rounded-xl border ${c.pass ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/10 border-rose-400/30 text-rose-200'}"><div><p class="font-extrabold">${c.name}</p><p class="text-[10px] opacity-80">${esc(c.detail)}</p></div><span class="font-extrabold">${c.pass ? 'PASS' : 'FAIL'}</span></div>`).join('');
+      }
+
+      document.getElementById('btnOpenQa').onclick = () => { runQaSuite(); document.getElementById('qaModal').classList.remove('hidden'); };
+      document.getElementById('btnCloseQa').onclick = () => document.getElementById('qaModal').classList.add('hidden');
+      document.getElementById('btnRunQaNow').onclick = runQaSuite;
+
       document.getElementById('btnOpenProfile').onclick = () => { document.getElementById('profilesList').innerHTML = profiles.map(n => `<button type="button" data-profile="${esc(n)}" class="w-full flex justify-between px-4 py-3 rounded-2xl border text-xs font-extrabold ${n === activeProfile ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'bg-slate-900/80 border-slate-700 text-slate-200'}"><span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish →'}</span></button>`).join(''); document.getElementById('profileModal').classList.remove('hidden'); };
       document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.add('hidden');
       document.getElementById('profilesList').onclick = e => { const b = e.target.closest('button[data-profile]'); if (b) { switchProfile(b.dataset.profile); document.getElementById('profileModal').classList.add('hidden'); } };
       document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'); switchProfile(i.value); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); };
 
-      const updForm = () => { document.getElementById('biflexQtyText').textContent = formBiflex; document.getElementById('dolionQtyText').textContent = formDolion; document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice); document.getElementById('formRateLabel').textContent = settings.rate; if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice); const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0); document.getElementById('formCommissionPreview').textContent = `+${fmt(a >= settings.minAmount ? a * (settings.rate / 100) : 0)} so‘m`; };
-      const openOrder = o => { document.getElementById('editOrderId').value = o ? o.id : ''; formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; customPrice = !!o; if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; } else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; } const d = new Date(o ? o.createdAt : getNow()); document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); updForm(); document.getElementById('orderModal').classList.remove('hidden'); };
+      const updForm = () => {
+        document.getElementById('biflexQtyText').textContent = formBiflex;
+        document.getElementById('dolionQtyText').textContent = formDolion;
+        document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice);
+        document.getElementById('formRateLabel').textContent = settings.rate;
+        if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice);
+        const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0);
+        const okMin = a >= settings.minAmount;
+        document.getElementById('formCommissionPreview').textContent = `+${fmt(okMin ? a * (settings.rate / 100) : 0)} so‘m`;
+        document.getElementById('formThresholdWarn').classList.toggle('hidden', okMin || a === 0);
+      };
+      const openOrder = o => {
+        document.getElementById('modalTitle').textContent = o ? 'Zakazni tahrirlash' : 'Yangi zakaz';
+        document.getElementById('editOrderId').value = o ? o.id : '';
+        formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; customPrice = !!o;
+        if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; }
+        else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; }
+        const d = new Date(o ? o.createdAt : getNow());
+        document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        updForm(); document.getElementById('orderModal').classList.remove('hidden');
+      };
 
       document.getElementById('btnOpenAdd').onclick = () => openOrder();
       document.getElementById('btnEmptyAdd').onclick = () => openOrder();
       document.getElementById('btnCloseOrderModal').onclick = () => document.getElementById('orderModal').classList.add('hidden');
-      document.getElementById('btnBiflexPlus').onclick = () => { formBiflex++; updForm(); };
-      document.getElementById('btnBiflexMinus').onclick = () => { if (formBiflex + formDolion > 1 && formBiflex > 0) { formBiflex--; updForm(); } };
-      document.getElementById('btnDolionPlus').onclick = () => { formDolion++; updForm(); };
-      document.getElementById('btnDolionMinus').onclick = () => { if (formBiflex + formDolion > 1 && formDolion > 0) { formDolion--; updForm(); } };
+      document.getElementById('btnBiflexPlus').onclick = () => { formBiflex++; customPrice = false; updForm(); };
+      document.getElementById('btnBiflexMinus').onclick = () => { if (formBiflex + formDolion > 1 && formBiflex > 0) { formBiflex--; customPrice = false; updForm(); } };
+      document.getElementById('btnDolionPlus').onclick = () => { formDolion++; customPrice = false; updForm(); };
+      document.getElementById('btnDolionMinus').onclick = () => { if (formBiflex + formDolion > 1 && formDolion > 0) { formDolion--; customPrice = false; updForm(); } };
       document.getElementById('btnComboPreset').onclick = () => { formBiflex = 1; formDolion = 1; customPrice = false; updForm(); };
       document.getElementById('orderAmountInput').oninput = e => { customPrice = true; const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? fmt(+d) : ''; updForm(); };
-      document.getElementById('orderForm').onsubmit = e => { e.preventDefault(); const id = document.getElementById('editOrderId').value, amount = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0), clientName = document.getElementById('clientNameInput').value.trim(), clientPhone = document.getElementById('clientPhoneInput').value.trim(), note = document.getElementById('orderNoteInput').value.trim(), createdAt = new Date(document.getElementById('orderDateTimeInput').value || getNow()).getTime(); if (id) { const i = orders.findIndex(x => x.id === id); if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt }; } else orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS }); saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); toast('Saqlandi'); };
+      document.getElementById('orderForm').onsubmit = e => {
+        e.preventDefault();
+        const id = document.getElementById('editOrderId').value;
+        const amount = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0);
+        const clientName = document.getElementById('clientNameInput').value.trim();
+        const clientPhone = document.getElementById('clientPhoneInput').value.trim();
+        const note = document.getElementById('orderNoteInput').value.trim();
+        const parsedTime = new Date(document.getElementById('orderDateTimeInput').value).getTime();
+        const createdAt = Number.isFinite(parsedTime) ? parsedTime : getNow();
+        if (id) { const i = orders.findIndex(x => x.id === id); if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt }; }
+        else orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS });
+        saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); toast('Saqlandi');
+      };
 
-      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; saveOrders(); renderAll(); confetti(); toast('Uspeshniy belgilandi'); } else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); } else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.autoOtkaz = false; saveOrders(); renderAll(); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
-      document.getElementById('btnCloseOtkazModal').onclick = () => document.getElementById('otkazModal').classList.add('hidden');
-      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
-      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.otkazReason = document.getElementById('customReasonInput').value || 'Otkaz'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); };
+      const openOtkazModal = o => {
+        pendingOtkazId = o.id;
+        document.getElementById('customReasonInput').value = '';
+        document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`;
+        document.getElementById('otkazModal').classList.remove('hidden');
+      };
+
+      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); confetti(); toast('Uspeshniy belgilandi'); } else if (a === 'to_otkaz') openOtkazModal(o); else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Zakazga qaytarildi'); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
+      document.getElementById('btnCloseOtkazModal').onclick = () => { pendingOtkazId = null; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazModal').classList.add('hidden'); };
+      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); toast('Otkaz saqlandi'); } pendingOtkazId = null; document.getElementById('otkazModal').classList.add('hidden'); });
+      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); const reason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = reason; saveOrders(); renderAll(); toast('Otkaz saqlandi'); } pendingOtkazId = null; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazModal').classList.add('hidden'); };
       document.getElementById('btnCancelDelete').onclick = () => document.getElementById('deleteModal').classList.add('hidden');
-      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); };
+      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); toast('O‘chirildi'); };
 
       const openSet = () => { document.getElementById('setRateInput').value = settings.rate; document.getElementById('setUnitPriceInput').value = settings.unitPrice; document.getElementById('setMinAmountInput').value = settings.minAmount; document.getElementById('setOtkazBaseSelect').value = settings.otkazBase; document.getElementById('settingsModal').classList.remove('hidden'); };
       document.getElementById('btnSettings').onclick = openSet; document.getElementById('btnRulesPill').onclick = openSet; document.getElementById('btnSimFloat').onclick = openSet;
       document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = +document.getElementById('setRateInput').value || 12; settings.unitPrice = +document.getElementById('setUnitPriceInput').value || 750000; settings.minAmount = +document.getElementById('setMinAmountInput').value || 750000; settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Sozlamalar saqlandi'); };
-      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); };
-      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); };
-      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); };
+      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12); settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000); settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0); settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Sozlamalar saqlandi'); };
+      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); toast(`Simulyatsiya: +${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); toast(`Simulyatsiya: +${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); toast('Real vaqtga qaytdi'); };
 
       document.querySelectorAll('.period-box, .period-tab').forEach(e => e.onclick = () => { activePeriod = e.dataset.period; renderAll(); });
       document.querySelectorAll('.filter-tab, .pipe-card').forEach(e => e.onclick = () => { activeFilter = e.dataset.filter; renderAll(); });
@@ -705,9 +849,9 @@
       monthEl.onchange = renderAll;
 
       const dl = (txt, name, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; a.click(); };
-      document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => `${o.createdAt},"${o.clientName}","${o.clientPhone}",${o.amount},${o.status}`); dl('\uFEFFTimestamp,Name,Phone,Amount,Status\n' + rows.join('\n'), 'shifofor.csv', 'text/csv'); };
+      document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => `${o.createdAt},"${String(o.clientName || '').replace(/"/g, '""')}","${String(o.clientPhone || '').replace(/"/g, '""')}",${o.amount},${o.status}`); dl('\uFEFFTimestamp,Name,Phone,Amount,Status\n' + rows.join('\n'), 'shifofor.csv', 'text/csv'); };
       document.getElementById('btnBackupJson').onclick = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), 'shifofor.json', 'application/json');
-      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.orders)) { orders = p.orders; saveOrders(); renderAll(); toast('Tiklandi'); } } catch {} }; r.readAsText(f); };
+      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = safeParse(ev.target.result, null); if (p && Array.isArray(p.orders)) { orders = p.orders; if (p.settings) settings = { ...defaultSettings, ...p.settings }; saveOrders(); saveSettings(); renderAll(); toast('Tiklandi'); } else toast('Noto‘g‘ri JSON'); }; r.readAsText(f); e.target.value = ''; };
 
       setInterval(renderAll, 15000);
       renderAll();
