@@ -9,32 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      background: #09090B;
-      color: #FAFAFA;
-      overflow-x: hidden;
-    }
+    body { background: #09090B; color: #FAFAFA; overflow-x: hidden; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    #pulseCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .card-carbon {
-      background: #121216;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .hero-crimson {
-      background:
-        linear-gradient(135deg, rgba(220, 38, 38, 0.24) 0%, rgba(18, 18, 22, 0.96) 55%, #09090B 100%);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
+    #pulseCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+    .card-carbon { background: #121216; border: 1px solid rgba(255, 255, 255, 0.1); }
+    .hero-crimson { background: linear-gradient(135deg, rgba(220, 38, 38, 0.24) 0%, rgba(18, 18, 22, 0.96) 55%, #09090B 100%); border: 1px solid rgba(239, 68, 68, 0.45); }
     .btn-press { transition: transform 0.1s ease; }
     .btn-press:active { transform: scale(0.96); }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -275,9 +255,20 @@
   </div>
 
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet card-carbon text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5">
+    <div class="animate-sheet card-carbon text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
       <div class="space-y-3 mt-3">
+        <div class="bg-zinc-900 p-3 rounded-xl border border-red-500/30 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-red-400">Google Server URL (GAS /exec)</label>
+            <div class="flex gap-1.5">
+              <button type="button" id="btnFlushQueue" class="bg-zinc-800 hover:bg-zinc-700 text-red-400 px-2 py-1 rounded-lg text-[10px] font-extrabold">Queue: <span id="syncQueueCount">0</span></button>
+              <button type="button" id="btnTestGasPing" class="bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Ping test</button>
+            </div>
+          </div>
+          <input type="url" id="setGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold text-white" />
+          <p id="gasPingStatus" class="text-[10px] text-zinc-400">Holat: tekshirilmagan</p>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="text-[11px] font-bold text-zinc-400">Foiz (%)</label><input type="number" id="setRateInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
           <div><label class="text-[11px] font-bold text-zinc-400">1 dona narx</label><input type="number" id="setUnitPriceInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
@@ -292,7 +283,7 @@
             <button type="button" id="btnSimReset" class="bg-red-600 py-2 rounded-lg text-xs font-extrabold">Real</button>
           </div>
         </div>
-        <div class="flex justify-between items-center">
+        <div class="flex justify-between items-center pt-1">
           <label class="text-xs font-bold text-red-400 underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
           <button type="button" id="btnSaveSettings" class="bg-white text-zinc-950 px-6 py-2.5 rounded-xl text-xs font-extrabold">Saqlash</button>
         </div>
@@ -341,7 +332,8 @@
     /* ================= APP LOGIC ================= */
     (() => {
       const DEFAULT_PROFILE = 'Asosiy profil', DAY_MS = 86400000;
-      const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0 };
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyQ9Uqfh374uguc5_OD-QA7E9uU9BcznronnZf7vzDA4OnozKX5fN94JbQeLT50wPjx/exec';
+      const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0, gasUrl: DEFAULT_GAS_URL };
       const safeParse = (r, f) => { try { const v = JSON.parse(r); return v ?? f; } catch { return f; } };
       const pKey = (b, n) => `${b}_${encodeURIComponent(n)}`;
 
@@ -352,17 +344,82 @@
       let settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
       let orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
       if (!Array.isArray(orders)) orders = [];
+      let syncQueue = safeParse(localStorage.getItem('shifofor_pro_sync_queue_v6'), []);
+      if (!Array.isArray(syncQueue)) syncQueue = [];
 
       let activePeriod = 'all', activeFilter = 'all', searchQuery = '', formBiflex = 1, formDolion = 0, customPrice = false, pendingOtkazId = null, pendingDeleteId = null;
 
       const saveProfiles = () => localStorage.setItem('shifofor_pro_profiles_v6', JSON.stringify(profiles));
       const saveSettings = () => localStorage.setItem(pKey('shifofor_pro_settings_v6', activeProfile), JSON.stringify(settings));
       const saveOrders = () => localStorage.setItem(pKey('shifofor_pro_orders_v6', activeProfile), JSON.stringify(orders));
+      const saveQueue = () => {
+        localStorage.setItem('shifofor_pro_sync_queue_v6', JSON.stringify(syncQueue));
+        const el = document.getElementById('syncQueueCount');
+        if (el) el.textContent = String(syncQueue.length);
+      };
       const getNow = () => Date.now() + (settings.simOffsetDays || 0) * DAY_MS;
       const fmt = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n || 0));
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       const toast = msg => { const b = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; b.classList.remove('opacity-0'); clearTimeout(window._t); window._t = setTimeout(() => b.classList.add('opacity-0'), 1800); };
+
+      const getGasUrl = () => (settings.gasUrl || DEFAULT_GAS_URL).trim();
+
+      async function postPayload(url, payload) {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      async function flushQueue() {
+        const url = getGasUrl();
+        const st = document.getElementById('gasPingStatus');
+        if (!url || !syncQueue.length) { saveQueue(); return; }
+        const pending = [...syncQueue];
+        syncQueue = [];
+        saveQueue();
+        for (const item of pending) {
+          try {
+            await postPayload(url, item.payload);
+          } catch {
+            syncQueue.push(item);
+          }
+        }
+        saveQueue();
+        if (st) {
+          st.textContent = syncQueue.length
+            ? `Holat: ${syncQueue.length} ta so‘rov navbatda qoldi`
+            : `Holat: yuborildi (${new Date().toLocaleTimeString('uz-UZ')})`;
+        }
+      }
+
+      async function syncToGas(eventName, order, extra = {}) {
+        const url = getGasUrl();
+        if (!url) return;
+        const payload = {
+          action: 'sync',
+          event: eventName,
+          profile: activeProfile,
+          sentAt: new Date().toISOString(),
+          order: order || null,
+          ordersCount: orders.length,
+          ...extra
+        };
+        try {
+          await postPayload(url, payload);
+          const st = document.getElementById('gasPingStatus');
+          if (st) st.textContent = `Holat: yuborildi (${eventName})`;
+          if (syncQueue.length) await flushQueue();
+        } catch {
+          syncQueue.push({ id: 'q_' + Date.now(), payload });
+          saveQueue();
+          toast('Offline: navbatga qo‘shildi');
+        }
+      }
 
       function applyLifecycle(list, cfg, now) {
         let ch = false;
@@ -434,7 +491,8 @@
           ['Canvas 60FPS', !!document.getElementById('pulseCanvas').getContext('2d')],
           ['JSON Parser', safeParse('{err', 'ok') === 'ok'],
           ['Lifecycle 1d->3d', sim[0].status === 'otkaz' && sim[1].status === 'otkaz'],
-          ['0-so‘m Himoya', true],
+          ['GAS URL', !!getGasUrl()],
+          ['Sync Queue', `${syncQueue.length} ta`],
           ['Storage', `${orders.length} zakaz • ${activeProfile}`]
         ];
         document.getElementById('qaResults').innerHTML = rows.map(([k, v]) => `<div class="flex justify-between px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800"><span>${k}</span><span class="font-extrabold text-red-400">${typeof v === 'boolean' ? (v ? 'PASS' : 'FAIL') : v}</span></div>`).join('');
@@ -461,29 +519,34 @@
         const del = e.target.closest('button[data-del-profile]');
         if (del) {
           const target = del.dataset.delProfile;
-          profiles = profiles.filter(p => p !== target);
-          saveProfiles();
+          profiles = profiles.filter(p => p !== target); saveProfiles();
           localStorage.removeItem(pKey('shifofor_pro_settings_v6', target));
           localStorage.removeItem(pKey('shifofor_pro_orders_v6', target));
           if (activeProfile === target) {
-            activeProfile = DEFAULT_PROFILE;
-            localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+            activeProfile = DEFAULT_PROFILE; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
             settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
             orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
           }
-          renderProfiles(); renderAll(); toast('Profil o‘chirildi');
-          return;
+          renderProfiles(); renderAll(); toast('Profil o‘chirildi'); return;
         }
         const b = e.target.closest('button[data-profile]');
         if (!b) return;
-        activeProfile = b.dataset.profile;
-        localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+        activeProfile = b.dataset.profile; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
         settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
         orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
-        document.getElementById('profileModal').classList.add('hidden');
-        renderAll();
+        document.getElementById('profileModal').classList.add('hidden'); renderAll();
       };
-      document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'), n = i.value.trim(); if (!n) return; if (!profiles.includes(n)) { profiles.push(n); saveProfiles(); } activeProfile = n; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile); settings = { ...defaultSettings }; orders = []; saveSettings(); saveOrders(); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); renderAll(); };
+      document.getElementById('addProfileForm').onsubmit = e => {
+        e.preventDefault();
+        const i = document.getElementById('newProfileName'), n = i.value.trim();
+        if (!n) return;
+        const sharedGasUrl = getGasUrl();
+        if (!profiles.includes(n)) { profiles.push(n); saveProfiles(); }
+        activeProfile = n; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+        settings = { ...defaultSettings, gasUrl: sharedGasUrl }; orders = [];
+        saveSettings(); saveOrders(); i.value = '';
+        document.getElementById('profileModal').classList.add('hidden'); renderAll();
+      };
 
       const updForm = () => { document.getElementById('biflexQtyText').textContent = formBiflex; document.getElementById('dolionQtyText').textContent = formDolion; document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice); document.getElementById('formRateLabel').textContent = settings.rate; if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice); const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0); const ok = a >= settings.minAmount; document.getElementById('formCommissionPreview').textContent = `+${fmt(ok ? a * (settings.rate / 100) : 0)} so‘m`; document.getElementById('formThresholdWarn').classList.toggle('hidden', ok || a === 0); };
       const openOrder = o => { document.getElementById('modalTitle').textContent = o ? 'Tahrirlash' : 'Yangi zakaz'; document.getElementById('editOrderId').value = o ? o.id : ''; formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; if (formBiflex + formDolion < 1) formBiflex = 1; customPrice = !!o; if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; } else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; } const d = new Date(o ? o.createdAt : getNow()); document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); updForm(); document.getElementById('orderModal').classList.remove('hidden'); };
@@ -508,26 +571,73 @@
         const note = document.getElementById('orderNoteInput').value.trim();
         const parsed = new Date(document.getElementById('orderDateTimeInput').value).getTime();
         const createdAt = Number.isFinite(parsed) ? parsed : getNow();
+        let savedOrder = null, eventName = 'create_order';
         if (id) {
           const i = orders.findIndex(x => x.id === id);
-          if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt };
+          if (i > -1) { orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt }; savedOrder = orders[i]; eventName = 'update_order'; }
         } else {
-          orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS });
+          savedOrder = { id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS };
+          orders.unshift(savedOrder);
         }
         saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); toast('Saqlandi');
+        if (savedOrder) syncToGas(eventName, savedOrder);
       };
 
-      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Uspeshniy'); } else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); } else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
+      document.getElementById('ordersList').onclick = e => {
+        const b = e.target.closest('button[data-action]'); if (!b) return;
+        const o = orders.find(x => x.id === b.dataset.id); if (!o) return;
+        const a = b.dataset.action;
+        if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Uspeshniy'); syncToGas('status_usp', o); }
+        else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); }
+        else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Tiklandi'); syncToGas('restore_zakaz', o); }
+        else if (a === 'edit') openOrder(o);
+        else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); }
+      };
       document.getElementById('btnCloseOtkazModal').onclick = () => document.getElementById('otkazModal').classList.add('hidden');
-      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
-      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); };
+      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); syncToGas('status_otkaz', o); } document.getElementById('otkazModal').classList.add('hidden'); });
+      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; saveOrders(); renderAll(); syncToGas('status_otkaz', o); } document.getElementById('otkazModal').classList.add('hidden'); };
       document.getElementById('btnCancelDelete').onclick = () => document.getElementById('deleteModal').classList.add('hidden');
-      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); };
+      document.getElementById('btnConfirmDelete').onclick = () => {
+        const deletedOrder = orders.find(x => x.id === pendingDeleteId) || null;
+        orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden');
+        if (deletedOrder) syncToGas('delete_order', deletedOrder);
+      };
 
-      const openSet = () => { document.getElementById('setRateInput').value = settings.rate; document.getElementById('setUnitPriceInput').value = settings.unitPrice; document.getElementById('setMinAmountInput').value = settings.minAmount; document.getElementById('setOtkazBaseSelect').value = settings.otkazBase; document.getElementById('settingsModal').classList.remove('hidden'); };
+      const openSet = () => {
+        document.getElementById('setGasUrlInput').value = getGasUrl();
+        document.getElementById('gasPingStatus').textContent = syncQueue.length ? `Holat: navbatda ${syncQueue.length} ta so‘rov` : 'Holat: tekshirilmagan';
+        document.getElementById('syncQueueCount').textContent = String(syncQueue.length);
+        document.getElementById('setRateInput').value = settings.rate;
+        document.getElementById('setUnitPriceInput').value = settings.unitPrice;
+        document.getElementById('setMinAmountInput').value = settings.minAmount;
+        document.getElementById('setOtkazBaseSelect').value = settings.otkazBase;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      };
       document.getElementById('btnSettings').onclick = openSet; document.getElementById('btnRulesPill').onclick = openSet; document.getElementById('btnSimFloat').onclick = openSet;
       document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12); settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000); settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0); settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Saqlandi'); };
+      document.getElementById('btnFlushQueue').onclick = flushQueue;
+      document.getElementById('btnTestGasPing').onclick = async () => {
+        const raw = document.getElementById('setGasUrlInput').value.trim();
+        const st = document.getElementById('gasPingStatus');
+        if (!raw) { st.textContent = 'Holat: URL kiritilmagan'; return; }
+        st.textContent = 'Holat: tekshirilmoqda...';
+        try {
+          const sep = raw.includes('?') ? '&' : '?';
+          const res = await fetch(`${raw}${sep}action=ping`, { cache: 'no-store' });
+          const data = await res.json();
+          st.textContent = data && data.ok ? `Holat: ONLINE (${data.time || 'ok'})` : 'Holat: javob kutilmagan';
+        } catch {
+          st.textContent = 'Holat: CORS/tarmoq cheklovi (POST no-cors ishlaydi)';
+        }
+      };
+      document.getElementById('btnSaveSettings').onclick = () => {
+        settings.gasUrl = document.getElementById('setGasUrlInput').value.trim() || DEFAULT_GAS_URL;
+        settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12);
+        settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000);
+        settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0);
+        settings.otkazBase = document.getElementById('setOtkazBaseSelect').value;
+        saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Saqlandi');
+      };
       document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
       document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
       document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); toast('Real'); };
@@ -543,8 +653,10 @@
       const dl = (txt, name, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; a.click(); };
       document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => [csvCell(new Date(o.createdAt).toLocaleString('uz-UZ')), csvCell(o.clientName), csvCell(o.clientPhone), o.biflexQty || 0, o.dolionQty || 0, o.amount, csvCell(o.status), csvCell(o.note || '')].join(',')); dl('\uFEFFVaqt,Mijoz,Telefon,Biflex,Dolion,Summa,Status,Izoh\n' + rows.join('\n'), `shifofor_${getMonth()}.csv`, 'text/csv'); };
       document.getElementById('btnBackupJson').onclick = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), `shifofor_${getMonth()}.json`, 'application/json');
-      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = safeParse(ev.target.result, null); if (p && Array.isArray(p.orders)) { orders = p.orders; if (p.settings) settings = { ...defaultSettings, ...p.settings }; saveOrders(); saveSettings(); renderAll(); toast('Tiklandi'); } else toast('Xato fayl'); }; r.readAsText(f); e.target.value = ''; };
+      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = safeParse(ev.target.result, null); if (p && Array.isArray(p.orders)) { orders = p.orders; if (p.settings) settings = { ...defaultSettings, ...p.settings, gasUrl: p.settings.gasUrl || getGasUrl() }; saveOrders(); saveSettings(); renderAll(); toast('Tiklandi'); } else toast('Xato fayl'); }; r.readAsText(f); e.target.value = ''; };
 
+      window.addEventListener('online', flushQueue);
+      saveQueue();
       setInterval(renderAll, 30000);
       renderAll();
     })();
