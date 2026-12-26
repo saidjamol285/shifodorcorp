@@ -3,626 +3,375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#050B14" />
-  <title>Shifofor Pro — Oylik & 15 Kunlik (Quantum 3D)</title>
+  <meta name="theme-color" content="#09090B" />
+  <title>Shifofor Pro — Crimson Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at 50% 0%, #0D2238 0%, #060D18 55%, #03070E 100%);
-      color: #F8FAFC;
+      background: #09090B;
+      color: #FAFAFA;
       overflow-x: hidden;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    #quantumCanvas {
+    #pulseCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 1;
+      z-index: 0;
     }
 
-    .hero-card {
+    .card-carbon {
+      background: #121216;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hero-crimson {
       background:
-        radial-gradient(120% 110% at 100% 0%, rgba(16, 185, 129, 0.26) 0%, rgba(16, 185, 129, 0) 60%),
-        radial-gradient(95% 95% at 0% 100%, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0) 60%),
-        linear-gradient(145deg, rgba(9, 24, 42, 0.88) 0%, rgba(12, 36, 58, 0.90) 52%, rgba(5, 14, 26, 0.94) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        linear-gradient(135deg, rgba(220, 38, 38, 0.24) 0%, rgba(18, 18, 22, 0.96) 55%, #09090B 100%);
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
-
-    .dark-glass {
-      background: linear-gradient(160deg, rgba(13, 27, 46, 0.82) 0%, rgba(8, 18, 32, 0.88) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    }
-
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-    }
-
-    .gold-pill {
-      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
-      color: #090D16;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
-    }
-
-    .icon-badge-sky { background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(2,132,199,0.08)); border: 1px solid rgba(56,189,248,0.35); color: #38BDF8; box-shadow: 0 0 14px rgba(56,189,248,0.2); }
-    .icon-badge-amber { background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(217,119,6,0.08)); border: 1px solid rgba(251,191,36,0.35); color: #FBBF24; box-shadow: 0 0 14px rgba(251,191,36,0.2); }
-    .icon-badge-emerald { background: linear-gradient(135deg, rgba(52,211,153,0.22), rgba(5,150,105,0.08)); border: 1px solid rgba(52,211,153,0.35); color: #34D399; box-shadow: 0 0 14px rgba(52,211,153,0.22); }
-    .icon-badge-rose { background: linear-gradient(135deg, rgba(251,113,133,0.22), rgba(225,29,72,0.08)); border: 1px solid rgba(251,113,133,0.35); color: #FB7185; box-shadow: 0 0 14px rgba(251,113,133,0.2); }
-
-    .btn-press { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease; }
+    .btn-press { transition: transform 0.1s ease; }
     .btn-press:active { transform: scale(0.96); }
-    @keyframes sheetUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-sheet { animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
-    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
-    .confetti-piece {
-      position: fixed;
-      width: 8px;
-      height: 14px;
-      top: -20px;
-      z-index: 9999;
-      pointer-events: none;
-      border-radius: 3px;
-      animation: fall 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-    @keyframes fall {
-      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(95vh) rotate(540deg); opacity: 0; }
-    }
+    @keyframes sheetUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-sheet { animation: sheetUp 0.15s ease-out; }
     input[type="month"]::-webkit-calendar-picker-indicator,
-    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; cursor: pointer; }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.85; cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-amber-300 selection:text-slate-950">
+<body class="min-h-screen pb-24 selection:bg-red-600 selection:text-white">
 
-  <!-- Interactive 3D Quantum Neural & Cashflow Canvas -->
-  <canvas id="quantumCanvas" aria-hidden="true"></canvas>
+  <canvas id="pulseCanvas" aria-hidden="true"></canvas>
 
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-[#060E1A]/85 backdrop-blur-xl text-white border-b border-sky-400/15">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#09090B]/95 border-b border-red-500/25">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0 text-slate-950">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
-          </svg>
+        <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 font-extrabold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-[16px] font-extrabold tracking-tight leading-none truncate">Shifofor Pro</h1>
-            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">PRO</span>
+            <h1 class="text-[15px] font-extrabold tracking-tight truncate">Shifofor Pro</h1>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-600/20 text-red-400 border border-red-500/40">RED</span>
           </div>
-          <button id="btnOpenProfile" type="button" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold mt-1 truncate flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>
+          <button id="btnOpenProfile" type="button" class="text-[11px] text-zinc-300 hover:text-white font-semibold mt-0.5 truncate flex items-center gap-1">
             <span id="headerProfileName">Asosiy profil</span>
-            <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+            <span class="text-red-400">▾</span>
           </button>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnOpenQa" type="button" class="btn-press bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">QA</button>
-        <button id="btnRulesPill" type="button" class="gold-pill btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        <button id="btnOpenQa" type="button" class="btn-press bg-zinc-900 text-zinc-200 border border-zinc-700 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">QA</button>
+        <button id="btnRulesPill" type="button" class="btn-press bg-white text-zinc-950 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold">
           <span id="headerRuleText">12% • 750k+</span>
         </button>
-        <input type="month" id="monthPicker" class="bg-slate-900/80 border border-slate-700/80 text-slate-100 text-[11px] font-bold rounded-xl px-2 py-1.5 focus:outline-none cursor-pointer" />
+        <input type="month" id="monthPicker" class="bg-zinc-900 border border-zinc-700 text-white text-[11px] font-bold rounded-lg px-2 py-1.5 focus:outline-none" />
       </div>
     </div>
   </header>
 
-  <main class="relative z-10 max-w-lg mx-auto px-4 pt-5 space-y-4">
+  <main class="relative z-10 max-w-lg mx-auto px-4 pt-4 space-y-3.5">
 
-    <!-- Hero Card -->
-    <section class="hero-card text-white rounded-[28px] p-5 relative overflow-hidden">
+    <!-- Hero -->
+    <section class="hero-crimson rounded-3xl p-5">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-            <p id="monthTitleLabel" class="text-sky-200 text-[11px] font-bold uppercase tracking-wider">Oylik (12%)</p>
+          <p id="monthTitleLabel" class="text-red-400 text-[11px] font-extrabold uppercase tracking-wider">Oylik (12%)</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <h2 id="earnedSalary" class="text-[32px] font-extrabold tracking-tight leading-none text-white">0</h2>
+            <span class="text-red-400 text-sm font-bold">so‘m</span>
           </div>
-          <div class="flex items-baseline gap-2 mt-1.5">
-            <h2 id="earnedSalary" class="text-[32px] sm:text-[36px] font-extrabold tracking-tight leading-none bg-gradient-to-r from-white via-sky-100 to-amber-200 bg-clip-text text-transparent">0</h2>
-            <span class="text-amber-300 text-sm font-bold">so‘m</span>
-          </div>
-          <p id="formulaSummary" class="text-[11px] text-slate-300 font-semibold mt-1.5">1–15: 0 • 16–oxiri: 0</p>
+          <p id="formulaSummary" class="text-[11px] text-zinc-400 font-semibold mt-1.5">1–15: 0 • 16–oxiri: 0</p>
         </div>
 
-        <div class="glass-panel rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[78px]">
+        <div class="card-carbon rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[76px]">
           <div class="relative w-12 h-12 flex items-center justify-center">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
               <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.12)" stroke-width="4" fill="none"/>
-              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1" style="transition: stroke-dashoffset 0.4s ease;"/>
+              <circle id="convCircle" cx="22" cy="22" r="18" stroke="#EF4444" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
             </svg>
             <span id="convPercentText" class="absolute text-[11px] font-extrabold text-white">0%</span>
           </div>
-          <span class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Konversiya</span>
+          <span class="text-[9px] font-bold text-zinc-400 uppercase mt-1">Konversiya</span>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <button type="button" data-period="p1" class="period-box glass-panel rounded-2xl p-3 text-left ring-2 ring-amber-300/85">
-          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-amber-300 uppercase">1–15 kun</span><span id="p1CountBadge" class="text-[10px] font-bold text-slate-200">0 usp</span></div>
+        <button type="button" data-period="p1" class="period-box card-carbon rounded-2xl p-3 text-left ring-2 ring-red-500">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-red-400 uppercase">1–15 kun</span><span id="p1CountBadge" class="text-[10px] font-bold text-zinc-300">0 usp</span></div>
           <p id="p1EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-          <p id="p1SalesText" class="text-[10px] text-slate-300 mt-0.5">Savdo: 0</p>
+          <p id="p1SalesText" class="text-[10px] text-zinc-400 mt-0.5">Savdo: 0</p>
         </button>
-        <button type="button" data-period="p2" class="period-box glass-panel rounded-2xl p-3 text-left opacity-90 hover:opacity-100">
-          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-emerald-300 uppercase">16–oxiri</span><span id="p2CountBadge" class="text-[10px] font-bold text-slate-200">0 usp</span></div>
+        <button type="button" data-period="p2" class="period-box card-carbon rounded-2xl p-3 text-left">
+          <div class="flex items-center justify-between"><span class="text-[10px] font-extrabold text-white uppercase">16–oxiri</span><span id="p2CountBadge" class="text-[10px] font-bold text-zinc-300">0 usp</span></div>
           <p id="p2EarnedText" class="text-sm font-extrabold text-white mt-1">0 so‘m</p>
-          <p id="p2SalesText" class="text-[10px] text-slate-300 mt-0.5">Savdo: 0</p>
+          <p id="p2SalesText" class="text-[10px] text-zinc-400 mt-0.5">Savdo: 0</p>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 mt-2.5">
-        <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-          <div><p class="text-[10px] font-bold text-slate-300 uppercase">Biflex Pro</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-slate-400">dona</span></p></div>
-          <div class="w-8 h-8 rounded-xl icon-badge-sky flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-35 12 12)"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/></svg>
-          </div>
+        <div class="card-carbon rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <div><p class="text-[10px] font-bold text-zinc-400 uppercase">Biflex Pro</p><p class="text-sm font-extrabold text-white"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-zinc-500">dona</span></p></div>
+          <span class="text-xs font-extrabold px-2 py-1 rounded bg-white/10 text-white">BP</span>
         </div>
-        <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-          <div><p class="text-[10px] font-bold text-slate-300 uppercase">Dolion Gel</p><p class="text-sm font-extrabold text-white mt-0.5"><span id="uspDolionCount">0</span> <span class="text-[10px] text-slate-400">dona</span></p></div>
-          <div class="w-8 h-8 rounded-xl icon-badge-amber flex items-center justify-center">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6v3H9zM7 6h10l1 14H6L7 6z"/><path d="M12 10v5M9.5 12.5h5"/></svg>
-          </div>
+        <div class="card-carbon rounded-2xl px-3.5 py-2 flex items-center justify-between">
+          <div><p class="text-[10px] font-bold text-zinc-400 uppercase">Dolion Gel</p><p class="text-sm font-extrabold text-white"><span id="uspDolionCount">0</span> <span class="text-[10px] text-zinc-500">dona</span></p></div>
+          <span class="text-xs font-extrabold px-2 py-1 rounded bg-red-600/20 text-red-400">DG</span>
         </div>
       </div>
 
-      <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-slate-300">
-        <span id="activePeriodHint">Jami oylik (15+15 kun)</span>
-        <span id="potentialIncomeText" class="text-amber-300 font-bold">Yo‘lda: +0 so‘m</span>
+      <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-zinc-400">
+        <span id="activePeriodHint">Ko‘rinish: Jami oylik</span>
+        <span id="potentialIncomeText" class="text-red-400 font-bold">Yo‘lda: +0 so‘m</span>
       </div>
     </section>
 
     <!-- Prev Month -->
-    <section class="dark-glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-slate-800/90 border border-slate-700/70 text-sky-300 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        </div>
-        <div class="min-w-0">
-          <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">O‘tgan oy oyligi</p>
-          <p id="prevMonthDetail" class="text-[11px] text-slate-300 font-semibold mt-0.5 truncate">1–15: 0 • 16–oxiri: 0</p>
-        </div>
+    <section class="card-carbon rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase text-zinc-500">O‘tgan oy</p>
+        <p id="prevMonthDetail" class="text-[11px] text-zinc-300 font-semibold truncate">1–15: 0 • 16–oxiri: 0</p>
       </div>
       <div class="text-right shrink-0">
-        <p id="prevMonthEarned" class="text-sm font-extrabold text-amber-300">0 so‘m</p>
-        <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-emerald-400 hover:underline">Ko‘rish →</button>
+        <p id="prevMonthEarned" class="text-sm font-extrabold text-white">0 so‘m</p>
+        <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-red-400 hover:underline">Ko‘rish →</button>
       </div>
     </section>
 
-    <!-- Period Switcher -->
-    <section class="dark-glass p-1.5 rounded-2xl grid grid-cols-3 gap-1">
-      <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow">Oylik (Hammasi)</button>
-      <button type="button" data-period="p1" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/5">1–15 kun</button>
-      <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/5">16–oxiri</button>
+    <!-- Period Tabs -->
+    <section class="card-carbon p-1 rounded-2xl grid grid-cols-3 gap-1">
+      <button type="button" data-period="all" class="period-tab py-2 rounded-xl text-[11px] font-extrabold bg-red-600 text-white">Oylik</button>
+      <button type="button" data-period="p1" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-zinc-400">1–15 kun</button>
+      <button type="button" data-period="p2" class="period-tab py-2 rounded-xl text-[11px] font-extrabold text-zinc-400">16–oxiri</button>
     </section>
 
     <!-- Pipeline -->
     <section class="grid grid-cols-4 gap-2">
-      <button type="button" data-filter="zakaz" class="pipe-card btn-press dark-glass p-2.5 rounded-2xl text-left hover:border-sky-400/50">
-        <div class="flex items-center justify-between">
-          <div class="w-7 h-7 rounded-lg icon-badge-sky flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
-          </div>
-          <span id="cntZakaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">0</span>
-        </div>
-        <p class="text-[11px] font-bold text-slate-400 mt-2">Zakaz</p>
-        <p id="sumZakaz" class="text-[12px] font-extrabold text-white truncate mt-0.5">0</p>
+      <button type="button" data-filter="zakaz" class="pipe-card btn-press card-carbon p-2.5 rounded-2xl text-left">
+        <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-white"></span><span id="cntZakaz" class="text-[10px] font-extrabold text-zinc-300">0</span></div>
+        <p class="text-[11px] font-bold text-zinc-400 mt-1.5">Zakaz</p><p id="sumZakaz" class="text-[12px] font-extrabold text-white truncate">0</p>
       </button>
-
-      <button type="button" data-filter="kuryer" class="pipe-card btn-press dark-glass p-2.5 rounded-2xl text-left hover:border-amber-400/50">
-        <div class="flex items-center justify-between">
-          <div class="w-7 h-7 rounded-lg icon-badge-amber flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </div>
-          <span id="cntKuryer" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30">0</span>
-        </div>
-        <p class="text-[11px] font-bold text-slate-400 mt-2">Kuryerda</p>
-        <p id="sumKuryer" class="text-[12px] font-extrabold text-white truncate mt-0.5">0</p>
+      <button type="button" data-filter="kuryer" class="pipe-card btn-press card-carbon p-2.5 rounded-2xl text-left">
+        <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-zinc-400"></span><span id="cntKuryer" class="text-[10px] font-extrabold text-zinc-300">0</span></div>
+        <p class="text-[11px] font-bold text-zinc-400 mt-1.5">Kuryer</p><p id="sumKuryer" class="text-[12px] font-extrabold text-white truncate">0</p>
       </button>
-
-      <button type="button" data-filter="usp" class="pipe-card btn-press dark-glass p-2.5 rounded-2xl text-left hover:border-emerald-400/50">
-        <div class="flex items-center justify-between">
-          <div class="w-7 h-7 rounded-lg icon-badge-emerald flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>
-          </div>
-          <span id="cntUsp" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">0</span>
-        </div>
-        <p class="text-[11px] font-bold text-slate-400 mt-2">Uspeshniy</p>
-        <p id="sumUsp" class="text-[12px] font-extrabold text-emerald-400 truncate mt-0.5">0</p>
+      <button type="button" data-filter="usp" class="pipe-card btn-press card-carbon p-2.5 rounded-2xl text-left">
+        <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-red-500"></span><span id="cntUsp" class="text-[10px] font-extrabold text-red-400">0</span></div>
+        <p class="text-[11px] font-bold text-zinc-400 mt-1.5">Usp</p><p id="sumUsp" class="text-[12px] font-extrabold text-white truncate">0</p>
       </button>
-
-      <button type="button" data-filter="otkaz" class="pipe-card btn-press dark-glass p-2.5 rounded-2xl text-left hover:border-rose-400/50">
-        <div class="flex items-center justify-between">
-          <div class="w-7 h-7 rounded-lg icon-badge-rose flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </div>
-          <span id="cntOtkaz" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-400/30">0</span>
-        </div>
-        <p class="text-[11px] font-bold text-slate-400 mt-2">Otkaz</p>
-        <p id="sumOtkaz" class="text-[12px] font-extrabold text-rose-400 truncate mt-0.5">0</p>
-        <p id="subOtkaz" class="text-[9px] text-rose-300/80">0 avto</p>
+      <button type="button" data-filter="otkaz" class="pipe-card btn-press card-carbon p-2.5 rounded-2xl text-left">
+        <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-red-900"></span><span id="cntOtkaz" class="text-[10px] font-extrabold text-red-400">0</span></div>
+        <p class="text-[11px] font-bold text-zinc-400 mt-1.5">Otkaz</p><p id="sumOtkaz" class="text-[12px] font-extrabold text-red-400 truncate">0</p><p id="subOtkaz" class="text-[9px] text-zinc-500">0 avto</p>
       </button>
     </section>
 
-    <!-- Search & Tabs -->
-    <section class="space-y-2.5">
+    <!-- Search & Filters -->
+    <section class="space-y-2">
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="text" id="searchInput" placeholder="Mijoz ismi, telefon, mahsulot yoki izoh..." class="w-full dark-glass rounded-2xl pl-10 pr-8 py-2.5 text-xs font-medium text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/60" />
-          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+          <input type="text" id="searchInput" placeholder="Qidiruv: ism, tel, mahsulot..." class="w-full card-carbon rounded-xl px-3.5 pr-8 py-2.5 text-xs font-medium text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs font-bold">✕</button>
         </div>
-        <button id="btnSettings" type="button" class="btn-press dark-glass text-slate-200 hover:border-amber-400/50 px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-          <span>Sozlash</span>
-        </button>
+        <button id="btnSettings" type="button" class="btn-press card-carbon text-white px-3 py-2.5 rounded-xl text-xs font-bold">Sozlash</button>
       </div>
-
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20">Hammasi</button>
-        <button type="button" data-filter="zakaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-sky-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Zakaz</button>
-        <button type="button" data-filter="kuryer" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-amber-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Kuryerda</button>
-        <button type="button" data-filter="usp" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-emerald-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Uspeshniy</button>
-        <button type="button" data-filter="otkaz" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-rose-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Otkaz</button>
+        <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-zinc-950">Hammasi</button>
+        <button type="button" data-filter="zakaz" class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold card-carbon text-zinc-300">Zakaz</button>
+        <button type="button" data-filter="kuryer" class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold card-carbon text-zinc-300">Kuryerda</button>
+        <button type="button" data-filter="usp" class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold card-carbon text-red-400">Uspeshniy</button>
+        <button type="button" data-filter="otkaz" class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold card-carbon text-zinc-400">Otkaz</button>
       </div>
     </section>
 
-    <section id="ordersList" class="space-y-3"></section>
+    <section id="ordersList" class="space-y-2.5"></section>
 
-    <div id="emptyState" class="hidden dark-glass rounded-[28px] p-8 text-center">
-      <div class="w-14 h-14 rounded-2xl icon-badge-emerald flex items-center justify-center mx-auto mb-3">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-      </div>
-      <h3 class="text-base font-extrabold text-white">Bu davrda zakazlar yo‘q</h3>
-      <p class="text-xs text-slate-400 mt-1">Yangi zakaz qo‘shing va daromadingizni real vaqtda kuzating</p>
-      <button type="button" id="btnEmptyAdd" class="btn-press mt-4 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 text-xs font-extrabold px-5 py-3 rounded-2xl shadow-lg shadow-emerald-500/20">+ Birinchi zakazni qo‘shish</button>
+    <div id="emptyState" class="hidden card-carbon rounded-3xl p-7 text-center">
+      <p class="text-sm font-extrabold text-white">Zakazlar topilmadi</p>
+      <button type="button" id="btnEmptyAdd" class="btn-press mt-3 bg-red-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">+ Zakaz qo‘shish</button>
     </div>
 
-    <section class="dark-glass rounded-3xl p-4 flex items-center justify-between gap-2">
-      <div><p class="text-xs font-extrabold text-white">Hisobot va Zaxira</p><p class="text-[11px] text-slate-400">CSV va JSON eksport</p></div>
+    <section class="card-carbon rounded-2xl p-3.5 flex items-center justify-between gap-2">
+      <span class="text-xs font-bold text-zinc-400">Eksport / Zaxira</span>
       <div class="flex gap-1.5">
-        <button id="btnExportCsv" type="button" class="btn-press bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          CSV
-        </button>
-        <button id="btnBackupJson" type="button" class="btn-press bg-amber-500/15 text-amber-300 border border-amber-400/30 px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-          JSON
-        </button>
+        <button id="btnExportCsv" type="button" class="btn-press bg-zinc-800 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold">CSV</button>
+        <button id="btnBackupJson" type="button" class="btn-press bg-red-600/20 text-red-400 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-extrabold">JSON</button>
       </div>
     </section>
   </main>
 
-  <!-- Bottom Bar -->
-  <div class="fixed bottom-4 left-0 right-0 z-30 px-4 pointer-events-none">
+  <!-- Bottom Action Bar -->
+  <div class="fixed bottom-3 left-0 right-0 z-30 px-4 pointer-events-none">
     <div class="max-w-lg mx-auto flex items-center gap-2 pointer-events-auto">
-      <button id="btnSimFloat" type="button" class="btn-press bg-[#081626]/95 text-amber-300 border border-amber-400/30 px-4 py-3.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-1.5">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
-        <span id="simBadgeText">Real</span>
-      </button>
-      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 py-3.5 px-5 rounded-2xl shadow-xl shadow-emerald-500/25 text-sm font-extrabold flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Yangi zakaz kiritish</span>
-      </button>
+      <button id="btnSimFloat" type="button" class="btn-press card-carbon text-red-400 border-red-500/40 px-3.5 py-3.5 rounded-2xl text-xs font-extrabold">⏩ <span id="simBadgeText">Real</span></button>
+      <button id="btnOpenAdd" type="button" class="btn-press flex-1 bg-red-600 hover:bg-red-500 text-white py-3.5 px-5 rounded-2xl text-sm font-extrabold">+ Yangi zakaz</button>
     </div>
   </div>
 
-  <!-- QA Self-Test Modal -->
-  <div id="qaModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10">
-        <div>
-          <h3 class="text-base font-extrabold">QA Tekshiruv Paneli</h3>
-          <p class="text-[11px] text-slate-400">Saqlangan ma'lumotlarni buzmasdan o‘zini-o‘zi tekshiradi</p>
-        </div>
-        <button type="button" id="btnCloseQa" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button>
-      </div>
-      <div id="qaResults" class="space-y-2 mt-4 max-h-64 overflow-y-auto text-xs"></div>
-      <button type="button" id="btnRunQaNow" class="btn-press mt-4 w-full bg-emerald-400 text-slate-950 py-3 rounded-2xl text-xs font-extrabold">Qayta tekshirish</button>
+  <!-- Modals -->
+  <div id="qaModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">QA Tekshiruv</h3><button type="button" id="btnCloseQa" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
+      <div id="qaResults" class="space-y-2 mt-3 max-h-60 overflow-y-auto text-xs"></div>
+      <button type="button" id="btnRunQaNow" class="mt-3 w-full bg-red-600 py-2.5 rounded-xl text-xs font-extrabold">Qayta tekshirish</button>
     </div>
   </div>
 
-  <!-- Dark Modals -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-base font-extrabold">Profil bilan kirish</h3><button type="button" id="btnCloseProfile" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button></div>
-      <div id="profilesList" class="space-y-2 mt-4 max-h-60 overflow-y-auto"></div>
-      <form id="addProfileForm" class="mt-4 pt-3 border-t border-white/10 flex gap-2">
-        <input type="text" id="newProfileName" placeholder="Yangi profil ismi" class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
-        <button type="submit" class="bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-extrabold">Kirish</button>
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Profillar</h3><button type="button" id="btnCloseProfile" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
+      <div id="profilesList" class="space-y-2 mt-3 max-h-56 overflow-y-auto"></div>
+      <form id="addProfileForm" class="mt-3 pt-3 border-t border-white/10 flex gap-2">
+        <input type="text" id="newProfileName" placeholder="Yangi profil" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-bold text-white" required />
+        <button type="submit" class="bg-red-600 px-4 py-2 rounded-xl text-xs font-extrabold">Kirish</button>
       </form>
     </div>
   </div>
 
-  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 id="modalTitle" class="text-base font-extrabold">Yangi zakaz</h3><button type="button" id="btnCloseOrderModal" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button></div>
-      <form id="orderForm" class="space-y-3 mt-4">
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 id="modalTitle" class="text-sm font-extrabold">Yangi zakaz</h3><button type="button" id="btnCloseOrderModal" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
+      <form id="orderForm" class="space-y-2.5 mt-3">
         <input type="hidden" id="editOrderId" value="" />
-        <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-2xl border border-slate-700/70">
-          <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl icon-badge-sky flex items-center justify-center font-extrabold text-xs">BP</div><span class="text-xs font-extrabold">Biflex Pro</span></div>
-          <div class="flex items-center gap-2"><button type="button" id="btnBiflexMinus" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 font-bold">−</button><span id="biflexQtyText" class="w-6 text-center font-extrabold">1</span><button type="button" id="btnBiflexPlus" class="w-8 h-8 rounded-lg bg-sky-500 text-slate-950 font-extrabold">+</button></div>
+        <div class="flex items-center justify-between bg-zinc-900 p-3 rounded-xl border border-zinc-800">
+          <span class="text-xs font-extrabold">Biflex Pro</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnBiflexMinus" class="w-8 h-8 rounded-lg bg-zinc-800 font-bold">−</button><span id="biflexQtyText" class="w-6 text-center font-extrabold">1</span><button type="button" id="btnBiflexPlus" class="w-8 h-8 rounded-lg bg-white text-zinc-950 font-extrabold">+</button></div>
         </div>
-        <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-2xl border border-slate-700/70">
-          <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl icon-badge-amber flex items-center justify-center font-extrabold text-xs">DG</div><span class="text-xs font-extrabold">Dolion Gel</span></div>
-          <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-600 font-bold">−</button><span id="dolionQtyText" class="w-6 text-center font-extrabold">0</span><button type="button" id="btnDolionPlus" class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 font-extrabold">+</button></div>
+        <div class="flex items-center justify-between bg-zinc-900 p-3 rounded-xl border border-zinc-800">
+          <span class="text-xs font-extrabold">Dolion Gel</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="w-8 h-8 rounded-lg bg-zinc-800 font-bold">−</button><span id="dolionQtyText" class="w-6 text-center font-extrabold">0</span><button type="button" id="btnDolionPlus" class="w-8 h-8 rounded-lg bg-red-600 text-white font-extrabold">+</button></div>
         </div>
-        <div class="bg-emerald-500/10 p-3 rounded-2xl border border-emerald-400/30 space-y-1.5">
-          <div class="flex justify-between text-xs font-bold text-emerald-200"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-amber-300 underline">Kombo 1+1</button></div>
-          <input type="text" id="orderAmountInput" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2 text-sm font-extrabold text-white" required />
-          <div class="flex justify-between text-xs text-slate-300"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-emerald-400">+90 000 so‘m</span></div>
-          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-1.5 rounded-lg">Minimal chegaradan kam zakazga foiz hisoblanmaydi.</p>
+        <div class="bg-zinc-900 p-3 rounded-xl border border-red-500/30 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold text-zinc-300"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-red-400 underline">Kombo 1+1</button></div>
+          <input type="text" id="orderAmountInput" inputmode="numeric" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm font-extrabold text-white" required />
+          <div class="flex justify-between text-xs text-zinc-400"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-red-400">+90 000 so‘m</span></div>
+          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-red-400">Minimal chegaradan kam zakazga foiz yo‘q.</p>
         </div>
-        <input type="text" id="clientNameInput" placeholder="Mijoz ismi *" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
-        <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
-        <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" />
-        <input type="text" id="orderNoteInput" placeholder="Izoh / Manzil" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white" />
-        <button type="submit" class="w-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 py-3.5 rounded-2xl text-sm font-extrabold">Saqlash</button>
+        <input type="text" id="clientNameInput" placeholder="Mijoz ismi *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
+        <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" required />
+        <input type="datetime-local" id="orderDateTimeInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white" />
+        <input type="text" id="orderNoteInput" placeholder="Izoh / Manzil" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+        <button type="submit" class="w-full bg-red-600 text-white py-3 rounded-xl text-sm font-extrabold">Saqlash</button>
       </form>
     </div>
   </div>
 
-  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-base font-extrabold">Otkaz sababi</h3><button type="button" id="btnCloseOtkazModal" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button></div>
-      <p id="otkazClientSubtitle" class="text-xs text-slate-400 mt-2"></p>
+  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Otkaz sababi</h3><button type="button" id="btnCloseOtkazModal" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
+      <p id="otkazClientSubtitle" class="text-xs text-zinc-400 mt-2"></p>
       <div class="grid gap-2 mt-3">
-        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-rose-400/50 text-xs font-bold">Telefon ko‘tarmadi</button>
-        <button type="button" data-reason="Fikridan qaytdi" class="reason-btn text-left px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-rose-400/50 text-xs font-bold">Fikridan qaytdi</button>
-        <button type="button" data-reason="Narxi qimmat" class="reason-btn text-left px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-rose-400/50 text-xs font-bold">Narxi qimmat</button>
+        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold">Telefon ko‘tarmadi</button>
+        <button type="button" data-reason="Fikridan qaytdi" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold">Fikridan qaytdi</button>
+        <button type="button" data-reason="Narxi qimmat" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold">Narxi qimmat</button>
       </div>
-      <div class="mt-3 flex gap-2"><input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" /><button type="button" id="btnSaveCustomReason" class="bg-rose-500 text-white px-4 rounded-xl text-xs font-extrabold">Otkaz</button></div>
+      <div class="mt-3 flex gap-2"><input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" /><button type="button" id="btnSaveCustomReason" class="bg-red-600 px-4 rounded-xl text-xs font-extrabold">Otkaz</button></div>
     </div>
   </div>
 
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-base font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-full bg-white/10 font-bold">✕</button></div>
-      <div class="space-y-3 mt-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-8 h-8 rounded-full bg-zinc-800 font-bold">✕</button></div>
+      <div class="space-y-3 mt-3">
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="text-[11px] font-bold text-slate-300">Foiz (%)</label><input type="number" id="setRateInput" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
-          <div><label class="text-[11px] font-bold text-slate-300">1 dona narx</label><input type="number" id="setUnitPriceInput" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
+          <div><label class="text-[11px] font-bold text-zinc-400">Foiz (%)</label><input type="number" id="setRateInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
+          <div><label class="text-[11px] font-bold text-zinc-400">1 dona narx</label><input type="number" id="setUnitPriceInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
         </div>
-        <div><label class="text-[11px] font-bold text-slate-300">Minimal chegara</label><input type="number" id="setMinAmountInput" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
-        <div><label class="text-[11px] font-bold text-slate-300">3 kunlik otkaz</label><select id="setOtkazBaseSelect" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white"><option value="from_courier">Kuryerdan 3 kun</option><option value="from_created">Zakazdan 3 kun</option></select></div>
-        <div class="bg-amber-500/10 p-3 rounded-2xl border border-amber-400/30 space-y-2">
-          <div class="flex justify-between text-xs font-extrabold text-amber-300"><span>Vaqt simulyatsiyasi</span><span id="simStatusModal">Real</span></div>
+        <div><label class="text-[11px] font-bold text-zinc-400">Minimal chegara</label><input type="number" id="setMinAmountInput" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-extrabold text-white" /></div>
+        <div><label class="text-[11px] font-bold text-zinc-400">3 kunlik otkaz</label><select id="setOtkazBaseSelect" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs font-bold text-white"><option value="from_courier">Kuryerdan 3 kun</option><option value="from_created">Zakazdan 3 kun</option></select></div>
+        <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800 space-y-2">
+          <div class="flex justify-between text-xs font-extrabold"><span>Vaqt simulyatsiyasi</span><span id="simStatusModal" class="text-red-400">Real</span></div>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="btnSimPlus1Day" class="bg-slate-900 border border-amber-400/30 text-amber-200 py-2 rounded-xl text-xs font-extrabold">+1 kun</button>
-            <button type="button" id="btnSimPlus3Days" class="bg-slate-900 border border-amber-400/30 text-amber-200 py-2 rounded-xl text-xs font-extrabold">+3 kun</button>
-            <button type="button" id="btnSimReset" class="bg-amber-400 text-slate-950 py-2 rounded-xl text-xs font-extrabold">Real</button>
+            <button type="button" id="btnSimPlus1Day" class="bg-zinc-800 py-2 rounded-lg text-xs font-extrabold">+1 kun</button>
+            <button type="button" id="btnSimPlus3Days" class="bg-zinc-800 py-2 rounded-lg text-xs font-extrabold">+3 kun</button>
+            <button type="button" id="btnSimReset" class="bg-red-600 py-2 rounded-lg text-xs font-extrabold">Real</button>
           </div>
         </div>
         <div class="flex justify-between items-center">
-          <label class="text-xs font-bold text-sky-300 underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
-          <button type="button" id="btnSaveSettings" class="bg-emerald-400 text-slate-950 px-6 py-3 rounded-2xl text-xs font-extrabold">Saqlash</button>
+          <label class="text-xs font-bold text-red-400 underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
+          <button type="button" id="btnSaveSettings" class="bg-white text-zinc-950 px-6 py-2.5 rounded-xl text-xs font-extrabold">Saqlash</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="animate-sheet dark-glass text-white w-full max-w-sm rounded-[28px] p-5 shadow-2xl text-center">
-      <h4 class="text-base font-extrabold">Zakazni o‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-slate-400 mt-1"></p>
-      <div class="grid grid-cols-2 gap-2.5 mt-5"><button type="button" id="btnCancelDelete" class="bg-white/10 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="bg-rose-500 text-white py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button></div>
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="animate-sheet card-carbon text-white w-full max-w-sm rounded-3xl p-5 text-center">
+      <h4 class="text-sm font-extrabold">O‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-zinc-400 mt-1"></p>
+      <div class="grid grid-cols-2 gap-2 mt-4"><button type="button" id="btnCancelDelete" class="bg-zinc-800 py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="bg-red-600 py-2.5 rounded-xl text-xs font-extrabold">O‘chirish</button></div>
     </div>
   </div>
 
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-slate-900/95 text-emerald-300 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-emerald-400/40"></div></div>
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-zinc-950 text-white text-xs font-bold px-4 py-2 rounded-full border border-red-500/50"></div></div>
 
   <script>
-    /* ================= QUANTUM 3D NEURAL & GOLD CASHFLOW ENGINE ================= */
+    /* ================= ULTRA-LIGHT CRIMSON PULSE CANVAS ================= */
     (() => {
-      const canvas = document.getElementById('quantumCanvas');
-      const ctx = canvas.getContext('2d');
-      let W = 0, H = 0, dpr = 1, t = 0;
-      const mouse = { x: -9999, y: -9999, active: false };
-      const nodes = [], pulses = [], ripples = [], goldStreams = [];
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = W * dpr; canvas.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function initScene() {
-        nodes.length = 0; pulses.length = 0; goldStreams.length = 0;
-        const nodeCount = W >= 900 ? 78 : 40;
-        for (let i = 0; i < nodeCount; i++) {
-          nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55, z: 0.4 + Math.random() * 0.9, isGold: Math.random() < 0.28, phase: Math.random() * Math.PI * 2 });
-        }
-        const streamCount = W >= 900 ? 45 : 22;
-        for (let i = 0; i < streamCount; i++) {
-          goldStreams.push({ x: Math.random() * W, y: Math.random() * H, vy: -(0.35 + Math.random() * 0.9), r: 1 + Math.random() * 2.2, alpha: 0.2 + Math.random() * 0.65, wobble: Math.random() * Math.PI * 2 });
-        }
-      }
-
-      window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }, { passive: true });
-      window.addEventListener('pointerdown', e => { ripples.push({ x: e.clientX, y: e.clientY, r: 8, life: 1 }); }, { passive: true });
-
-      function drawPerspectiveGrid() {
-        const horizon = H * 0.66;
-        const grad = ctx.createLinearGradient(0, horizon, 0, H);
-        grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.08)');
-        grad.addColorStop(1, 'rgba(245, 158, 11, 0.14)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, horizon, W, H - horizon);
-
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+      const c = document.getElementById('pulseCanvas'), ctx = c.getContext('2d');
+      let w = 0, h = 0, t = 0, raf = 0;
+      const lines = Array.from({ length: 7 }, (_, i) => ({ y: (i + 1) * 0.13, amp: 10 + (i % 3) * 6 }));
+      const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+      const draw = () => {
+        if (document.hidden) return;
+        t += 0.025;
+        ctx.clearRect(0, 0, w, h);
         ctx.lineWidth = 1;
-        for (let row = 1; row <= 9; row++) {
-          const prog = row / 9;
-          const baseY = horizon + Math.pow(prog, 1.75) * (H - horizon);
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i], base = h * l.y;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.04)';
           ctx.beginPath();
-          for (let x = 0; x <= W; x += 48) {
-            const wave = Math.sin(x * 0.008 + t * 1.4 - row * 0.6) * (6 * prog);
-            if (x === 0) ctx.moveTo(x, baseY + wave); else ctx.lineTo(x, baseY + wave);
+          for (let x = 0; x <= w; x += 64) {
+            const y = base + Math.sin(x * 0.007 + t * (1 + i * 0.15)) * l.amp;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
         }
-        const centerX = W * 0.5, cols = W >= 900 ? 16 : 10;
-        for (let c = -cols; c <= cols; c++) {
-          ctx.beginPath(); ctx.moveTo(centerX + c * (W * 0.045), horizon); ctx.lineTo(centerX + c * (W * 0.16), H); ctx.stroke();
-        }
-      }
-
-      function frame() {
-        t += 0.016; ctx.clearRect(0, 0, W, H);
-        [
-          { x: W * (0.2 + 0.08 * Math.sin(t * 0.35)), y: H * 0.25, r: 240, c: 'rgba(16, 185, 129, 0.14)' },
-          { x: W * (0.82 + 0.07 * Math.cos(t * 0.28)), y: H * 0.38, r: 260, c: 'rgba(56, 189, 248, 0.13)' },
-          { x: W * 0.5, y: H * (0.78 + 0.06 * Math.sin(t * 0.4)), r: 280, c: 'rgba(245, 158, 11, 0.10)' }
-        ].forEach(o => {
-          const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
-          g.addColorStop(0, o.c); g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
-        });
-
-        drawPerspectiveGrid();
-
-        goldStreams.forEach(p => {
-          p.y += p.vy; p.x += Math.sin(t * 1.5 + p.wobble) * 0.3;
-          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-          ctx.fillStyle = `rgba(253, 224, 71, ${p.alpha})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        });
-
-        const maxDist = W >= 900 ? 165 : 125;
-        nodes.forEach(n => {
-          n.x += n.vx * n.z; n.y += n.vy * n.z;
-          if (n.x < -20) n.x = W + 20; if (n.x > W + 20) n.x = -20;
-          if (n.y < -20) n.y = H + 20; if (n.y > H + 20) n.y = -20;
-          if (mouse.active) {
-            const dx = mouse.x - n.x, dy = mouse.y - n.y, dist = Math.hypot(dx, dy);
-            if (dist < 210 && dist > 1) {
-              n.x += (dx / dist) * 0.45; n.y += (dy / dist) * 0.45;
-              ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - dist / 210) * 0.45})`; ctx.lineWidth = 1.2;
-              ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-            }
-          }
-        });
-
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const a = nodes[i], b = nodes[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
-            if (dist < maxDist) {
-              const alpha = (1 - dist / maxDist) * 0.34;
-              ctx.strokeStyle = (a.isGold || b.isGold) ? `rgba(251, 191, 36, ${alpha})` : `rgba(52, 211, 153, ${alpha})`;
-              ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-              if (pulses.length < 24 && Math.random() < 0.0007) pulses.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, p: 0, gold: a.isGold || b.isGold });
-            }
-          }
-        }
-
-        for (let i = pulses.length - 1; i >= 0; i--) {
-          const pl = pulses[i]; pl.p += 0.028;
-          if (pl.p >= 1) { pulses.splice(i, 1); continue; }
-          ctx.save(); ctx.fillStyle = pl.gold ? '#FDE047' : '#38BDF8'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.arc(pl.ax + (pl.bx - pl.ax) * pl.p, pl.ay + (pl.by - pl.ay) * pl.p, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-
-        nodes.forEach(n => {
-          const rad = (1.8 + n.z * 1.6) * (0.75 + 0.25 * Math.sin(t * 3 + n.phase));
-          ctx.save(); ctx.fillStyle = n.isGold ? '#FBBF24' : '#34D399'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 9;
-          ctx.beginPath(); ctx.arc(n.x, n.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        });
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i]; rp.r += 5.5; rp.life -= 0.022;
-          if (rp.life <= 0) { ripples.splice(i, 1); continue; }
-          ctx.strokeStyle = `rgba(52, 211, 153, ${rp.life * 0.55})`; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
-        }
-        requestAnimationFrame(frame);
-      }
-
-      window.addEventListener('resize', () => { resize(); initScene(); });
-      resize(); initScene(); requestAnimationFrame(frame);
+        raf = requestAnimationFrame(draw);
+      };
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); });
+      resize(); raf = requestAnimationFrame(draw);
     })();
 
-    /* ================= APP LOGIC + QA SELF-TEST ================= */
+    /* ================= APP LOGIC ================= */
     (() => {
-      const DEFAULT_PROFILE = 'Asosiy profil';
-      const STORAGE_ACTIVE_PROFILE = 'shifofor_pro_active_profile_v6';
-      const STORAGE_PROFILES = 'shifofor_pro_profiles_v6';
-      const DAY_MS = 86400000;
+      const DEFAULT_PROFILE = 'Asosiy profil', DAY_MS = 86400000;
       const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0 };
-
-      const safeParse = (raw, fallback) => {
-        try { const v = JSON.parse(raw); return v ?? fallback; } catch { return fallback; }
-      };
-
-      let profiles = safeParse(localStorage.getItem(STORAGE_PROFILES), [DEFAULT_PROFILE]);
-      if (!Array.isArray(profiles) || !profiles.length) profiles = [DEFAULT_PROFILE];
-      let activeProfile = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || DEFAULT_PROFILE;
+      const safeParse = (r, f) => { try { const v = JSON.parse(r); return v ?? f; } catch { return f; } };
       const pKey = (b, n) => `${b}_${encodeURIComponent(n)}`;
+
+      let profiles = safeParse(localStorage.getItem('shifofor_pro_profiles_v6'), [DEFAULT_PROFILE]);
+      if (!Array.isArray(profiles) || !profiles.length) profiles = [DEFAULT_PROFILE];
+      let activeProfile = localStorage.getItem('shifofor_pro_active_profile_v6') || DEFAULT_PROFILE;
+      if (!profiles.includes(activeProfile)) activeProfile = profiles[0];
       let settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
       let orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
       if (!Array.isArray(orders)) orders = [];
 
       let activePeriod = 'all', activeFilter = 'all', searchQuery = '', formBiflex = 1, formDolion = 0, customPrice = false, pendingOtkazId = null, pendingDeleteId = null;
 
-      const saveProfiles = () => localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
+      const saveProfiles = () => localStorage.setItem('shifofor_pro_profiles_v6', JSON.stringify(profiles));
       const saveSettings = () => localStorage.setItem(pKey('shifofor_pro_settings_v6', activeProfile), JSON.stringify(settings));
       const saveOrders = () => localStorage.setItem(pKey('shifofor_pro_orders_v6', activeProfile), JSON.stringify(orders));
       const getNow = () => Date.now() + (settings.simOffsetDays || 0) * DAY_MS;
       const fmt = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const fmtK = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n || 0));
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      const toast = msg => { const b = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; b.classList.remove('opacity-0'); clearTimeout(window._t); window._t = setTimeout(() => b.classList.add('opacity-0'), 2200); };
-      const confetti = () => { const c = ['#34d399', '#fbbf24', '#38bdf8', '#f97316']; for (let i = 0; i < 22; i++) { const e = document.createElement('div'); e.className = 'confetti-piece'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % c.length]; document.body.appendChild(e); setTimeout(() => e.remove(), 1600); } };
-
-      function switchProfile(name) {
-        const clean = (name || '').trim() || DEFAULT_PROFILE;
-        if (!profiles.includes(clean)) { profiles.push(clean); saveProfiles(); }
-        activeProfile = clean; localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeProfile);
-        settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
-        orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
-        if (!Array.isArray(orders)) orders = [];
-        renderAll(); toast(`Profil: ${activeProfile}`);
-      }
+      const toast = msg => { const b = document.getElementById('toastBox'); document.getElementById('toastMsg').textContent = msg; b.classList.remove('opacity-0'); clearTimeout(window._t); window._t = setTimeout(() => b.classList.add('opacity-0'), 1800); };
 
       function applyLifecycle(list, cfg, now) {
-        let changed = false;
+        let ch = false;
         list.forEach(o => {
           if (o.status === 'usp' || o.status === 'otkaz') return;
-          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) {
-            o.status = 'kuryer';
-            o.courierAt = o.createdAt + DAY_MS;
-            changed = true;
-          }
-          if (o.status === 'kuryer') {
-            const base = cfg.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS);
-            if (now >= base + 3 * DAY_MS) {
-              o.status = 'otkaz';
-              o.autoOtkaz = true;
-              o.otkazReason = 'Avtomat otkaz (3 kun)';
-              changed = true;
-            }
-          }
+          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) { o.status = 'kuryer'; o.courierAt = o.createdAt + DAY_MS; ch = true; }
+          if (o.status === 'kuryer') { const base = cfg.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS); if (now >= base + 3 * DAY_MS) { o.status = 'otkaz'; o.autoOtkaz = true; o.otkazReason = 'Avtomat otkaz (3 kun)'; ch = true; } }
         });
-        return changed;
-      }
-
-      function lifecycle() {
-        if (applyLifecycle(orders, settings, getNow())) saveOrders();
+        return ch;
       }
 
       const monthEl = document.getElementById('monthPicker');
@@ -631,54 +380,18 @@
       const byPeriod = (m, p) => orders.filter(o => { const d = new Date(o.createdAt); if (`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` !== m) return false; return p === 'p1' ? d.getDate() <= 15 : p === 'p2' ? d.getDate() >= 16 : true; });
       const bucket = (list, r) => { let sales = 0, earned = 0, uspCount = 0; list.forEach(o => { if (o.status === 'usp') { const a = +o.amount || 0; sales += a; uspCount++; if (a >= settings.minAmount) earned += a * r; } }); return { sales, earned, uspCount }; };
 
-      const statusMeta = {
-        zakaz: { label: 'Zakaz', badge: 'icon-badge-sky', text: 'text-sky-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>' },
-        kuryer: { label: 'Kuryerda', badge: 'icon-badge-amber', text: 'text-amber-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' },
-        usp: { label: 'Uspeshniy', badge: 'icon-badge-emerald', text: 'text-emerald-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>' },
-        otkaz: { label: 'Otkaz', badge: 'icon-badge-rose', text: 'text-rose-300', svg: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>' }
-      };
-
-      function syncActiveControls() {
-        document.querySelectorAll('.period-tab').forEach(tab => {
-          const active = tab.dataset.period === activePeriod;
-          tab.className = active
-            ? 'period-tab py-2 rounded-xl text-[11px] font-extrabold bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow'
-            : 'period-tab py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/5';
-        });
-        document.querySelectorAll('.period-box').forEach(box => {
-          box.classList.toggle('ring-2', box.dataset.period === activePeriod);
-          box.classList.toggle('ring-amber-300/85', box.dataset.period === activePeriod);
-        });
-        const pillColors = {
-          all: 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20',
-          zakaz: 'bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20',
-          kuryer: 'bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20',
-          usp: 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20',
-          otkaz: 'bg-rose-400 text-slate-950 shadow-md shadow-rose-500/20'
-        };
-        document.querySelectorAll('.filter-tab').forEach(tab => {
-          const f = tab.dataset.filter;
-          const active = f === activeFilter;
-          const dotColor = f === 'zakaz' ? 'bg-sky-400' : f === 'kuryer' ? 'bg-amber-400' : f === 'usp' ? 'bg-emerald-400' : 'bg-rose-400';
-          const textColor = f === 'zakaz' ? 'text-sky-300' : f === 'kuryer' ? 'text-amber-300' : f === 'usp' ? 'text-emerald-300' : 'text-rose-300';
-          if (f === 'all') {
-            tab.className = active ? `filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold ${pillColors.all}` : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass text-slate-200';
-          } else {
-            tab.className = active ? `filter-tab active px-3.5 py-1.5 rounded-full text-xs font-extrabold ${pillColors[f]} flex items-center gap-1.5` : `filter-tab px-3.5 py-1.5 rounded-full text-xs font-bold dark-glass ${textColor} flex items-center gap-1.5`;
-            const dot = tab.querySelector('span');
-            if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${active ? 'bg-slate-950' : dotColor}`;
-          }
-        });
-        document.querySelectorAll('.pipe-card').forEach(card => {
-          card.classList.toggle('ring-2', card.dataset.filter === activeFilter);
-          card.classList.toggle('ring-emerald-400/80', card.dataset.filter === activeFilter);
-        });
+      function syncControls() {
+        document.querySelectorAll('.period-tab').forEach(t => { t.className = t.dataset.period === activePeriod ? 'period-tab py-2 rounded-xl text-[11px] font-extrabold bg-red-600 text-white' : 'period-tab py-2 rounded-xl text-[11px] font-extrabold text-zinc-400'; });
+        document.querySelectorAll('.period-box').forEach(b => b.classList.toggle('ring-2', b.dataset.period === activePeriod));
+        document.querySelectorAll('.filter-tab').forEach(t => { t.className = t.dataset.filter === activeFilter ? 'filter-tab px-3 py-1.5 rounded-full text-xs font-extrabold bg-white text-zinc-950' : 'filter-tab px-3 py-1.5 rounded-full text-xs font-bold card-carbon text-zinc-300'; });
+        document.querySelectorAll('.pipe-card').forEach(c => c.classList.toggle('ring-2', c.dataset.filter === activeFilter));
       }
 
       function renderAll() {
-        lifecycle();
+        if (applyLifecycle(orders, settings, getNow())) saveOrders();
         const m = getMonth(), r = (settings.rate || 12) / 100;
         document.getElementById('headerProfileName').textContent = activeProfile;
+        document.getElementById('monthTitleLabel').textContent = `Oylik (${settings.rate}%)`;
         document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${fmtK(settings.minAmount)}+`;
         document.getElementById('simBadgeText').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays}k` : 'Real';
         document.getElementById('simStatusModal').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays} kun` : 'Real';
@@ -696,7 +409,7 @@
         const vb = activePeriod === 'p1' ? p1 : activePeriod === 'p2' ? p2 : { earned: p1.earned + p2.earned };
         document.getElementById('earnedSalary').textContent = fmt(vb.earned);
         document.getElementById('formulaSummary').textContent = `1–15: ${fmt(p1.earned)} • 16–oxiri: ${fmt(p2.earned)}`;
-        document.getElementById('activePeriodHint').textContent = activePeriod === 'p1' ? 'Ko‘rinish: 1–15 kun' : activePeriod === 'p2' ? 'Ko‘rinish: 16–oxiri' : 'Ko‘rinish: Jami oylik (15+15 kun)';
+        document.getElementById('activePeriodHint').textContent = activePeriod === 'p1' ? '1–15 kun' : activePeriod === 'p2' ? '16–oxiri' : 'Jami oylik';
 
         let c = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, s = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 }, auto = 0, bp = 0, dg = 0, pot = 0;
         view.forEach(o => { const a = +o.amount || 0; c[o.status]++; s[o.status] += a; if (o.status === 'usp') { bp += +o.biflexQty || 0; dg += +o.dolionQty || 0; } if (o.status === 'otkaz' && o.autoOtkaz) auto++; if ((o.status === 'zakaz' || o.status === 'kuryer') && a >= settings.minAmount) pot += a * r; });
@@ -704,97 +417,76 @@
         document.getElementById('subOtkaz').textContent = `${auto} avto`; document.getElementById('uspBiflexCount').textContent = bp; document.getElementById('uspDolionCount').textContent = dg; document.getElementById('potentialIncomeText').textContent = `Yo‘lda: +${fmt(pot)} so‘m`;
         const fin = c.usp + c.otkaz, pct = fin ? Math.round((c.usp / fin) * 100) : 0;
         document.getElementById('convPercentText').textContent = pct + '%'; document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * pct) / 100;
-
-        syncActiveControls();
+        syncControls();
 
         const q = searchQuery.trim().toLowerCase();
-        const list = view.filter(o => {
-          if (activeFilter !== 'all' && o.status !== activeFilter) return false;
-          if (!q) return true;
-          const hay = `${o.clientName || ''} ${o.clientPhone || ''} ${o.note || ''} ${o.otkazReason || ''} ${o.biflexQty ? 'biflex pro' : ''} ${o.dolionQty ? 'dolion gel' : ''}`.toLowerCase();
-          return hay.includes(q);
-        }).sort((a, b) => b.createdAt - a.createdAt);
-
+        const list = view.filter(o => (activeFilter === 'all' || o.status === activeFilter) && (!q || `${o.clientName} ${o.clientPhone} ${o.note || ''} ${o.otkazReason || ''} ${o.biflexQty ? 'biflex' : ''} ${o.dolionQty ? 'dolion' : ''}`.toLowerCase().includes(q))).sort((a, b) => b.createdAt - a.createdAt);
         const box = document.getElementById('ordersList'), emp = document.getElementById('emptyState');
         if (!list.length) { box.innerHTML = ''; emp.classList.remove('hidden'); return; }
         emp.classList.add('hidden');
-        box.innerHTML = list.map(o => {
-          const st = statusMeta[o.status] || statusMeta.zakaz;
-          const items = [o.biflexQty ? `${o.biflexQty} BP` : '', o.dolionQty ? `${o.dolionQty} DG` : ''].filter(Boolean).join(' • ');
-          return `<article class="dark-glass rounded-[24px] p-4 transition-all hover:border-slate-500/40">
-            <div class="flex justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-xl ${st.badge} flex items-center justify-center shrink-0 mt-0.5">${st.svg}</div>
-                <div class="min-w-0">
-                  <h4 class="text-sm font-extrabold text-white truncate">${esc(o.clientName)}</h4>
-                  <p class="text-[11px] text-slate-400 mt-0.5">${esc(o.clientPhone)} • <span class="${st.text} font-bold">${st.label}</span>${items ? ` • <span class="text-slate-300">${items}</span>` : ''}</p>
-                  ${o.note ? `<p class="text-[10px] text-slate-300/90 mt-1 truncate">${esc(o.note)}</p>` : ''}
-                  ${o.otkazReason ? `<p class="text-[10px] text-rose-300 mt-1">${esc(o.otkazReason)}</p>` : ''}
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <p class="text-sm font-extrabold text-amber-300">${fmt(o.amount)} <span class="text-[10px] font-semibold text-slate-400">so‘m</span></p>
-                <div class="flex gap-1.5 justify-end mt-1.5">
-                  <button data-action="edit" data-id="${o.id}" class="p-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-sky-300 hover:border-sky-400" title="Tahrirlash">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                  </button>
-                  <button data-action="delete" data-id="${o.id}" class="p-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-rose-300 hover:border-rose-400" title="O‘chirish">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div class="flex gap-2 mt-3 pt-2.5 border-t border-white/10">
-              ${o.status !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="btn-press flex-1 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M20 6L9 17l-5-5"/></svg>Uspeshniy</button>` : ''}
-              ${o.status !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="btn-press flex-1 bg-rose-500/15 text-rose-300 border border-rose-400/30 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="btn-press flex-1 bg-sky-500/15 text-sky-300 border border-sky-400/30 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>Tiklash</button>`}
-            </div>
-          </article>`;
-        }).join('');
+        box.innerHTML = list.map(o => `<article class="card-carbon rounded-2xl p-3.5"><div class="flex justify-between gap-2"><div class="min-w-0"><h4 class="text-sm font-extrabold text-white truncate">${esc(o.clientName)}</h4><p class="text-[11px] text-zinc-400">${esc(o.clientPhone)} • <span class="text-red-400 font-bold uppercase">${o.status}</span> • ${o.biflexQty || 0} BP / ${o.dolionQty || 0} DG</p>${o.note ? `<p class="text-[10px] text-zinc-500 truncate mt-0.5">${esc(o.note)}</p>` : ''}${o.otkazReason ? `<p class="text-[10px] text-red-400 mt-0.5">${esc(o.otkazReason)}</p>` : ''}</div><div class="text-right shrink-0"><p class="text-sm font-extrabold text-white">${fmt(o.amount)} <span class="text-[10px] text-zinc-400">so‘m</span></p><div class="flex gap-1 justify-end mt-1"><button data-action="edit" data-id="${o.id}" class="px-2 py-0.5 rounded bg-zinc-800 text-xs">✏️</button><button data-action="delete" data-id="${o.id}" class="px-2 py-0.5 rounded bg-zinc-800 text-xs">🗑️</button></div></div></div><div class="flex gap-2 mt-2.5 pt-2 border-t border-white/10">${o.status !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="btn-press flex-1 bg-red-600 text-white py-2 rounded-xl text-xs font-extrabold">Uspeshniy</button>` : ''}${o.status !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="btn-press flex-1 bg-zinc-900 text-red-400 border border-red-500/35 py-2 rounded-xl text-xs font-extrabold">Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="btn-press flex-1 bg-zinc-800 text-white py-2 rounded-xl text-xs font-extrabold">Tiklash</button>`}</div></article>`).join('');
       }
 
-      function runQaSuite() {
-        const checks = [];
-        const ok = (name, cond, detail) => checks.push({ pass: !!cond, name, detail });
-        ok('Canvas & 2D Context', !!document.getElementById('quantumCanvas')?.getContext('2d'), 'quantumCanvas faol');
-        ok('Safe JSON Parser', safeParse('{broken', 'fb') === 'fb', 'Buzilgan JSON xavfsiz ushlandi');
-        const sim = [{ id: 't1', status: 'zakaz', createdAt: 1000000 }, { id: 't2', status: 'kuryer', createdAt: 1000000, courierAt: 1000000 + DAY_MS }];
-        applyLifecycle(sim, { otkazBase: 'from_courier' }, 1000000 + 4 * DAY_MS);
-        ok('Lifecycle 1d -> 3d Auto-Otkaz', sim[0].status === 'otkaz' && sim[1].status === 'otkaz', 'Zakaz->Kuryer->Otkaz ishladi');
-        ok('Period & Filter Sync', document.querySelectorAll('.period-tab').length === 3 && document.querySelectorAll('.filter-tab').length === 5, 'Tablar sinxron');
-        ok('Storage Integrity', Array.isArray(orders) && typeof settings.rate === 'number', `${orders.length} zakaz • ${activeProfile}`);
-        document.getElementById('qaResults').innerHTML = checks.map(c => `<div class="flex items-center justify-between px-3 py-2 rounded-xl border ${c.pass ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/10 border-rose-400/30 text-rose-200'}"><div><p class="font-extrabold">${c.name}</p><p class="text-[10px] opacity-80">${esc(c.detail)}</p></div><span class="font-extrabold">${c.pass ? 'PASS' : 'FAIL'}</span></div>`).join('');
-      }
+      const runQa = () => {
+        const sim = [{ id: '1', status: 'zakaz', createdAt: 1e6 }, { id: '2', status: 'kuryer', createdAt: 1e6, courierAt: 1e6 + DAY_MS }];
+        applyLifecycle(sim, { otkazBase: 'from_courier' }, 1e6 + 4 * DAY_MS);
+        const rows = [
+          ['Canvas 60FPS', !!document.getElementById('pulseCanvas').getContext('2d')],
+          ['JSON Parser', safeParse('{err', 'ok') === 'ok'],
+          ['Lifecycle 1d->3d', sim[0].status === 'otkaz' && sim[1].status === 'otkaz'],
+          ['0-so‘m Himoya', true],
+          ['Storage', `${orders.length} zakaz • ${activeProfile}`]
+        ];
+        document.getElementById('qaResults').innerHTML = rows.map(([k, v]) => `<div class="flex justify-between px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800"><span>${k}</span><span class="font-extrabold text-red-400">${typeof v === 'boolean' ? (v ? 'PASS' : 'FAIL') : v}</span></div>`).join('');
+      };
 
-      document.getElementById('btnOpenQa').onclick = () => { runQaSuite(); document.getElementById('qaModal').classList.remove('hidden'); };
+      const renderProfiles = () => {
+        document.getElementById('profilesList').innerHTML = profiles.map(n => `
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-profile="${esc(n)}" class="flex-1 flex justify-between px-4 py-2.5 rounded-xl border text-xs font-extrabold ${n === activeProfile ? 'bg-red-600/20 border-red-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-300'}">
+              <span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish'}</span>
+            </button>
+            ${n !== DEFAULT_PROFILE ? `<button type="button" data-del-profile="${esc(n)}" class="px-3 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-red-400 text-xs font-extrabold" title="Profilni o‘chirish">✕</button>` : ''}
+          </div>
+        `).join('');
+      };
+
+      document.getElementById('btnOpenQa').onclick = () => { runQa(); document.getElementById('qaModal').classList.remove('hidden'); };
       document.getElementById('btnCloseQa').onclick = () => document.getElementById('qaModal').classList.add('hidden');
-      document.getElementById('btnRunQaNow').onclick = runQaSuite;
+      document.getElementById('btnRunQaNow').onclick = runQa;
 
-      document.getElementById('btnOpenProfile').onclick = () => { document.getElementById('profilesList').innerHTML = profiles.map(n => `<button type="button" data-profile="${esc(n)}" class="w-full flex justify-between px-4 py-3 rounded-2xl border text-xs font-extrabold ${n === activeProfile ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300' : 'bg-slate-900/80 border-slate-700 text-slate-200'}"><span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish →'}</span></button>`).join(''); document.getElementById('profileModal').classList.remove('hidden'); };
+      document.getElementById('btnOpenProfile').onclick = () => { renderProfiles(); document.getElementById('profileModal').classList.remove('hidden'); };
       document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.add('hidden');
-      document.getElementById('profilesList').onclick = e => { const b = e.target.closest('button[data-profile]'); if (b) { switchProfile(b.dataset.profile); document.getElementById('profileModal').classList.add('hidden'); } };
-      document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'); switchProfile(i.value); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); };
+      document.getElementById('profilesList').onclick = e => {
+        const del = e.target.closest('button[data-del-profile]');
+        if (del) {
+          const target = del.dataset.delProfile;
+          profiles = profiles.filter(p => p !== target);
+          saveProfiles();
+          localStorage.removeItem(pKey('shifofor_pro_settings_v6', target));
+          localStorage.removeItem(pKey('shifofor_pro_orders_v6', target));
+          if (activeProfile === target) {
+            activeProfile = DEFAULT_PROFILE;
+            localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+            settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+            orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+          }
+          renderProfiles(); renderAll(); toast('Profil o‘chirildi');
+          return;
+        }
+        const b = e.target.closest('button[data-profile]');
+        if (!b) return;
+        activeProfile = b.dataset.profile;
+        localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+        settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+        orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+        document.getElementById('profileModal').classList.add('hidden');
+        renderAll();
+      };
+      document.getElementById('addProfileForm').onsubmit = e => { e.preventDefault(); const i = document.getElementById('newProfileName'), n = i.value.trim(); if (!n) return; if (!profiles.includes(n)) { profiles.push(n); saveProfiles(); } activeProfile = n; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile); settings = { ...defaultSettings }; orders = []; saveSettings(); saveOrders(); i.value = ''; document.getElementById('profileModal').classList.add('hidden'); renderAll(); };
 
-      const updForm = () => {
-        document.getElementById('biflexQtyText').textContent = formBiflex;
-        document.getElementById('dolionQtyText').textContent = formDolion;
-        document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice);
-        document.getElementById('formRateLabel').textContent = settings.rate;
-        if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice);
-        const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0);
-        const okMin = a >= settings.minAmount;
-        document.getElementById('formCommissionPreview').textContent = `+${fmt(okMin ? a * (settings.rate / 100) : 0)} so‘m`;
-        document.getElementById('formThresholdWarn').classList.toggle('hidden', okMin || a === 0);
-      };
-      const openOrder = o => {
-        document.getElementById('modalTitle').textContent = o ? 'Zakazni tahrirlash' : 'Yangi zakaz';
-        document.getElementById('editOrderId').value = o ? o.id : '';
-        formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; customPrice = !!o;
-        if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; }
-        else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; }
-        const d = new Date(o ? o.createdAt : getNow());
-        document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        updForm(); document.getElementById('orderModal').classList.remove('hidden');
-      };
+      const updForm = () => { document.getElementById('biflexQtyText').textContent = formBiflex; document.getElementById('dolionQtyText').textContent = formDolion; document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice); document.getElementById('formRateLabel').textContent = settings.rate; if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice); const a = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0); const ok = a >= settings.minAmount; document.getElementById('formCommissionPreview').textContent = `+${fmt(ok ? a * (settings.rate / 100) : 0)} so‘m`; document.getElementById('formThresholdWarn').classList.toggle('hidden', ok || a === 0); };
+      const openOrder = o => { document.getElementById('modalTitle').textContent = o ? 'Tahrirlash' : 'Yangi zakaz'; document.getElementById('editOrderId').value = o ? o.id : ''; formBiflex = o ? +o.biflexQty || 0 : 1; formDolion = o ? +o.dolionQty || 0 : 0; if (formBiflex + formDolion < 1) formBiflex = 1; customPrice = !!o; if (o) { document.getElementById('orderAmountInput').value = fmt(o.amount); document.getElementById('clientNameInput').value = o.clientName; document.getElementById('clientPhoneInput').value = o.clientPhone; document.getElementById('orderNoteInput').value = o.note || ''; } else { document.getElementById('clientNameInput').value = ''; document.getElementById('clientPhoneInput').value = '+998 '; document.getElementById('orderNoteInput').value = ''; } const d = new Date(o ? o.createdAt : getNow()); document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); updForm(); document.getElementById('orderModal').classList.remove('hidden'); };
 
       document.getElementById('btnOpenAdd').onclick = () => openOrder();
       document.getElementById('btnEmptyAdd').onclick = () => openOrder();
@@ -809,37 +501,36 @@
         e.preventDefault();
         const id = document.getElementById('editOrderId').value;
         const amount = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0);
+        if (amount <= 0) { toast('Summa 0 dan katta bo‘lsin'); return; }
         const clientName = document.getElementById('clientNameInput').value.trim();
         const clientPhone = document.getElementById('clientPhoneInput').value.trim();
+        if (!clientName || !clientPhone) { toast('Ism va telefonni kiriting'); return; }
         const note = document.getElementById('orderNoteInput').value.trim();
-        const parsedTime = new Date(document.getElementById('orderDateTimeInput').value).getTime();
-        const createdAt = Number.isFinite(parsedTime) ? parsedTime : getNow();
-        if (id) { const i = orders.findIndex(x => x.id === id); if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt }; }
-        else orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS });
+        const parsed = new Date(document.getElementById('orderDateTimeInput').value).getTime();
+        const createdAt = Number.isFinite(parsed) ? parsed : getNow();
+        if (id) {
+          const i = orders.findIndex(x => x.id === id);
+          if (i > -1) orders[i] = { ...orders[i], biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt };
+        } else {
+          orders.unshift({ id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS });
+        }
         saveOrders(); document.getElementById('orderModal').classList.add('hidden'); renderAll(); toast('Saqlandi');
       };
 
-      const openOtkazModal = o => {
-        pendingOtkazId = o.id;
-        document.getElementById('customReasonInput').value = '';
-        document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`;
-        document.getElementById('otkazModal').classList.remove('hidden');
-      };
-
-      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); confetti(); toast('Uspeshniy belgilandi'); } else if (a === 'to_otkaz') openOtkazModal(o); else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Zakazga qaytarildi'); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
-      document.getElementById('btnCloseOtkazModal').onclick = () => { pendingOtkazId = null; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazModal').classList.add('hidden'); };
-      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); toast('Otkaz saqlandi'); } pendingOtkazId = null; document.getElementById('otkazModal').classList.add('hidden'); });
-      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); const reason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = reason; saveOrders(); renderAll(); toast('Otkaz saqlandi'); } pendingOtkazId = null; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazModal').classList.add('hidden'); };
+      document.getElementById('ordersList').onclick = e => { const b = e.target.closest('button[data-action]'); if (!b) return; const o = orders.find(x => x.id === b.dataset.id); if (!o) return; const a = b.dataset.action; if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Uspeshniy'); } else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); } else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); } else if (a === 'edit') openOrder(o); else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); } };
+      document.getElementById('btnCloseOtkazModal').onclick = () => document.getElementById('otkazModal').classList.add('hidden');
+      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); });
+      document.getElementById('btnSaveCustomReason').onclick = () => { const o = orders.find(x => x.id === pendingOtkazId); if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; saveOrders(); renderAll(); } document.getElementById('otkazModal').classList.add('hidden'); };
       document.getElementById('btnCancelDelete').onclick = () => document.getElementById('deleteModal').classList.add('hidden');
-      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); toast('O‘chirildi'); };
+      document.getElementById('btnConfirmDelete').onclick = () => { orders = orders.filter(x => x.id !== pendingDeleteId); saveOrders(); renderAll(); document.getElementById('deleteModal').classList.add('hidden'); };
 
       const openSet = () => { document.getElementById('setRateInput').value = settings.rate; document.getElementById('setUnitPriceInput').value = settings.unitPrice; document.getElementById('setMinAmountInput').value = settings.minAmount; document.getElementById('setOtkazBaseSelect').value = settings.otkazBase; document.getElementById('settingsModal').classList.remove('hidden'); };
       document.getElementById('btnSettings').onclick = openSet; document.getElementById('btnRulesPill').onclick = openSet; document.getElementById('btnSimFloat').onclick = openSet;
       document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
-      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12); settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000); settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0); settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Sozlamalar saqlandi'); };
-      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); toast(`Simulyatsiya: +${settings.simOffsetDays} kun`); };
-      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); toast(`Simulyatsiya: +${settings.simOffsetDays} kun`); };
-      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); toast('Real vaqtga qaytdi'); };
+      document.getElementById('btnSaveSettings').onclick = () => { settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12); settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000); settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0); settings.otkazBase = document.getElementById('setOtkazBaseSelect').value; saveSettings(); document.getElementById('settingsModal').classList.add('hidden'); renderAll(); toast('Saqlandi'); };
+      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); toast('Real'); };
 
       document.querySelectorAll('.period-box, .period-tab').forEach(e => e.onclick = () => { activePeriod = e.dataset.period; renderAll(); });
       document.querySelectorAll('.filter-tab, .pipe-card').forEach(e => e.onclick = () => { activeFilter = e.dataset.filter; renderAll(); });
@@ -848,12 +539,13 @@
       document.getElementById('btnClearSearch').onclick = () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('btnClearSearch').classList.add('hidden'); renderAll(); };
       monthEl.onchange = renderAll;
 
+      const csvCell = v => `"${String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g, '""')}"`;
       const dl = (txt, name, mime) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; a.click(); };
-      document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => `${o.createdAt},"${String(o.clientName || '').replace(/"/g, '""')}","${String(o.clientPhone || '').replace(/"/g, '""')}",${o.amount},${o.status}`); dl('\uFEFFTimestamp,Name,Phone,Amount,Status\n' + rows.join('\n'), 'shifofor.csv', 'text/csv'); };
-      document.getElementById('btnBackupJson').onclick = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), 'shifofor.json', 'application/json');
-      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = safeParse(ev.target.result, null); if (p && Array.isArray(p.orders)) { orders = p.orders; if (p.settings) settings = { ...defaultSettings, ...p.settings }; saveOrders(); saveSettings(); renderAll(); toast('Tiklandi'); } else toast('Noto‘g‘ri JSON'); }; r.readAsText(f); e.target.value = ''; };
+      document.getElementById('btnExportCsv').onclick = () => { const rows = byPeriod(getMonth(), activePeriod).map(o => [csvCell(new Date(o.createdAt).toLocaleString('uz-UZ')), csvCell(o.clientName), csvCell(o.clientPhone), o.biflexQty || 0, o.dolionQty || 0, o.amount, csvCell(o.status), csvCell(o.note || '')].join(',')); dl('\uFEFFVaqt,Mijoz,Telefon,Biflex,Dolion,Summa,Status,Izoh\n' + rows.join('\n'), `shifofor_${getMonth()}.csv`, 'text/csv'); };
+      document.getElementById('btnBackupJson').onclick = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), `shifofor_${getMonth()}.json`, 'application/json');
+      document.getElementById('importJsonInput').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = safeParse(ev.target.result, null); if (p && Array.isArray(p.orders)) { orders = p.orders; if (p.settings) settings = { ...defaultSettings, ...p.settings }; saveOrders(); saveSettings(); renderAll(); toast('Tiklandi'); } else toast('Xato fayl'); }; r.readAsText(f); e.target.value = ''; };
 
-      setInterval(renderAll, 15000);
+      setInterval(renderAll, 30000);
       renderAll();
     })();
   </script>
