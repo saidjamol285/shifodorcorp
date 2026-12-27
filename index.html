@@ -1,754 +1,319 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shifofor Pro AI</title>
-  <style>
-    :root {
-      --bg: #0b0d12;
-      --panel: #131720;
-      --panel-2: #1a202c;
-      --border: #262e3d;
-      --text: #f3f5f8;
-      --muted: #98a2b3;
-      --accent: #e11d48;
-      --accent-hover: #be123c;
-      --ok: #16a34a;
-      --warn: #d97706;
+const SHEET_ORDERS = 'Zakazlar';
+const SHEET_LOGS = 'AI_Loglar';
+
+function getProps() {
+  return PropertiesService.getScriptProperties();
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ================= 1. BIR MARTALIK SOZLASH (KEYIN O'CHIRING) ================= */
+function saveSecretsOnce() {
+  getProps().setProperties({
+    GEMINI_API_KEY: 'YANGI_GEMINI_API_KEY_BU_YERGA',
+    TG_BOT_TOKEN: 'TELEGRAM_BOT_TOKEN_BU_YERGA'
+  });
+  Logger.log('GEMINI_API_KEY va TG_BOT_TOKEN Script Properties ga saqlandi.');
+}
+
+/* ================= 2. TEST VA WEBHOOK FUNKSIYALARI ================= */
+function testGeminiDirect() {
+  const reply = askGeminiAssistant(
+    'Salom! 2 jumlada qisqa tahlil ber.',
+    { totalOrders: 10, uspCount: 6, otkazCount: 2 },
+    [],
+    'Test profil'
+  );
+  Logger.log(reply);
+}
+
+function setupTelegramWebhook() {
+  const token = (getProps().getProperty('TG_BOT_TOKEN') || '').trim();
+  const webAppUrl = ScriptApp.getService().getUrl();
+  if (!token) throw new Error('TG_BOT_TOKEN topilmadi. Script Properties ga qo‘shing.');
+  if (!webAppUrl) throw new Error('Web App URL topilmadi. Avval Deploy qiling.');
+
+  const res = UrlFetchApp.fetch(
+    'https://api.telegram.org/bot' + token + '/setWebhook?url=' + encodeURIComponent(webAppUrl),
+    { muteHttpExceptions: true }
+  );
+  Logger.log(res.getContentText());
+}
+
+function getWebhookInfo() {
+  const token = (getProps().getProperty('TG_BOT_TOKEN') || '').trim();
+  if (!token) throw new Error('TG_BOT_TOKEN topilmadi.');
+  const res = UrlFetchApp.fetch(
+    'https://api.telegram.org/bot' + token + '/getWebhookInfo',
+    { muteHttpExceptions: true }
+  );
+  Logger.log(res.getContentText());
+}
+
+/* ================= 3. HTTP ENTRYPOINTS ================= */
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || 'ping';
+  if (action === 'ping') {
+    const props = getProps();
+    return jsonOut({
+      ok: true,
+      service: 'Shifofor Pro AI + Telegram',
+      time: new Date().toISOString(),
+      hasGeminiKey: !!(props.getProperty('GEMINI_API_KEY') || '').trim(),
+      hasBotToken: !!(props.getProperty('TG_BOT_TOKEN') || '').trim(),
+      hasChatId: !!(props.getProperty('TG_CHAT_ID') || '').trim()
+    });
+  }
+  return jsonOut({ ok: true, action: action });
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) || '{}';
+    const data = JSON.parse(raw);
+
+    // A) Telegram Bot webhook xabari
+    if (data.message && typeof data.message.text === 'string') {
+      handleTelegramMessage(data.message);
+      return jsonOut({ ok: true });
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    // B) Saytdan zakaz sinxronizatsiyasi
+    if (data.action === 'sync') {
+      saveOrderSyncToSheet(data);
+      return jsonOut({ ok: true, event: data.event || 'sync' });
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
+    // C) Saytdan AI chat yoki tahlil
+    if (data.action === 'ai_chat' || data.action === 'ai_summary') {
+      const prompt = String(data.message || 'Joriy statistika bo‘yicha qisqa tahlil va tavsiya ber.');
+      const reply = askGeminiAssistant(
+        prompt,
+        data.stats || {},
+        data.history || [],
+        data.profile || 'Asosiy profil'
+      );
+      logAiEvent('WEB_' + data.action.toUpperCase(), data.profile || '', prompt, reply);
+      return jsonOut({ ok: true, reply: reply, summary: reply });
     }
 
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-      transition: 0.15s ease;
-    }
-    .nav-btn:hover { color: var(--text); border-color: #3a4559; }
-    .nav-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .status-pill {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      background: var(--panel-2);
-    }
-    .status-pill.online { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
-    .status-pill.offline { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
-
-    .container {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .page { display: none; flex: 1; }
-    .page.active { display: flex; flex-direction: column; }
-
-    /* AI ALOHIDA BO'LIM */
-    .ai-layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 14px;
-      flex: 1;
-      min-height: calc(100vh - 96px);
-    }
-    .ai-sidebar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .new-chat-btn:hover { background: var(--accent-hover); }
-
-    .threads-label {
-      font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0 4px;
-    }
-    .threads-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      max-height: calc(100vh - 190px);
-    }
-    .thread-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: var(--panel-2);
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-    }
-    .thread-item.active {
-      border-color: var(--accent);
-      background: rgba(225, 29, 72, 0.14);
-    }
-    .thread-info { min-width: 0; flex: 1; }
-    .thread-title {
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .thread-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .ai-main {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .ai-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .ai-header-title { font-weight: 700; font-size: 15px; }
-    .ai-header-sub { font-size: 12px; color: var(--muted); }
-
-    .ai-messages {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      contain: layout style;
-    }
-    .ai-empty {
-      margin: auto;
-      text-align: center;
-      color: var(--muted);
-      max-width: 420px;
-      line-height: 1.5;
-      font-size: 14px;
-    }
-    .msg {
-      max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      line-height: 1.48;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-    .msg.assistant {
-      align-self: flex-start;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .ai-form {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      background: var(--panel);
-    }
-    .ai-input {
-      flex: 1;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    .ai-input:focus { border-color: var(--accent); }
-    .send-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 0 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* DASHBOARD & SOZLASH */
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card h2 { font-size: 16px; margin-bottom: 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 13px; color: var(--muted); }
-    .field input, .field textarea {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 14px;
-    }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
-
-    @media (max-width: 800px) {
-      .ai-layout { grid-template-columns: 1fr; }
-      .threads-list { max-height: 150px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Shifofor Pro AI</span>
-    </div>
-
-    <nav class="nav-tabs">
-      <button type="button" class="nav-btn active" data-tab="ai-tab">AI Suhbat</button>
-      <button type="button" class="nav-btn" data-tab="stats-tab">Savdo va Statistika</button>
-      <button type="button" class="nav-btn" data-tab="settings-tab">Sozlash</button>
-    </nav>
-
-    <span id="serverBadge" class="status-pill">Tekshirilmoqda...</span>
-  </header>
-
-  <main class="container">
-    <!-- 1. ALOHIDA AI BO'LIMI -->
-    <section id="ai-tab" class="page active">
-      <div class="ai-layout">
-        <aside class="ai-sidebar">
-          <button type="button" id="newChatBtn" class="new-chat-btn">+ Yangi chat</button>
-          <div class="threads-label">Saqlangan suhbatlar</div>
-          <div id="threadsList" class="threads-list"></div>
-        </aside>
-
-        <div class="ai-main">
-          <div class="ai-header">
-            <div>
-              <div id="activeChatTitle" class="ai-header-title">Yangi suhbat</div>
-              <div class="ai-header-sub">Eski suhbatlar avtomatik saqlanadi</div>
-            </div>
-            <span id="aiTypingState" class="ai-header-sub">Tayyor</span>
-          </div>
-
-          <div id="aiMessages" class="ai-messages"></div>
-
-          <form id="aiForm" class="ai-form">
-            <input id="aiInput" class="ai-input" type="text" placeholder="Savolingizni yozing..." autocomplete="off" required />
-            <button type="submit" id="aiSendBtn" class="send-btn">Yuborish</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. SAVDO VA STATISTIKA BO'LIMI (MAVJUD MA'LUMOTLAR SAQLANADI) -->
-    <section id="stats-tab" class="page">
-      <div class="card">
-        <h2>Profil va Savdo Statistikasi (AI uchun kontekst)</h2>
-        <div class="grid-2">
-          <div class="field">
-            <label for="profileNameInput">Profil / Kompaniya nomi</label>
-            <input id="profileNameInput" type="text" placeholder="Shifofor Pro" />
-          </div>
-          <div class="field">
-            <label for="statsSummaryInput">Qisqa statistika yoki eslatma</label>
-            <input id="statsSummaryInput" type="text" placeholder="Masalan: Kunlik buyurtmalar va mijozlar holati" />
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" id="saveStatsBtn" class="btn primary">Ma'lumotlarni saqlash</button>
-        </div>
-        <p id="statsSavedMsg" class="note">Barcha eski brauzer ma'lumotlaringiz o'chirilmaydi va AI javoblarida kontekst sifatida yuboriladi.</p>
-      </div>
-    </section>
-
-    <!-- 3. SOZLASH BO'LIMI -->
-    <section id="settings-tab" class="page">
-      <div class="card">
-        <h2>Google Apps Script Server</h2>
-        <div class="field">
-          <label for="gasUrlInput">Google Server URL (https://script.google.com/macros/s/.../exec)</label>
-          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-        <div class="btn-row">
-          <button type="button" id="saveUrlBtn" class="btn primary">Saqlash</button>
-          <button type="button" id="pingBtn" class="btn">Ping test</button>
-        </div>
-        <p id="settingsStatus" class="note"></p>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    (() => {
-      const THREADS_KEY = 'shifofor_ai_threads_v2';
-      const ACTIVE_KEY = 'shifofor_ai_active_v2';
-      const URL_KEY = 'shifofor_gas_url';
-      const PROFILE_KEY = 'shifofor_profile_name';
-      const STATS_KEY = 'shifofor_stats_data';
-      const PING_CACHE_KEY = 'shifofor_ping_cache_v1';
-
-      // Avvalgi versiyalardagi eski kalitlarni o'chirmasdan o'qish
-      const LEGACY_CHAT_KEYS = [
-        'shifofor_ai_history',
-        'ai_chat_history',
-        'shifofor_chat_messages',
-        'chatHistory'
-      ];
-      const LEGACY_URL_KEYS = [
-        'shifofor_gas_url',
-        'google_server_url',
-        'GAS_WEB_APP_URL',
-        'serverUrl'
-      ];
-
-      let sending = false;
-
-      function safeJson(raw, fallback) {
-        try {
-          const val = JSON.parse(raw);
-          return val ?? fallback;
-        } catch {
-          return fallback;
-        }
-      }
-
-      function getSavedUrl() {
-        for (const k of LEGACY_URL_KEYS) {
-          const v = (localStorage.getItem(k) || '').trim();
-          if (v) return v;
-        }
-        return '';
-      }
-
-      function saveUrlEverywhere(url) {
-        const clean = String(url || '').trim();
-        localStorage.setItem(URL_KEY, clean);
-        localStorage.setItem('google_server_url', clean);
-      }
-
-      function migrateLegacyChats() {
-        const merged = [];
-        for (const key of LEGACY_CHAT_KEYS) {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const arr = safeJson(raw, null);
-          if (!Array.isArray(arr)) continue;
-          for (const item of arr) {
-            const text = item?.text ?? item?.content ?? item?.message ?? '';
-            if (!text) continue;
-            const role = (item?.role === 'assistant' || item?.role === 'model' || item?.sender === 'ai')
-              ? 'assistant'
-              : 'user';
-            merged.push({ role, text: String(text), ts: item?.ts || Date.now() });
-          }
-        }
-        return merged;
-      }
-
-      function loadThreads() {
-        let threads = safeJson(localStorage.getItem(THREADS_KEY), []);
-        if (!Array.isArray(threads)) threads = [];
-
-        if (threads.length === 0) {
-          const oldMsgs = migrateLegacyChats();
-          const first = {
-            id: 'chat_' + Date.now(),
-            title: oldMsgs.length ? 'Avvalgi suhbat (saqlangan)' : 'Yangi suhbat',
-            updatedAt: Date.now(),
-            messages: oldMsgs
-          };
-          threads = [first];
-          saveThreads(threads);
-          localStorage.setItem(ACTIVE_KEY, first.id);
-        }
-        return threads;
-      }
-
-      function saveThreads(threads) {
-        try {
-          localStorage.setItem(THREADS_KEY, JSON.stringify(threads));
-        } catch {}
-      }
-
-      function getActiveThread(threads) {
-        const id = localStorage.getItem(ACTIVE_KEY);
-        let active = threads.find(t => t.id === id);
-        if (!active) {
-          active = threads[0];
-          localStorage.setItem(ACTIVE_KEY, active.id);
-        }
-        return active;
-      }
-
-      function createNewChat() {
-        const threads = loadThreads();
-        const fresh = {
-          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          title: 'Yangi suhbat',
-          updatedAt: Date.now(),
-          messages: []
-        };
-        threads.unshift(fresh); // Eski suhbatlar saqlanib qoladi
-        saveThreads(threads);
-        localStorage.setItem(ACTIVE_KEY, fresh.id);
-        renderAi();
-        document.getElementById('aiInput')?.focus();
-      }
-
-      function switchThread(id) {
-        localStorage.setItem(ACTIVE_KEY, id);
-        renderAi();
-      }
-
-      function renderAi() {
-        const threads = loadThreads();
-        const active = getActiveThread(threads);
-
-        const listEl = document.getElementById('threadsList');
-        const msgEl = document.getElementById('aiMessages');
-        const titleEl = document.getElementById('activeChatTitle');
-
-        if (titleEl) titleEl.textContent = active.title || 'Yangi suhbat';
-
-        if (listEl) {
-          const frag = document.createDocumentFragment();
-          for (const t of threads) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'thread-item' + (t.id === active.id ? ' active' : '');
-            btn.onclick = () => switchThread(t.id);
-
-            const info = document.createElement('div');
-            info.className = 'thread-info';
-
-            const title = document.createElement('div');
-            title.className = 'thread-title';
-            title.textContent = t.title || 'Suhbat';
-
-            const meta = document.createElement('div');
-            meta.className = 'thread-meta';
-            meta.textContent = `${(t.messages || []).length} ta xabar`;
-
-            info.append(title, meta);
-            btn.appendChild(info);
-            frag.appendChild(btn);
-          }
-          listEl.replaceChildren(frag);
-        }
-
-        if (msgEl) {
-          const msgs = active.messages || [];
-          if (!msgs.length) {
-            msgEl.innerHTML = '<div class="ai-empty">Yangi suhbat ochildi. Savolingizni yozing — eski suhbatlaringiz chap tomonda saqlangan.</div>';
-            return;
-          }
-
-          const frag = document.createDocumentFragment();
-          for (const m of msgs) {
-            const bubble = document.createElement('div');
-            bubble.className = 'msg ' + (m.role === 'assistant' ? 'assistant' : 'user');
-            bubble.textContent = m.text;
-            frag.appendChild(bubble);
-          }
-          msgEl.replaceChildren(frag);
-          msgEl.scrollTop = msgEl.scrollHeight;
-        }
-      }
-
-      function switchTab(tabId) {
-        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === tabId));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-        if (tabId === 'ai-tab') renderAi();
-      }
-
-      function setBadge(online, text) {
-        const badge = document.getElementById('serverBadge');
-        if (!badge) return;
-        badge.textContent = text;
-        badge.className = 'status-pill ' + (online === true ? 'online' : online === false ? 'offline' : '');
-      }
-
-      async function pingServer(force = false) {
-        const url = getSavedUrl();
-        const statusEl = document.getElementById('settingsStatus');
-
-        if (!url) {
-          setBadge(false, 'URL kiritilmagan');
-          if (statusEl) statusEl.textContent = 'Avval Sozlash bo‘limida Google Server URL kiriting.';
-          return false;
-        }
-
-        if (!force) {
-          const cached = safeJson(sessionStorage.getItem(PING_CACHE_KEY), null);
-          if (cached && cached.url === url && Date.now() - cached.ts < 60000) {
-            setBadge(cached.ok, cached.ok ? 'ONLINE' : 'OFFLINE');
-            return cached.ok;
-          }
-        }
-
-        setBadge(null, 'Tekshirilmoqda...');
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
-
-        try {
-          const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=ping', {
-            method: 'GET',
-            signal: controller.signal
-          });
-          const ok = res.ok;
-          sessionStorage.setItem(PING_CACHE_KEY, JSON.stringify({ url, ok, ts: Date.now() }));
-          setBadge(ok, ok ? 'ONLINE' : 'XATO (' + res.status + ')');
-          if (statusEl) statusEl.textContent = ok ? 'Server ulangan (ONLINE).' : 'Server javob bermadi.';
-          return ok;
-        } catch {
-          sessionStorage.setItem(PING_CACHE_KEY, JSON.stringify({ url, ok: false, ts: Date.now() }));
-          setBadge(false, 'OFFLINE');
-          if (statusEl) statusEl.textContent = 'Serverga ulanib bo‘lmadi. /exec havolasini tekshiring.';
-          return false;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      async function sendAiPrompt(e) {
-        e.preventDefault();
-        if (sending) return;
-
-        const input = document.getElementById('aiInput');
-        const sendBtn = document.getElementById('aiSendBtn');
-        const stateEl = document.getElementById('aiTypingState');
-        const text = (input?.value || '').trim();
-        if (!text) return;
-
-        const threads = loadThreads();
-        const active = getActiveThread(threads);
-
-        if (!active.messages.length || active.title === 'Yangi suhbat') {
-          active.title = text.slice(0, 34);
-        }
-        active.messages.push({ role: 'user', text, ts: Date.now() });
-        active.updatedAt = Date.now();
-        saveThreads(threads);
-        input.value = '';
-        renderAi();
-
-        const url = getSavedUrl();
-        if (!url) {
-          active.messages.push({
-            role: 'assistant',
-            text: 'Google Server URL topilmadi. Yuqoridagi "Sozlash" tugmasiga kirib /exec havolasini saqlang.',
-            ts: Date.now()
-          });
-          saveThreads(threads);
-          renderAi();
-          return;
-        }
-
-        // Bir xil savolga tezkor kesh javobi
-        const cacheKey = 'shifofor_reply_' + text.toLowerCase();
-        const cached = sessionStorage.getItem(cacheKey);
-        if (cached) {
-          active.messages.push({ role: 'assistant', text: cached, ts: Date.now() });
-          saveThreads(threads);
-          renderAi();
-          return;
-        }
-
-        sending = true;
-        if (sendBtn) sendBtn.disabled = true;
-        if (stateEl) stateEl.textContent = 'AI javob yozmoqda...';
-
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 16000);
-
-        try {
-          const payload = {
-            action: 'ai_chat',
-            source: 'web',
-            message: text,
-            profileName: localStorage.getItem(PROFILE_KEY) || 'Shifofor Pro',
-            stats: safeJson(localStorage.getItem(STATS_KEY), {}),
-            history: active.messages.slice(-6).map(m => ({ role: m.role, text: m.text }))
-          };
-
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-
-          const data = await res.json();
-          const reply = data.reply || data.answer || data.text || data.output || 'Javob qaytmadi.';
-
-          try { sessionStorage.setItem(cacheKey, reply); } catch {}
-          active.messages.push({ role: 'assistant', text: reply, ts: Date.now() });
-          active.updatedAt = Date.now();
-          saveThreads(threads);
-          renderAi();
-        } catch (err) {
-          active.messages.push({
-            role: 'assistant',
-            text: err?.name === 'AbortError'
-              ? 'Server javobi kechikdi (timeout). Qayta yuborib ko‘ring.'
-              : 'Server bilan bog‘lanishda xato yuz berdi.',
-            ts: Date.now()
-          });
-          saveThreads(threads);
-          renderAi();
-        } finally {
-          clearTimeout(timer);
-          sending = false;
-          if (sendBtn) sendBtn.disabled = false;
-          if (stateEl) stateEl.textContent = 'Tayyor';
-        }
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        // Tab navigatsiya
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
-
-        // AI tugmalari
-        document.getElementById('newChatBtn')?.addEventListener('click', createNewChat);
-        document.getElementById('aiForm')?.addEventListener('submit', sendAiPrompt);
-
-        // Mavjud profil va statistika maydonlarini yuklash (eski qiymatlarni saqlagan holda)
-        const profileInput = document.getElementById('profileNameInput');
-        const statsInput = document.getElementById('statsSummaryInput');
-        const savedStats = safeJson(localStorage.getItem(STATS_KEY), {});
-        if (profileInput) profileInput.value = localStorage.getItem(PROFILE_KEY) || '';
-        if (statsInput) statsInput.value = savedStats?.summary || (typeof savedStats === 'string' ? savedStats : '');
-
-        document.getElementById('saveStatsBtn')?.addEventListener('click', () => {
-          localStorage.setItem(PROFILE_KEY, (profileInput?.value || '').trim());
-          const prev = safeJson(localStorage.getItem(STATS_KEY), {});
-          const next = (typeof prev === 'object' && prev !== null) ? prev : {};
-          next.summary = (statsInput?.value || '').trim();
-          localStorage.setItem(STATS_KEY, JSON.stringify(next));
-          const msg = document.getElementById('statsSavedMsg');
-          if (msg) msg.textContent = 'Saqlandi! Eski ma’lumotlar o‘chirilmadi.';
-        });
-
-        // Sozlash bo'limi
-        const urlInput = document.getElementById('gasUrlInput');
-        if (urlInput) urlInput.value = getSavedUrl();
-
-        document.getElementById('saveUrlBtn')?.addEventListener('click', () => {
-          saveUrlEverywhere(urlInput?.value || '');
-          sessionStorage.removeItem(PING_CACHE_KEY);
-          pingServer(true);
-        });
-        document.getElementById('pingBtn')?.addEventListener('click', () => pingServer(true));
-
-        // Dastlabki render va fonda tezkor ping
-        renderAi();
-        setTimeout(() => pingServer(false), 150);
+    return jsonOut({ ok: false, error: 'Noma’lum action' });
+  } catch (err) {
+    logAiEvent('ERROR', '', '', String(err));
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}
+
+/* ================= 4. GEMINI AI ================= */
+function askGeminiAssistant(userMessage, stats, history, profileName) {
+  const apiKey = (getProps().getProperty('GEMINI_API_KEY') || '').trim();
+  if (!apiKey) {
+    return 'GEMINI_API_KEY kiritilmagan. Script Properties ga yangi kalit qo‘shing.';
+  }
+
+  const systemPrompt = [
+    'Sen Shifofor Pro savdo va tahlil tizimining AI hamkorisan.',
+    'Javoblarni o‘zbek tilida (lotin), aniq, qisqa va amaliy ber.',
+    'Profil: ' + (profileName || 'Asosiy profil'),
+    'Statistika (JSON): ' + JSON.stringify(stats || {})
+  ].join('\n');
+
+  const contents = [];
+  if (Array.isArray(history)) {
+    history.slice(-6).forEach(item => {
+      if (!item || !item.text) return;
+      contents.push({
+        role: item.role === 'user' ? 'user' : 'model',
+        parts: [{ text: String(item.text) }]
       });
-    })();
-  </script>
-</body>
-</html>
+    });
+  }
+  contents.push({
+    role: 'user',
+    parts: [{ text: String(userMessage) }]
+  });
+
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
+    encodeURIComponent(apiKey);
+
+  const res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: contents,
+      generationConfig: {
+        temperature: 0.6,
+        maxOutputTokens: 700
+      }
+    }),
+    muteHttpExceptions: true
+  });
+
+  const statusCode = res.getResponseCode();
+  const bodyText = res.getContentText() || '{}';
+  let parsed = {};
+  try {
+    parsed = JSON.parse(bodyText);
+  } catch (e) {
+    return 'Gemini JSON o‘qish xatosi: ' + bodyText.slice(0, 200);
+  }
+
+  if (statusCode !== 200) {
+    const errMsg = (parsed.error && parsed.error.message) || 'Noma’lum xato';
+    return 'Gemini xato (' + statusCode + '): ' + errMsg;
+  }
+
+  const parts =
+    parsed.candidates &&
+    parsed.candidates[0] &&
+    parsed.candidates[0].content &&
+    parsed.candidates[0].content.parts;
+
+  if (!Array.isArray(parts) || !parts.length) {
+    return 'Gemini javobi bo‘sh qaytdi.';
+  }
+
+  return parts.map(p => p.text || '').join('\n').trim() || 'Bo‘sh matn.';
+}
+
+/* ================= 5. SHEETS VA TELEGRAM ================= */
+function saveOrderSyncToSheet(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_ORDERS);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_ORDERS);
+    sh.appendRow([
+      'Vaqt', 'Profil', 'Hodisa', 'ID', 'Mijoz', 'Telefon',
+      'Biflex', 'Dolion', 'Summa', 'Status', 'Izoh / Sabab'
+    ]);
+  }
+
+  const o = data.order || {};
+  sh.appendRow([
+    new Date().toLocaleString('uz-UZ'),
+    data.profile || '',
+    data.event || '',
+    o.id || '',
+    o.clientName || '',
+    o.clientPhone || '',
+    Number(o.biflexQty || 0),
+    Number(o.dolionQty || 0),
+    Number(o.amount || 0),
+    o.status || '',
+    o.otkazReason || o.note || ''
+  ]);
+
+  if (o.clientName && ['create_order', 'status_usp', 'status_otkaz'].includes(data.event)) {
+    const label =
+      data.event === 'status_usp' ? '✅ USPESHNIY' :
+      data.event === 'status_otkaz' ? '❌ OTKAZ' : '🆕 YANGI ZAKAZ';
+
+    const msg = [
+      label + ' (' + (data.profile || 'Asosiy') + ')',
+      '👤 ' + o.clientName + (o.clientPhone ? ' (' + o.clientPhone + ')' : ''),
+      '💊 ' + Number(o.biflexQty || 0) + ' BP / ' + Number(o.dolionQty || 0) + ' DG',
+      '💰 ' + Number(o.amount || 0).toLocaleString('ru-RU') + ' so‘m',
+      o.otkazReason ? '📝 Sabab: ' + o.otkazReason : ''
+    ].filter(Boolean).join('\n');
+
+    sendTelegramText(null, msg);
+  }
+}
+
+function handleTelegramMessage(message) {
+  const chatId = String(message.chat.id);
+  const text = String(message.text || '').trim();
+  const props = getProps();
+
+  if (!props.getProperty('TG_CHAT_ID')) {
+    props.setProperty('TG_CHAT_ID', chatId);
+  }
+
+  if (text === '/start') {
+    sendTelegramText(
+      chatId,
+      'Assalomu alaykum! Shifofor Pro AI bot ulandi.\nChat ID: ' + chatId + '\nBuyruqlar: /stat yoki istalgan savol yozing.'
+    );
+    return;
+  }
+
+  const stats = getLatestStatsFromSheet();
+  const prompt = text === '/stat'
+    ? 'Oxirgi zakazlar jadvali bo‘yicha qisqa hisobot va 2 ta tavsiya ber.'
+    : text;
+
+  const reply = askGeminiAssistant(prompt, stats, [], 'Telegram Bot');
+  logAiEvent('TG_BOT', chatId, text, reply);
+  sendTelegramText(chatId, reply);
+}
+
+function getLatestStatsFromSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(SHEET_ORDERS);
+  if (!sh || sh.getLastRow() < 2) {
+    return { totalOrders: 0, uspCount: 0, otkazCount: 0, uspSum: 0 };
+  }
+
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+  const latestById = {};
+  rows.forEach(r => {
+    const id = r[3];
+    if (id) {
+      latestById[id] = {
+        amount: Number(r[8]) || 0,
+        status: String(r[9] || '')
+      };
+    }
+  });
+
+  const list = Object.values(latestById);
+  return {
+    totalOrders: list.length,
+    uspCount: list.filter(x => x.status === 'usp').length,
+    otkazCount: list.filter(x => x.status === 'otkaz').length,
+    uspSum: list.filter(x => x.status === 'usp').reduce((sum, x) => sum + x.amount, 0)
+  };
+}
+
+function sendTelegramText(chatId, text) {
+  const props = getProps();
+  const token = (props.getProperty('TG_BOT_TOKEN') || '').trim();
+  const targetId = String(chatId || props.getProperty('TG_CHAT_ID') || '').trim();
+  if (!token || !targetId) return;
+
+  UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      chat_id: targetId,
+      text: String(text).slice(0, 4000)
+    }),
+    muteHttpExceptions: true
+  });
+}
+
+function logAiEvent(source, meta, input, output) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName(SHEET_LOGS);
+    if (!sh) {
+      sh = ss.insertSheet(SHEET_LOGS);
+      sh.appendRow(['Vaqt', 'Manba', 'Meta', 'Savol', 'Javob']);
+    }
+    sh.appendRow([
+      new Date().toLocaleString('uz-UZ'),
+      source,
+      meta,
+      String(input).slice(0, 500),
+      String(output).slice(0, 1000)
+    ]);
+  } catch (e) {
+    // Log yozilmasa ham asosiy oqim to'xtamaydi
+  }
+}
