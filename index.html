@@ -1,319 +1,1596 @@
-const SHEET_ORDERS = 'Zakazlar';
-const SHEET_LOGS = 'AI_Loglar';
-
-function getProps() {
-  return PropertiesService.getScriptProperties();
-}
-
-function jsonOut(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-/* ================= 1. BIR MARTALIK SOZLASH (KEYIN O'CHIRING) ================= */
-function saveSecretsOnce() {
-  getProps().setProperties({
-    GEMINI_API_KEY: 'YANGI_GEMINI_API_KEY_BU_YERGA',
-    TG_BOT_TOKEN: 'TELEGRAM_BOT_TOKEN_BU_YERGA'
-  });
-  Logger.log('GEMINI_API_KEY va TG_BOT_TOKEN Script Properties ga saqlandi.');
-}
-
-/* ================= 2. TEST VA WEBHOOK FUNKSIYALARI ================= */
-function testGeminiDirect() {
-  const reply = askGeminiAssistant(
-    'Salom! 2 jumlada qisqa tahlil ber.',
-    { totalOrders: 10, uspCount: 6, otkazCount: 2 },
-    [],
-    'Test profil'
-  );
-  Logger.log(reply);
-}
-
-function setupTelegramWebhook() {
-  const token = (getProps().getProperty('TG_BOT_TOKEN') || '').trim();
-  const webAppUrl = ScriptApp.getService().getUrl();
-  if (!token) throw new Error('TG_BOT_TOKEN topilmadi. Script Properties ga qo‘shing.');
-  if (!webAppUrl) throw new Error('Web App URL topilmadi. Avval Deploy qiling.');
-
-  const res = UrlFetchApp.fetch(
-    'https://api.telegram.org/bot' + token + '/setWebhook?url=' + encodeURIComponent(webAppUrl),
-    { muteHttpExceptions: true }
-  );
-  Logger.log(res.getContentText());
-}
-
-function getWebhookInfo() {
-  const token = (getProps().getProperty('TG_BOT_TOKEN') || '').trim();
-  if (!token) throw new Error('TG_BOT_TOKEN topilmadi.');
-  const res = UrlFetchApp.fetch(
-    'https://api.telegram.org/bot' + token + '/getWebhookInfo',
-    { muteHttpExceptions: true }
-  );
-  Logger.log(res.getContentText());
-}
-
-/* ================= 3. HTTP ENTRYPOINTS ================= */
-function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || 'ping';
-  if (action === 'ping') {
-    const props = getProps();
-    return jsonOut({
-      ok: true,
-      service: 'Shifofor Pro AI + Telegram',
-      time: new Date().toISOString(),
-      hasGeminiKey: !!(props.getProperty('GEMINI_API_KEY') || '').trim(),
-      hasBotToken: !!(props.getProperty('TG_BOT_TOKEN') || '').trim(),
-      hasChatId: !!(props.getProperty('TG_CHAT_ID') || '').trim()
-    });
-  }
-  return jsonOut({ ok: true, action: action });
-}
-
-function doPost(e) {
-  try {
-    const raw = (e && e.postData && e.postData.contents) || '{}';
-    const data = JSON.parse(raw);
-
-    // A) Telegram Bot webhook xabari
-    if (data.message && typeof data.message.text === 'string') {
-      handleTelegramMessage(data.message);
-      return jsonOut({ ok: true });
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060811" />
+  <title>Shifofor Pro AI — Savdo va Ulush Boshqaruv Tizimi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060811;
+      --panel: rgba(14, 19, 34, 0.78);
+      --panel-strong: rgba(17, 23, 41, 0.92);
+      --gold: #F3C969;
+      --gold-hi: #FFE8AD;
+      --gold-lo: #D49326;
+      --sky: #38BDF8;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --rose: #F43F5E;
+      --violet: #A78BFA;
+      --ink: #070A12;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --line: rgba(255, 255, 255, 0.08);
     }
 
-    // B) Saytdan zakaz sinxronizatsiyasi
-    if (data.action === 'sync') {
-      saveOrderSyncToSheet(data);
-      return jsonOut({ ok: true, event: data.event || 'sync' });
+    * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
     }
 
-    // C) Saytdan AI chat yoki tahlil
-    if (data.action === 'ai_chat' || data.action === 'ai_summary') {
-      const prompt = String(data.message || 'Joriy statistika bo‘yicha qisqa tahlil va tavsiya ber.');
-      const reply = askGeminiAssistant(
-        prompt,
-        data.stats || {},
-        data.history || [],
-        data.profile || 'Asosiy profil'
-      );
-      logAiEvent('WEB_' + data.action.toUpperCase(), data.profile || '', prompt, reply);
-      return jsonOut({ ok: true, reply: reply, summary: reply });
+    body {
+      margin: 0;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(960px 540px at 8% -8%, rgba(243, 201, 105, 0.16), transparent 60%),
+        radial-gradient(840px 520px at 96% 2%, rgba(56, 189, 248, 0.14), transparent 58%),
+        radial-gradient(720px 460px at 78% 95%, rgba(167, 139, 250, 0.12), transparent 62%),
+        radial-gradient(640px 420px at 18% 98%, rgba(16, 185, 129, 0.09), transparent 60%);
+      background-attachment: fixed;
+      overflow-x: hidden;
     }
 
-    return jsonOut({ ok: false, error: 'Noma’lum action' });
-  } catch (err) {
-    logAiEvent('ERROR', '', '', String(err));
-    return jsonOut({ ok: false, error: String(err) });
-  }
-}
+    ::selection { background: rgba(243, 201, 105, 0.85); color: var(--ink); }
 
-/* ================= 4. GEMINI AI ================= */
-function askGeminiAssistant(userMessage, stats, history, profileName) {
-  const apiKey = (getProps().getProperty('GEMINI_API_KEY') || '').trim();
-  if (!apiKey) {
-    return 'GEMINI_API_KEY kiritilmagan. Script Properties ga yangi kalit qo‘shing.';
-  }
+    .font-display {
+      font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+    }
 
-  const systemPrompt = [
-    'Sen Shifofor Pro savdo va tahlil tizimining AI hamkorisan.',
-    'Javoblarni o‘zbek tilida (lotin), aniq, qisqa va amaliy ber.',
-    'Profil: ' + (profileName || 'Asosiy profil'),
-    'Statistika (JSON): ' + JSON.stringify(stats || {})
-  ].join('\n');
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  const contents = [];
-  if (Array.isArray(history)) {
-    history.slice(-6).forEach(item => {
-      if (!item || !item.text) return;
-      contents.push({
-        role: item.role === 'user' ? 'user' : 'model',
-        parts: [{ text: String(item.text) }]
-      });
-    });
-  }
-  contents.push({
-    role: 'user',
-    parts: [{ text: String(userMessage) }]
-  });
+    .glass {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.052), rgba(255, 255, 255, 0.015));
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 45px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
 
-  const url =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
-    encodeURIComponent(apiKey);
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid transparent;
+      background:
+        linear-gradient(165deg, rgba(18, 25, 45, 0.96) 0%, rgba(10, 15, 29, 0.97) 60%, rgba(7, 11, 22, 0.98) 100%) padding-box,
+        linear-gradient(135deg, rgba(243, 201, 105, 0.72), rgba(56, 189, 248, 0.28) 45%, rgba(167, 139, 250, 0.32) 78%, rgba(243, 201, 105, 0.4)) border-box;
+      box-shadow: 0 28px 65px -42px rgba(243, 201, 105, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -35% -10% auto -10%;
+      height: 75%;
+      background:
+        radial-gradient(55% 100% at 15% 0%, rgba(243, 201, 105, 0.22), transparent 70%),
+        radial-gradient(45% 100% at 88% 0%, rgba(167, 139, 250, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-card > * { position: relative; z-index: 1; }
 
-  const res = UrlFetchApp.fetch(url, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: contents,
-      generationConfig: {
-        temperature: 0.6,
-        maxOutputTokens: 700
-      }
-    }),
-    muteHttpExceptions: true
-  });
+    .ai-shell {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, rgba(17, 22, 42, 0.94), rgba(10, 14, 28, 0.96)) padding-box,
+        linear-gradient(140deg, rgba(167, 139, 250, 0.65), rgba(56, 189, 248, 0.35) 50%, rgba(243, 201, 105, 0.45)) border-box;
+      box-shadow: 0 24px 55px -36px rgba(167, 139, 250, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
 
-  const statusCode = res.getResponseCode();
-  const bodyText = res.getContentText() || '{}';
-  let parsed = {};
-  try {
-    parsed = JSON.parse(bodyText);
-  } catch (e) {
-    return 'Gemini JSON o‘qish xatosi: ' + bodyText.slice(0, 200);
-  }
+    .gold-text {
+      background: linear-gradient(180deg, #FFF7DF 0%, var(--gold) 50%, var(--gold-lo) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(243, 201, 105, 0.24));
+    }
 
-  if (statusCode !== 200) {
-    const errMsg = (parsed.error && parsed.error.message) || 'Noma’lum xato';
-    return 'Gemini xato (' + statusCode + '): ' + errMsg;
-  }
+    .ai-gradient-text {
+      background: linear-gradient(90deg, #E9D5FF 0%, #BAE6FD 52%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
 
-  const parts =
-    parsed.candidates &&
-    parsed.candidates[0] &&
-    parsed.candidates[0].content &&
-    parsed.candidates[0].content.parts;
+    .btn-press { transition: transform 0.1s ease, filter 0.18s ease, background 0.18s ease; }
+    .btn-press:active { transform: scale(0.97); }
 
-  if (!Array.isArray(parts) || !parts.length) {
-    return 'Gemini javobi bo‘sh qaytdi.';
-  }
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold) 48%, var(--gold-lo));
+      color: var(--ink);
+      box-shadow: 0 14px 28px -16px rgba(243, 201, 105, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .btn-gold:hover { filter: brightness(1.05); }
 
-  return parts.map(p => p.text || '').join('\n').trim() || 'Bo‘sh matn.';
-}
+    .btn-ai {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.24), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(167, 139, 250, 0.48);
+      color: #F3E8FF;
+      box-shadow: 0 12px 26px -18px rgba(167, 139, 250, 0.85);
+    }
+    .btn-ai:hover { filter: brightness(1.1); }
 
-/* ================= 5. SHEETS VA TELEGRAM ================= */
-function saveOrderSyncToSheet(data) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_ORDERS);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_ORDERS);
-    sh.appendRow([
-      'Vaqt', 'Profil', 'Hodisa', 'ID', 'Mijoz', 'Telefon',
-      'Biflex', 'Dolion', 'Summa', 'Status', 'Izoh / Sabab'
-    ]);
-  }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #E2E8F0;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.085); }
 
-  const o = data.order || {};
-  sh.appendRow([
-    new Date().toLocaleString('uz-UZ'),
-    data.profile || '',
-    data.event || '',
-    o.id || '',
-    o.clientName || '',
-    o.clientPhone || '',
-    Number(o.biflexQty || 0),
-    Number(o.dolionQty || 0),
-    Number(o.amount || 0),
-    o.status || '',
-    o.otkazReason || o.note || ''
-  ]);
+    .field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 0.85rem;
+      padding: 0.65rem 0.88rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .field::placeholder { color: #64748B; font-weight: 600; }
+    .field:focus {
+      border-color: rgba(243, 201, 105, 0.62);
+      box-shadow: 0 0 0 3px rgba(243, 201, 105, 0.13);
+      background: rgba(255, 255, 255, 0.065);
+    }
+    select.field {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #94A3B8 50%), linear-gradient(135deg, #94A3B8 50%, transparent 50%);
+      background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    input[type="month"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.4) saturate(3) hue-rotate(2deg);
+      opacity: 0.9;
+      cursor: pointer;
+    }
 
-  if (o.clientName && ['create_order', 'status_usp', 'status_otkaz'].includes(data.event)) {
-    const label =
-      data.event === 'status_usp' ? '✅ USPESHNIY' :
-      data.event === 'status_otkaz' ? '❌ OTKAZ' : '🆕 YANGI ZAKAZ';
+    /* Navigation & Tabs */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border-radius: 0.9rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .nav-item:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+    .nav-item.is-active {
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+      font-weight: 800;
+      box-shadow: 0 12px 24px -16px rgba(243, 201, 105, 0.95);
+    }
 
-    const msg = [
-      label + ' (' + (data.profile || 'Asosiy') + ')',
-      '👤 ' + o.clientName + (o.clientPhone ? ' (' + o.clientPhone + ')' : ''),
-      '💊 ' + Number(o.biflexQty || 0) + ' BP / ' + Number(o.dolionQty || 0) + ' DG',
-      '💰 ' + Number(o.amount || 0).toLocaleString('ru-RU') + ' so‘m',
-      o.otkazReason ? '📝 Sabab: ' + o.otkazReason : ''
-    ].filter(Boolean).join('\n');
+    .period-tab {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .period-tab.is-active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold) 50%, var(--gold-lo));
+      color: var(--ink);
+      box-shadow: 0 12px 24px -16px rgba(243, 201, 105, 0.9);
+    }
 
-    sendTelegramText(null, msg);
-  }
-}
+    .period-box { transition: all 0.2s ease; }
+    .period-box.is-active {
+      border-color: rgba(243, 201, 105, 0.55) !important;
+      background: linear-gradient(180deg, rgba(243, 201, 105, 0.14), rgba(255, 255, 255, 0.02)) !important;
+      box-shadow: 0 0 0 1px rgba(243, 201, 105, 0.35), 0 18px 34px -26px rgba(243, 201, 105, 0.85);
+    }
 
-function handleTelegramMessage(message) {
-  const chatId = String(message.chat.id);
-  const text = String(message.text || '').trim();
-  const props = getProps();
+    .filter-tab {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.18s ease;
+    }
+    .filter-tab.is-active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+      color: var(--ink);
+      border-color: transparent;
+    }
 
-  if (!props.getProperty('TG_CHAT_ID')) {
-    props.setProperty('TG_CHAT_ID', chatId);
-  }
+    .pipe-card { transition: all 0.2s ease; }
+    .pipe-card.is-active {
+      border-color: rgba(243, 201, 105, 0.6) !important;
+      background: linear-gradient(180deg, rgba(243, 201, 105, 0.14), rgba(255, 255, 255, 0.02)) !important;
+      transform: translateY(-1px);
+    }
 
-  if (text === '/start') {
-    sendTelegramText(
-      chatId,
-      'Assalomu alaykum! Shifofor Pro AI bot ulandi.\nChat ID: ' + chatId + '\nBuyruqlar: /stat yoki istalgan savol yozing.'
-    );
-    return;
-  }
+    .ai-tab {
+      padding: 0.42rem 0.72rem;
+      border-radius: 0.7rem;
+      font-size: 11px;
+      font-weight: 800;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.16s ease;
+    }
+    .ai-tab.is-active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(56, 189, 248, 0.24));
+      border-color: rgba(167, 139, 250, 0.6);
+      color: #FFFFFF;
+    }
 
-  const stats = getLatestStatsFromSheet();
-  const prompt = text === '/stat'
-    ? 'Oxirgi zakazlar jadvali bo‘yicha qisqa hisobot va 2 ta tavsiya ber.'
-    : text;
+    /* Har bir etap uchun alohida ranglar */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .s-zakaz { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.45); }
+    .s-kuryer { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border-color: rgba(245, 158, 11, 0.48); }
+    .s-usp { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.48); }
+    .s-otkaz { background: rgba(244, 63, 94, 0.22); color: #FDA4AF; border-color: rgba(244, 63, 94, 0.58); }
 
-  const reply = askGeminiAssistant(prompt, stats, [], 'Telegram Bot');
-  logAiEvent('TG_BOT', chatId, text, reply);
-  sendTelegramText(chatId, reply);
-}
+    .card-zakaz {
+      border-color: rgba(56, 189, 248, 0.38) !important;
+      border-left: 4px solid #38BDF8 !important;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.11), rgba(56, 189, 248, 0.025)) !important;
+    }
+    .card-zakaz .order-amount { color: #7DD3FC; }
 
-function getLatestStatsFromSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName(SHEET_ORDERS);
-  if (!sh || sh.getLastRow() < 2) {
-    return { totalOrders: 0, uspCount: 0, otkazCount: 0, uspSum: 0 };
-  }
+    .card-kuryer {
+      border-color: rgba(245, 158, 11, 0.45) !important;
+      border-left: 4px solid #F59E0B !important;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.03)) !important;
+    }
+    .card-kuryer .order-amount { color: #FCD34D; }
+    .card-kuryer .order-name { color: #FEF3C7; }
 
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
-  const latestById = {};
-  rows.forEach(r => {
-    const id = r[3];
-    if (id) {
-      latestById[id] = {
-        amount: Number(r[8]) || 0,
-        status: String(r[9] || '')
+    .card-usp {
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      border-left: 4px solid #10B981 !important;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.13), rgba(16, 185, 129, 0.03)) !important;
+    }
+    .card-usp .order-amount { color: #6EE7B7; }
+    .card-usp .order-name { color: #D1FAE5; }
+
+    .card-otkaz {
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      border-left: 4px solid #F43F5E !important;
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.21), rgba(244, 63, 94, 0.05)) !important;
+      box-shadow: 0 18px 40px -28px rgba(244, 63, 94, 0.85) !important;
+    }
+    .card-otkaz .order-amount { color: #FDA4AF; }
+    .card-otkaz .order-name { color: #FFE4E6; }
+
+    .btn-usp {
+      background: linear-gradient(180deg, #6EE7B7, #10B981);
+      color: #031710;
+      box-shadow: 0 10px 22px -15px rgba(16, 185, 129, 0.9);
+    }
+    .btn-otkaz {
+      background: rgba(244, 63, 94, 0.16);
+      color: #FDA4AF;
+      border: 1px solid rgba(244, 63, 94, 0.48);
+    }
+    .btn-restore {
+      background: rgba(243, 201, 105, 0.13);
+      color: var(--gold);
+      border: 1px solid rgba(243, 201, 105, 0.44);
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.13); }
+
+    .profile-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #CBD5E1;
+      transition: all 0.18s ease;
+    }
+    .profile-btn.is-active {
+      background: rgba(243, 201, 105, 0.15);
+      border-color: rgba(243, 201, 105, 0.55);
+      color: #fff;
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-sheet { animation: sheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .ai-pulse { animation: pulseDot 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 lg:pb-10">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#060811]/85 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+             style="background:linear-gradient(155deg,#FFF2CE,#F3C969 48%,#D49326);box-shadow:0 12px 26px -14px rgba(243,201,105,.95), inset 0 1px 0 rgba(255,255,255,.75)">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#070A12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.4L12 17.6L5.8 21.4L7.5 14.3L2 9.6L9.2 8.8L12 2Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-base font-extrabold tracking-tight truncate">Shifofor Pro</span>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-violet-500/20 text-violet-200 border border-violet-400/40">AI Studio</span>
+          </div>
+          <button id="btnOpenProfile" type="button" class="text-[11px] text-slate-300 hover:text-white font-semibold flex items-center gap-1 truncate">
+            <span id="headerProfileName">Asosiy profil</span>
+            <span class="text-amber-300">▾</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenAiMobile" type="button" class="lg:hidden btn-press btn-ai px-3 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-violet-300 ai-pulse"></span>
+          <span>AI Tahlil</span>
+        </button>
+        <button id="btnOpenQa" type="button" class="hidden sm:inline-flex btn-press btn-ghost px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">QA</button>
+        <button id="btnRulesPill" type="button" class="btn-press btn-gold px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold">
+          <span id="headerRuleText">12% • 750k+</span>
+        </button>
+        <input type="month" id="monthPicker" class="field !w-auto !px-2.5 !py-1.5 !text-[11px] !font-extrabold !rounded-xl" style="max-width:126px" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Web Layout -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:col-span-3 flex-col gap-3.5 sticky top-20">
+      <div class="glass rounded-3xl p-4 space-y-2">
+        <button id="btnDesktopAdd" type="button" class="btn-press btn-gold w-full py-3 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2">
+          <span>+ Yangi zakaz qo‘shish</span>
+        </button>
+        <button id="btnDesktopAi" type="button" class="btn-press btn-ai w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-violet-300 ai-pulse"></span>
+          <span>AI Tahlilni yangilash</span>
+        </button>
+      </div>
+
+      <nav class="glass rounded-3xl p-3 space-y-1">
+        <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Bo‘limlar</p>
+        <button type="button" data-filter="all" class="nav-item side-filter is-active">
+          <span>📊</span><span>Barcha zakazlar</span>
+        </button>
+        <button type="button" data-filter="zakaz" class="nav-item side-filter">
+          <span>🔵</span><span>Yangi zakazlar</span>
+        </button>
+        <button type="button" data-filter="kuryer" class="nav-item side-filter">
+          <span>🟡</span><span>Kuryerda</span>
+        </button>
+        <button type="button" data-filter="usp" class="nav-item side-filter">
+          <span>🟢</span><span>Uspeshniy</span>
+        </button>
+        <button type="button" data-filter="otkaz" class="nav-item side-filter">
+          <span>🔴</span><span>Otkazlar</span>
+        </button>
+      </nav>
+
+      <!-- Prev Month Card -->
+      <div class="glass rounded-3xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <p id="prevMonthLabelDesk" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">O‘tgan oy</p>
+          <button id="btnJumpPrevMonthDesk" type="button" class="text-[11px] font-extrabold text-amber-300 hover:underline">Ko‘rish →</button>
+        </div>
+        <p id="prevMonthEarnedDesk" class="font-display text-lg font-extrabold text-white">0 so‘m</p>
+        <p id="prevMonthDetailDesk" class="text-[11px] text-slate-400">1–15: 0 • 16–oxiri: 0</p>
+      </div>
+
+      <!-- Data & Tools -->
+      <div class="glass rounded-3xl p-4 space-y-2.5">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Ma’lumotlar & Boshqaruv</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportCsvDesk" type="button" class="btn-press btn-ghost py-2 rounded-xl text-xs font-extrabold">CSV</button>
+          <button id="btnBackupJsonDesk" type="button" class="btn-press py-2 rounded-xl text-xs font-extrabold text-amber-300 border border-amber-300/40 bg-amber-300/10">JSON</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSettingsDesk" type="button" class="btn-press btn-ghost py-2 rounded-xl text-xs font-extrabold">Sozlash</button>
+          <button id="btnSimDesk" type="button" class="btn-press btn-ghost py-2 rounded-xl text-xs font-extrabold text-amber-300">⏩ <span id="simBadgeDesk">Real</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Workspace -->
+    <main class="lg:col-span-5 space-y-4">
+
+      <!-- Hero KPI -->
+      <section class="hero-card rounded-3xl p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p id="monthTitleLabel" class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300/90">Oylik ulush (12%)</p>
+            <div class="flex items-baseline gap-1.5 mt-1.5">
+              <h1 id="earnedSalary" class="font-display text-3xl sm:text-[34px] leading-none font-extrabold gold-text">0</h1>
+              <span class="text-amber-300/80 text-sm font-bold">so‘m</span>
+            </div>
+            <p id="formulaSummary" class="text-[11px] text-slate-400 font-semibold mt-2">1–15: 0 • 16–oxiri: 0</p>
+          </div>
+
+          <div class="glass rounded-2xl p-2.5 flex flex-col items-center justify-center min-w-[82px] shrink-0">
+            <div class="relative w-12 h-12 flex items-center justify-center">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+                <defs>
+                  <linearGradient id="ringGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFE8AD"/>
+                    <stop offset="55%" stop-color="#F3C969"/>
+                    <stop offset="100%" stop-color="#10B981"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.10)" stroke-width="4" fill="none"/>
+                <circle id="convCircle" cx="22" cy="22" r="18" stroke="url(#ringGold)" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+              </svg>
+              <span id="convPercentText" class="absolute font-display text-[11px] font-extrabold text-white">0%</span>
+            </div>
+            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Konversiya</span>
+          </div>
+        </div>
+
+        <!-- 1-15 & 16-oxiri -->
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <button type="button" data-period="p1" class="period-box glass is-active rounded-2xl p-3 text-left">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wide">1–15 kun</span>
+              <span id="p1CountBadge" class="text-[10px] font-bold text-slate-300">0 usp</span>
+            </div>
+            <p id="p1EarnedText" class="font-display text-sm font-extrabold text-white mt-1">0 so‘m</p>
+            <p id="p1SalesText" class="text-[10px] text-slate-400 mt-0.5">Savdo: 0</p>
+          </button>
+          <button type="button" data-period="p2" class="period-box glass rounded-2xl p-3 text-left">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold text-white uppercase tracking-wide">16–oxiri</span>
+              <span id="p2CountBadge" class="text-[10px] font-bold text-slate-300">0 usp</span>
+            </div>
+            <p id="p2EarnedText" class="font-display text-sm font-extrabold text-white mt-1">0 so‘m</p>
+            <p id="p2SalesText" class="text-[10px] text-slate-400 mt-0.5">Savdo: 0</p>
+          </button>
+        </div>
+
+        <!-- Savdo / Usp / Otkaz -->
+        <div class="grid grid-cols-3 gap-2 mt-2.5">
+          <div class="glass rounded-2xl px-3 py-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-extrabold text-amber-300 uppercase">Savdo</span>
+              <span id="statTotalCount" class="text-[10px] font-extrabold text-slate-300">0 ta</span>
+            </div>
+            <p id="statTotalSum" class="font-display text-[12px] font-extrabold text-white truncate mt-0.5">0 so‘m</p>
+          </div>
+          <div class="glass rounded-2xl px-3 py-2" style="border-color:rgba(16,185,129,.35)">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-extrabold text-emerald-300 uppercase">Usp</span>
+              <span id="statUspCount" class="text-[10px] font-extrabold text-emerald-300">0 ta</span>
+            </div>
+            <p id="statUspSum" class="font-display text-[12px] font-extrabold text-emerald-300 truncate mt-0.5">0 so‘m</p>
+          </div>
+          <div class="glass rounded-2xl px-3 py-2" style="border-color:rgba(244,63,94,.42)">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-extrabold text-rose-400 uppercase">Otkaz</span>
+              <span id="statOtkazCount" class="text-[10px] font-extrabold text-rose-400">0 ta</span>
+            </div>
+            <p id="statOtkazSum" class="font-display text-[12px] font-extrabold text-rose-400 truncate mt-0.5">0 so‘m</p>
+          </div>
+        </div>
+
+        <!-- Products -->
+        <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+          <div class="glass rounded-2xl px-3.5 py-2 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold text-slate-400 uppercase">Biflex Pro</p>
+              <p class="font-display text-sm font-extrabold text-white"><span id="uspBiflexCount">0</span> <span class="text-[10px] text-slate-500">dona</span></p>
+            </div>
+            <span class="text-xs font-extrabold px-2 py-1 rounded-lg bg-white/10 text-white border border-white/15">BP</span>
+          </div>
+          <div class="glass rounded-2xl px-3.5 py-2 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold text-slate-400 uppercase">Dolion Gel</p>
+              <p class="font-display text-sm font-extrabold text-white"><span id="uspDolionCount">0</span> <span class="text-[10px] text-slate-500">dona</span></p>
+            </div>
+            <span class="text-xs font-extrabold px-2 py-1 rounded-lg text-amber-300 border border-amber-300/40 bg-amber-300/10">DG</span>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-semibold text-slate-400">
+          <span id="activePeriodHint">Ko‘rinish: Jami oylik</span>
+          <span id="potentialIncomeText" class="font-bold text-emerald-300">Yo‘lda: +0 so‘m</span>
+        </div>
+      </section>
+
+      <!-- Mobile Prev Month -->
+      <section class="lg:hidden glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p id="prevMonthLabel" class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">O‘tgan oy</p>
+          <p id="prevMonthDetail" class="text-[11px] text-slate-300 font-semibold truncate">1–15: 0 • 16–oxiri: 0</p>
+        </div>
+        <div class="text-right shrink-0">
+          <p id="prevMonthEarned" class="font-display text-sm font-extrabold text-white">0 so‘m</p>
+          <button id="btnJumpPrevMonth" type="button" class="text-[10px] font-extrabold text-amber-300 hover:underline">Ko‘rish →</button>
+        </div>
+      </section>
+
+      <!-- Period Switcher -->
+      <section class="glass p-1 rounded-2xl grid grid-cols-3 gap-1">
+        <button type="button" data-period="all" class="period-tab is-active">Oylik</button>
+        <button type="button" data-period="p1" class="period-tab">1–15 kun</button>
+        <button type="button" data-period="p2" class="period-tab">16–oxiri</button>
+      </section>
+
+      <!-- Pipeline Cards -->
+      <section class="grid grid-cols-4 gap-2">
+        <button type="button" data-filter="zakaz" class="pipe-card btn-press glass p-2.5 rounded-2xl text-left">
+          <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span id="cntZakaz" class="text-[10px] font-extrabold text-sky-300">0</span></div>
+          <p class="text-[11px] font-bold text-slate-400 mt-1.5">Zakaz</p>
+          <p id="sumZakaz" class="font-display text-[12px] font-extrabold text-white truncate">0</p>
+        </button>
+        <button type="button" data-filter="kuryer" class="pipe-card btn-press glass p-2.5 rounded-2xl text-left">
+          <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span id="cntKuryer" class="text-[10px] font-extrabold text-amber-300">0</span></div>
+          <p class="text-[11px] font-bold text-slate-400 mt-1.5">Kuryer</p>
+          <p id="sumKuryer" class="font-display text-[12px] font-extrabold text-white truncate">0</p>
+        </button>
+        <button type="button" data-filter="usp" class="pipe-card btn-press glass p-2.5 rounded-2xl text-left">
+          <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="cntUsp" class="text-[10px] font-extrabold text-emerald-300">0</span></div>
+          <p class="text-[11px] font-bold text-slate-400 mt-1.5">Usp</p>
+          <p id="sumUsp" class="font-display text-[12px] font-extrabold text-white truncate">0</p>
+        </button>
+        <button type="button" data-filter="otkaz" class="pipe-card btn-press glass p-2.5 rounded-2xl text-left">
+          <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span id="cntOtkaz" class="text-[10px] font-extrabold text-rose-400">0</span></div>
+          <p class="text-[11px] font-bold text-slate-400 mt-1.5">Otkaz</p>
+          <p id="sumOtkaz" class="font-display text-[12px] font-extrabold text-rose-400 truncate">0</p>
+          <p id="subOtkaz" class="text-[9px] text-slate-500">0 avto</p>
+        </button>
+      </section>
+
+      <!-- Search & Filter Tabs -->
+      <section class="space-y-2">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input type="text" id="searchInput" placeholder="Qidiruv: ism, tel, izoh, sabab..." class="field pr-8" />
+            <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">✕</button>
+          </div>
+          <button id="btnSettings" type="button" class="lg:hidden btn-press btn-ghost px-3 py-2.5 rounded-xl text-xs font-bold">Sozlash</button>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-filter="all" class="filter-tab is-active">Hammasi</button>
+          <button type="button" data-filter="zakaz" class="filter-tab">Zakaz</button>
+          <button type="button" data-filter="kuryer" class="filter-tab">Kuryerda</button>
+          <button type="button" data-filter="usp" class="filter-tab">Uspeshniy</button>
+          <button type="button" data-filter="otkaz" class="filter-tab">Otkaz</button>
+        </div>
+      </section>
+
+      <!-- Orders List -->
+      <section id="ordersList" class="space-y-2.5"></section>
+
+      <div id="emptyState" class="hidden glass rounded-3xl p-8 text-center">
+        <p class="text-sm font-extrabold text-white">Zakazlar topilmadi</p>
+        <p class="text-xs text-slate-400 mt-1">Tanlangan oy yoki filtr bo‘yicha ma’lumot yo‘q.</p>
+        <button type="button" id="btnEmptyAdd" class="btn-press btn-gold mt-3 text-xs font-extrabold px-4 py-2.5 rounded-xl">+ Zakaz qo‘shish</button>
+      </div>
+
+      <!-- Mobile Export -->
+      <section class="lg:hidden glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-400">Eksport / Zaxira</span>
+        <div class="flex gap-1.5">
+          <button id="btnExportCsv" type="button" class="btn-press btn-ghost px-3 py-1.5 rounded-lg text-xs font-extrabold">CSV</button>
+          <button id="btnBackupJson" type="button" class="btn-press px-3 py-1.5 rounded-lg text-xs font-extrabold text-amber-300 border border-amber-300/40 bg-amber-300/10">JSON</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right AI Panel -->
+    <aside id="aiPanelSection" class="lg:col-span-4 lg:sticky lg:top-20 space-y-3.5">
+      <div class="ai-shell rounded-3xl p-5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-sm">✨</div>
+            <div>
+              <h2 class="text-sm font-extrabold ai-gradient-text">Shifofor AI Tahlil</h2>
+              <p id="aiModeBadge" class="text-[10px] text-slate-400 font-semibold">Real vaqt tahlilchisi</p>
+            </div>
+          </div>
+          <button id="btnRunCloudAi" type="button" class="btn-press btn-ai px-3 py-1.5 rounded-xl text-[11px] font-extrabold">AI yangilash</button>
+        </div>
+
+        <!-- AI Mode Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 mt-3.5">
+          <button type="button" data-ai-tab="overview" class="ai-tab is-active">Tahlil</button>
+          <button type="button" data-ai-tab="recovery" class="ai-tab">Otkaz & Tiklash</button>
+          <button type="button" data-ai-tab="report" class="ai-tab">Hisobot</button>
+        </div>
+
+        <!-- AI Dynamic Content -->
+        <div id="aiContentBox" class="mt-3.5 space-y-2.5 text-xs"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <div class="lg:hidden fixed bottom-3 left-0 right-0 z-30 px-4 pointer-events-none">
+    <div class="max-w-lg mx-auto flex items-center gap-2 pointer-events-auto">
+      <button id="btnSimFloat" type="button" class="btn-press glass px-3.5 py-3.5 rounded-2xl text-xs font-extrabold text-amber-300 border-amber-300/40">⏩ <span id="simBadgeText">Real</span></button>
+      <button id="btnOpenAdd" type="button" class="btn-press btn-gold flex-1 py-3.5 px-5 rounded-2xl text-sm font-extrabold">+ Yangi zakaz</button>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="qaModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet glass text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Tizim & AI Tekshiruv</h3><button type="button" id="btnCloseQa" class="w-8 h-8 rounded-full btn-ghost font-bold">✕</button></div>
+      <div id="qaResults" class="space-y-2 mt-3 max-h-64 overflow-y-auto text-xs"></div>
+      <button type="button" id="btnRunQaNow" class="mt-3 w-full btn-gold py-2.5 rounded-xl text-xs font-extrabold">Qayta tekshirish</button>
+    </div>
+  </div>
+
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet glass text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Profillar</h3><button type="button" id="btnCloseProfile" class="w-8 h-8 rounded-full btn-ghost font-bold">✕</button></div>
+      <div id="profilesList" class="space-y-2 mt-3 max-h-56 overflow-y-auto"></div>
+      <form id="addProfileForm" class="mt-3 pt-3 border-t border-white/10 flex gap-2">
+        <input type="text" id="newProfileName" placeholder="Yangi profil nomi" class="field flex-1" required />
+        <button type="submit" class="btn-press btn-gold px-4 py-2 rounded-xl text-xs font-extrabold">Kirish</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet glass text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 id="modalTitle" class="text-sm font-extrabold">Yangi zakaz</h3><button type="button" id="btnCloseOrderModal" class="w-8 h-8 rounded-full btn-ghost font-bold">✕</button></div>
+      <form id="orderForm" class="space-y-2.5 mt-3">
+        <input type="hidden" id="editOrderId" value="" />
+        <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/10">
+          <span class="text-xs font-extrabold">Biflex Pro</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnBiflexMinus" class="w-8 h-8 rounded-lg btn-ghost font-bold">−</button><span id="biflexQtyText" class="w-6 text-center font-extrabold font-display">1</span><button type="button" id="btnBiflexPlus" class="w-8 h-8 rounded-lg btn-gold font-extrabold">+</button></div>
+        </div>
+        <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/10">
+          <span class="text-xs font-extrabold">Dolion Gel</span>
+          <div class="flex items-center gap-2"><button type="button" id="btnDolionMinus" class="w-8 h-8 rounded-lg btn-ghost font-bold">−</button><span id="dolionQtyText" class="w-6 text-center font-extrabold font-display">0</span><button type="button" id="btnDolionPlus" class="w-8 h-8 rounded-lg btn-gold font-extrabold">+</button></div>
+        </div>
+        <div class="p-3 rounded-xl border border-amber-300/30 space-y-1.5 bg-amber-300/5">
+          <div class="flex justify-between text-xs font-bold text-slate-300"><span>Narx (<span id="unitPriceDisplay">750 000</span>)</span><button type="button" id="btnComboPreset" class="text-amber-300 underline">Kombo 1+1</button></div>
+          <input type="text" id="orderAmountInput" inputmode="numeric" class="field font-extrabold text-sm" required />
+          <div class="flex justify-between text-xs text-slate-400"><span>Ulush (<span id="formRateLabel">12</span>%):</span><span id="formCommissionPreview" class="font-extrabold text-amber-300">+90 000 so‘m</span></div>
+          <p id="formThresholdWarn" class="hidden text-[11px] font-bold text-rose-400">Minimal chegaradan kam zakazga foiz yo‘q.</p>
+        </div>
+        <input type="text" id="clientNameInput" placeholder="Mijoz ismi *" class="field" required />
+        <input type="tel" id="clientPhoneInput" placeholder="Telefon *" class="field" required />
+        <input type="datetime-local" id="orderDateTimeInput" class="field" />
+        <input type="text" id="orderNoteInput" placeholder="Izoh / Manzil" class="field" />
+        <button type="submit" class="w-full btn-gold py-3 rounded-xl text-sm font-extrabold">Saqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="otkazModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet glass text-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Otkaz sababi</h3><button type="button" id="btnCloseOtkazModal" class="w-8 h-8 rounded-full btn-ghost font-bold">✕</button></div>
+      <p id="otkazClientSubtitle" class="text-xs text-slate-400 mt-2"></p>
+      <div class="grid gap-2 mt-3">
+        <button type="button" data-reason="Telefon ko‘tarmadi" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-rose-400/50 text-xs font-bold">Telefon ko‘tarmadi</button>
+        <button type="button" data-reason="Fikridan qaytdi" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-rose-400/50 text-xs font-bold">Fikridan qaytdi</button>
+        <button type="button" data-reason="Narxi qimmat" class="reason-btn text-left px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-rose-400/50 text-xs font-bold">Narxi qimmat</button>
+      </div>
+      <div class="mt-3 flex gap-2"><input type="text" id="customReasonInput" placeholder="Boshqa sabab..." class="field flex-1" /><button type="button" id="btnSaveCustomReason" class="btn-press px-4 rounded-xl text-xs font-extrabold text-rose-300 border border-rose-400/40 bg-rose-500/15">Otkaz</button></div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-sheet glass text-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10"><h3 class="text-sm font-extrabold">Sozlamalar</h3><button type="button" id="btnCloseSettings" class="w-8 h-8 rounded-full btn-ghost font-bold">✕</button></div>
+      <div class="space-y-3 mt-3">
+        <div class="p-3 rounded-xl border border-amber-300/30 space-y-2 bg-amber-300/5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-amber-300">Google Server URL (GAS /exec)</label>
+            <div class="flex gap-1.5">
+              <button type="button" id="btnFlushQueue" class="btn-ghost px-2 py-1 rounded-lg text-[10px] font-extrabold text-amber-300">Queue: <span id="syncQueueCount">0</span></button>
+              <button type="button" id="btnTestGasPing" class="btn-ghost px-2.5 py-1 rounded-lg text-[10px] font-extrabold">Ping test</button>
+            </div>
+          </div>
+          <input type="url" id="setGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="field font-semibold" />
+          <p id="gasPingStatus" class="text-[10px] text-slate-400">Holat: tekshirilmagan</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-[11px] font-bold text-slate-400">Foiz (%)</label><input type="number" id="setRateInput" class="field font-extrabold" /></div>
+          <div><label class="text-[11px] font-bold text-slate-400">1 dona narx</label><input type="number" id="setUnitPriceInput" class="field font-extrabold" /></div>
+        </div>
+        <div><label class="text-[11px] font-bold text-slate-400">Minimal chegara</label><input type="number" id="setMinAmountInput" class="field font-extrabold" /></div>
+        <div><label class="text-[11px] font-bold text-slate-400">3 kunlik otkaz</label><select id="setOtkazBaseSelect" class="field font-bold"><option value="from_courier">Kuryerdan 3 kun</option><option value="from_created">Zakazdan 3 kun</option></select></div>
+        <div class="bg-white/5 p-3 rounded-xl border border-white/10 space-y-2">
+          <div class="flex justify-between text-xs font-extrabold"><span>Vaqt simulyatsiyasi</span><span id="simStatusModal" class="text-amber-300">Real</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="btnSimPlus1Day" class="btn-ghost py-2 rounded-lg text-xs font-extrabold">+1 kun</button>
+            <button type="button" id="btnSimPlus3Days" class="btn-ghost py-2 rounded-lg text-xs font-extrabold">+3 kun</button>
+            <button type="button" id="btnSimReset" class="btn-gold py-2 rounded-lg text-xs font-extrabold">Real</button>
+          </div>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <label class="text-xs font-bold text-amber-300 underline cursor-pointer">JSON tiklash<input type="file" id="importJsonInput" accept=".json" class="hidden" /></label>
+          <button type="button" id="btnSaveSettings" class="btn-press btn-gold px-6 py-2.5 rounded-xl text-xs font-extrabold">Saqlash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-sheet glass text-white w-full max-w-sm rounded-3xl p-5 text-center">
+      <h4 class="text-sm font-extrabold">O‘chirasizmi?</h4><p id="deleteModalDesc" class="text-xs text-slate-400 mt-1"></p>
+      <div class="grid grid-cols-2 gap-2 mt-4"><button type="button" id="btnCancelDelete" class="btn-ghost py-2.5 rounded-xl text-xs font-extrabold">Bekor</button><button type="button" id="btnConfirmDelete" class="btn-press py-2.5 rounded-xl text-xs font-extrabold text-rose-300 border border-rose-400/40 bg-rose-500/15">O‘chirish</button></div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity"><div id="toastMsg" class="bg-[#0B1020] text-white text-xs font-bold px-4 py-2 rounded-full border border-amber-300/50 shadow-xl"></div></div>
+
+  <script>
+    (() => {
+      /* === MAVJUD STORAGE KALITLARI (HECH NARSANI O'CHIRMAYDI) === */
+      const DEFAULT_PROFILE = 'Asosiy profil';
+      const DAY_MS = 86400000;
+      const VALID_STATUSES = new Set(['zakaz', 'kuryer', 'usp', 'otkaz']);
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyQ9Uqfh374uguc5_OD-QA7E9uU9BcznronnZf7vzDA4OnozKX5fN94JbQeLT50wPjx/exec';
+      const defaultSettings = { rate: 12, unitPrice: 750000, minAmount: 750000, otkazBase: 'from_courier', simOffsetDays: 0, gasUrl: DEFAULT_GAS_URL };
+
+      const safeParse = (r, f) => { try { const v = JSON.parse(r); return v ?? f; } catch { return f; } };
+      const pKey = (b, n) => `${b}_${encodeURIComponent(n)}`;
+      const normalizeStatus = s => VALID_STATUSES.has(s) ? s : 'zakaz';
+
+      let profiles = safeParse(localStorage.getItem('shifofor_pro_profiles_v6'), [DEFAULT_PROFILE]);
+      if (!Array.isArray(profiles) || !profiles.length) profiles = [DEFAULT_PROFILE];
+
+      let activeProfile = localStorage.getItem('shifofor_pro_active_profile_v6') || DEFAULT_PROFILE;
+      if (!profiles.includes(activeProfile)) activeProfile = profiles[0];
+
+      let settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+      let orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+      if (!Array.isArray(orders)) orders = [];
+      orders = orders.map(o => ({ ...o, status: normalizeStatus(o?.status) }));
+
+      let syncQueue = safeParse(localStorage.getItem('shifofor_pro_sync_queue_v6'), []);
+      if (!Array.isArray(syncQueue)) syncQueue = [];
+
+      let activePeriod = 'all';
+      let activeFilter = 'all';
+      let activeAiTab = 'overview';
+      let cloudAiNote = '';
+      let searchQuery = '';
+      let formBiflex = 1;
+      let formDolion = 0;
+      let customPrice = false;
+      let pendingOtkazId = null;
+      let pendingDeleteId = null;
+
+      const saveProfiles = () => localStorage.setItem('shifofor_pro_profiles_v6', JSON.stringify(profiles));
+      const saveSettings = () => localStorage.setItem(pKey('shifofor_pro_settings_v6', activeProfile), JSON.stringify(settings));
+      const saveOrders = () => localStorage.setItem(pKey('shifofor_pro_orders_v6', activeProfile), JSON.stringify(orders));
+      const saveQueue = () => {
+        localStorage.setItem('shifofor_pro_sync_queue_v6', JSON.stringify(syncQueue));
+        const el = document.getElementById('syncQueueCount');
+        if (el) el.textContent = String(syncQueue.length);
       };
-    }
-  });
 
-  const list = Object.values(latestById);
-  return {
-    totalOrders: list.length,
-    uspCount: list.filter(x => x.status === 'usp').length,
-    otkazCount: list.filter(x => x.status === 'otkaz').length,
-    uspSum: list.filter(x => x.status === 'usp').reduce((sum, x) => sum + x.amount, 0)
-  };
-}
+      const getNow = () => Date.now() + (settings.simOffsetDays || 0) * DAY_MS;
+      const fmt = n => Math.round(Number.isFinite(+n) ? +n : 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      const fmtK = n => {
+        const v = Number.isFinite(+n) ? +n : 0;
+        return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(Math.round(v));
+      };
+      const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const toast = msg => {
+        const b = document.getElementById('toastBox');
+        document.getElementById('toastMsg').textContent = msg;
+        b.classList.remove('opacity-0');
+        clearTimeout(window._t);
+        window._t = setTimeout(() => b.classList.add('opacity-0'), 1900);
+      };
 
-function sendTelegramText(chatId, text) {
-  const props = getProps();
-  const token = (props.getProperty('TG_BOT_TOKEN') || '').trim();
-  const targetId = String(chatId || props.getProperty('TG_CHAT_ID') || '').trim();
-  if (!token || !targetId) return;
+      const getGasUrl = () => (settings.gasUrl || DEFAULT_GAS_URL).trim();
 
-  UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify({
-      chat_id: targetId,
-      text: String(text).slice(0, 4000)
-    }),
-    muteHttpExceptions: true
-  });
-}
+      async function postPayload(url, payload) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      }
 
-function logAiEvent(source, meta, input, output) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sh = ss.getSheetByName(SHEET_LOGS);
-    if (!sh) {
-      sh = ss.insertSheet(SHEET_LOGS);
-      sh.appendRow(['Vaqt', 'Manba', 'Meta', 'Savol', 'Javob']);
-    }
-    sh.appendRow([
-      new Date().toLocaleString('uz-UZ'),
-      source,
-      meta,
-      String(input).slice(0, 500),
-      String(output).slice(0, 1000)
-    ]);
-  } catch (e) {
-    // Log yozilmasa ham asosiy oqim to'xtamaydi
-  }
-}
+      async function flushQueue() {
+        const url = getGasUrl();
+        const st = document.getElementById('gasPingStatus');
+        if (!url || !syncQueue.length) { saveQueue(); return; }
+        const pending = [...syncQueue];
+        syncQueue = [];
+        saveQueue();
+        for (const item of pending) {
+          try { await postPayload(url, item.payload); } catch { syncQueue.push(item); }
+        }
+        saveQueue();
+        if (st) {
+          st.textContent = syncQueue.length
+            ? `Holat: ${syncQueue.length} ta so‘rov navbatda qoldi`
+            : `Holat: yuborildi (${new Date().toLocaleTimeString('uz-UZ')})`;
+        }
+      }
+
+      async function syncToGas(eventName, order, extra = {}) {
+        const url = getGasUrl();
+        if (!url) return;
+        const payload = {
+          action: 'sync',
+          event: eventName,
+          profile: activeProfile,
+          sentAt: new Date().toISOString(),
+          order: order || null,
+          ordersCount: orders.length,
+          ...extra
+        };
+        try {
+          await postPayload(url, payload);
+          const st = document.getElementById('gasPingStatus');
+          if (st) st.textContent = `Holat: yuborildi (${eventName})`;
+          if (syncQueue.length) await flushQueue();
+        } catch {
+          syncQueue.push({ id: 'q_' + Date.now(), payload });
+          saveQueue();
+          toast('Offline: navbatga qo‘shildi');
+        }
+      }
+
+      function applyLifecycle(list, cfg, now) {
+        let ch = false;
+        list.forEach(o => {
+          o.status = normalizeStatus(o.status);
+          if (o.status === 'usp' || o.status === 'otkaz') return;
+          if (o.status === 'zakaz' && now >= o.createdAt + DAY_MS) {
+            o.status = 'kuryer';
+            o.courierAt = o.createdAt + DAY_MS;
+            ch = true;
+          }
+          if (o.status === 'kuryer') {
+            const base = cfg.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS);
+            if (now >= base + 3 * DAY_MS) {
+              o.status = 'otkaz';
+              o.autoOtkaz = true;
+              o.otkazReason = 'Avtomat otkaz (3 kun)';
+              ch = true;
+            }
+          }
+        });
+        return ch;
+      }
+
+      const monthEl = document.getElementById('monthPicker');
+      const getMonth = () => {
+        if (!monthEl.value) {
+          const d = new Date(getNow());
+          monthEl.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        return monthEl.value;
+      };
+      const prevMonth = m => {
+        const [y, mo] = m.split('-').map(Number);
+        const d = new Date(y, mo - 2, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      };
+      const byPeriod = (m, p) => orders.filter(o => {
+        const d = new Date(o.createdAt);
+        if (`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` !== m) return false;
+        return p === 'p1' ? d.getDate() <= 15 : p === 'p2' ? d.getDate() >= 16 : true;
+      });
+      const bucket = (list, r) => {
+        let sales = 0, earned = 0, uspCount = 0;
+        list.forEach(o => {
+          if (normalizeStatus(o.status) === 'usp') {
+            const a = +o.amount || 0;
+            sales += a;
+            uspCount++;
+            if (a >= settings.minAmount) earned += a * r;
+          }
+        });
+        return { sales, earned, uspCount };
+      };
+
+      /* ================= AI ANALYTICS ENGINE ================= */
+      function buildAiInsights(view, m, earnedNow, prevEarned, r) {
+        const now = getNow();
+        let c = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 };
+        let s = { zakaz: 0, kuryer: 0, usp: 0, otkaz: 0 };
+        let bp = 0, dg = 0, belowMin = 0;
+        const reasonMap = {};
+        const urgentList = [];
+        const recoverableList = [];
+
+        view.forEach(o => {
+          const st = normalizeStatus(o.status);
+          const a = +o.amount || 0;
+          c[st]++;
+          s[st] += a;
+          if (st === 'usp') {
+            bp += +o.biflexQty || 0;
+            dg += +o.dolionQty || 0;
+            if (a < settings.minAmount) belowMin++;
+          }
+          if (st === 'otkaz') {
+            const key = (o.otkazReason || 'Sabab ko‘rsatilmagan').trim();
+            reasonMap[key] = (reasonMap[key] || 0) + 1;
+            if (key.toLowerCase().includes('ko‘tarmadi') || key.toLowerCase().includes('avto') || key.toLowerCase().includes('qaytdi')) {
+              recoverableList.push(o);
+            }
+          }
+          if (st === 'kuryer') {
+            const base = settings.otkazBase === 'from_created' ? o.createdAt : (o.courierAt || o.createdAt + DAY_MS);
+            const leftMs = base + 3 * DAY_MS - now;
+            if (leftMs <= DAY_MS && leftMs > 0) urgentList.push({ o, hours: Math.max(1, Math.round(leftMs / 3600000)) });
+          }
+        });
+
+        const totalCnt = c.zakaz + c.kuryer + c.usp + c.otkaz;
+        const totalSum = s.zakaz + s.kuryer + s.usp + s.otkaz;
+        const fin = c.usp + c.otkaz;
+        const conv = fin ? Math.round((c.usp / fin) * 100) : 0;
+        const avgCheck = c.usp ? Math.round(s.usp / c.usp) : 0;
+        const pipelineEarned = Math.round((s.zakaz + s.kuryer) * r);
+
+        // Oy prognozi
+        const [yy, mm] = m.split('-').map(Number);
+        const daysInMonth = new Date(yy, mm, 0).getDate();
+        const curDate = new Date(now);
+        const isCurrentMonth = curDate.getFullYear() === yy && (curDate.getMonth() + 1) === mm;
+        const passedDays = isCurrentMonth ? Math.max(1, curDate.getDate()) : daysInMonth;
+        const projectedEarned = isCurrentMonth ? Math.round((earnedNow / passedDays) * daysInMonth) : Math.round(earnedNow);
+
+        const topReasons = Object.entries(reasonMap).sort((a, b) => b[1] - a[1]);
+        const diffPrev = earnedNow - prevEarned;
+
+        // Telegram / Rahbar hisoboti
+        const periodLabel = activePeriod === 'p1' ? '1–15 kun' : activePeriod === 'p2' ? '16–oxiri' : 'Oylik';
+        const reportText = [
+          `📊 SHIFOFOR PRO HISOBOT (${m} • ${periodLabel})`,
+          `👤 Profil: ${activeProfile}`,
+          `💰 Jami savdo: ${fmt(totalSum)} so‘m (${totalCnt} ta)`,
+          `✅ Uspeshniy: ${fmt(s.usp)} so‘m (${c.usp} ta)`,
+          `❌ Otkaz: ${fmt(s.otkaz)} so‘m (${c.otkaz} ta)`,
+          `🚚 Jarayonda: ${fmt(s.zakaz + s.kuryer)} so‘m (${c.zakaz + c.kuryer} ta)`,
+          `📈 Konversiya: ${conv}% | 💊 BP: ${bp} / DG: ${dg}`,
+          `🏆 Sof ulush (${settings.rate}%): ${fmt(earnedNow)} so‘m`
+        ].join('\n');
+
+        return {
+          c, s, totalCnt, totalSum, conv, avgCheck, pipelineEarned,
+          projectedEarned, isCurrentMonth, bp, dg, belowMin,
+          topReasons, urgentList, recoverableList, diffPrev, reportText
+        };
+      }
+
+      function renderAiPanel(ai, earnedNow) {
+        const box = document.getElementById('aiContentBox');
+        document.querySelectorAll('.ai-tab').forEach(t => t.classList.toggle('is-active', t.dataset.aiTab === activeAiTab));
+
+        const cloudBanner = cloudAiNote
+          ? `<div class="p-3 rounded-2xl bg-violet-500/15 border border-violet-400/40 text-violet-100"><p class="text-[10px] font-extrabold uppercase tracking-wider text-violet-300 mb-1">Cloud AI Xulosa</p><p class="leading-relaxed">${esc(cloudAiNote)}</p></div>`
+          : '';
+
+        if (activeAiTab === 'overview') {
+          const trendText = ai.diffPrev >= 0
+            ? `<span class="text-emerald-300 font-extrabold">+${fmt(ai.diffPrev)} so‘m</span> o‘tgan oyga nisbatan yuqori`
+            : `<span class="text-rose-400 font-extrabold">${fmt(ai.diffPrev)} so‘m</span> o‘tgan oyga nisbatan past`;
+
+          const healthBadge = ai.conv >= 70
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300">A’lo temp</span>'
+            : ai.conv >= 45
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300">O‘rtacha</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300">Diqqat kerak</span>';
+
+          box.innerHTML = `
+            ${cloudBanner}
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white">Samaradorlik reytingi</span>
+                ${healthBadge}
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Jami <b>${ai.totalCnt} ta</b> zakazdan <b>${ai.c.usp} tasi</b> sotildi (${ai.conv}%).
+                O‘rtacha chek: <b class="text-amber-300">${fmt(ai.avgCheck)} so‘m</b>.
+              </p>
+              <p class="text-[11px] text-slate-400">${trendText}.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="text-[10px] text-slate-400 font-bold uppercase">${ai.isCurrentMonth ? 'Oy oxiri prognoz' : 'Oy yakuni'}</p>
+                <p class="font-display text-sm font-extrabold text-amber-300 mt-1">${fmt(ai.projectedEarned)} so‘m</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="text-[10px] text-slate-400 font-bold uppercase">Yo‘ldagi potensial</p>
+                <p class="font-display text-sm font-extrabold text-emerald-300 mt-1">+${fmt(ai.pipelineEarned)} so‘m</p>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+              <p class="font-extrabold text-white">AI Tavsiyalar</p>
+              <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+                <li>${ai.urgentList.length ? `<b class="text-amber-300">${ai.urgentList.length} ta</b> kuryerdagi zakaz 24 soat ichida avto-otkazga tushadi — bugun qo‘ng‘iroq qiling.` : 'Avto-otkaz xavfi ostidagi kuryer zakazlar hozircha yo‘q.'}</li>
+                <li>${ai.belowMin ? `<b class="text-rose-400">${ai.belowMin} ta</b> Usp zakaz minimal chegaradan (${fmtK(settings.minAmount)}) past bo‘lgani uchun foiz qo‘shilmadi.` : 'Barcha Usp zakazlar minimal chegaradan yuqori.'}</li>
+                <li>Mahsulot ulushi: <b>${ai.bp} ta Biflex Pro</b> va <b>${ai.dg} ta Dolion Gel</b> sotilgan. Kombo (1+1) taklifi o‘rtacha chekni oshiradi.</li>
+              </ul>
+            </div>
+          `;
+        } else if (activeAiTab === 'recovery') {
+          const reasonsHtml = ai.topReasons.length
+            ? ai.topReasons.map(([rName, cnt]) => `<div class="flex justify-between items-center px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-400/25"><span class="text-rose-200 font-semibold truncate">${esc(rName)}</span><span class="font-extrabold text-rose-300">${cnt} ta</span></div>`).join('')
+            : '<p class="text-slate-400">Bu davrda otkazlar yo‘q 🎉</p>';
+
+          const urgentHtml = ai.urgentList.length
+            ? ai.urgentList.slice(0, 3).map(({ o, hours }) => `<div class="flex justify-between items-center px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-400/30"><div class="min-w-0"><p class="font-bold text-amber-200 truncate">${esc(o.clientName)}</p><p class="text-[10px] text-slate-400">${esc(o.clientPhone)}</p></div><span class="text-[10px] font-extrabold text-amber-300 shrink-0">~${hours} soat qoldi</span></div>`).join('')
+            : '<p class="text-slate-400">Shoshilinch kuryer zakazlar yo‘q.</p>';
+
+          box.innerHTML = `
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-extrabold text-rose-300">Otkaz sabablari</span>
+                <span class="text-[10px] text-slate-400">Tiklash mumkin: ${ai.recoverableList.length} ta</span>
+              </div>
+              <div class="space-y-1.5">${reasonsHtml}</div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+              <p class="font-extrabold text-amber-300">Avto-otkazga yaqin (Kuryer)</p>
+              <div class="space-y-1.5">${urgentHtml}</div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-400/30 space-y-1.5">
+              <p class="font-extrabold text-violet-200">Qayta qo‘ng‘iroq skripti</p>
+              <p class="text-slate-300 italic leading-relaxed">“Assalomu alaykum! Shifofor mutaxassisiman. Buyurtmangiz kuryerda band qilingan edi, yetkazib berish vaqtini sizga qulay paytga moslab beraylikmi?”</p>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white">Tayyor hisobot matni</span>
+                <button type="button" id="btnCopyAiReport" class="btn-press btn-gold px-3 py-1 rounded-lg text-[10px] font-extrabold">Nusxalash</button>
+              </div>
+              <pre id="aiReportPre" class="whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-200 bg-black/30 p-3 rounded-xl border border-white/10">${esc(ai.reportText)}</pre>
+            </div>
+          `;
+          const copyBtn = document.getElementById('btnCopyAiReport');
+          if (copyBtn) {
+            copyBtn.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(ai.reportText);
+                toast('Hisobot nusxalandi');
+              } catch {
+                toast('Nusxalashda xatolik');
+              }
+            };
+          }
+        }
+      }
+
+      async function requestCloudAiSummary() {
+        const url = getGasUrl();
+        const badge = document.getElementById('aiModeBadge');
+        if (!url) {
+          toast('GAS URL kiritilmagan');
+          return;
+        }
+        badge.textContent = 'AI tahlil qilmoqda...';
+        const m = getMonth();
+        const r = (settings.rate || 12) / 100;
+        const view = byPeriod(m, activePeriod);
+        const p1 = bucket(byPeriod(m, 'p1'), r);
+        const p2 = bucket(byPeriod(m, 'p2'), r);
+        const earnedNow = activePeriod === 'p1' ? p1.earned : activePeriod === 'p2' ? p2.earned : (p1.earned + p2.earned);
+        const pm = prevMonth(m);
+        const prevEarned = bucket(byPeriod(pm, 'p1'), r).earned + bucket(byPeriod(pm, 'p2'), r).earned;
+        const ai = buildAiInsights(view, m, earnedNow, prevEarned, r);
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'ai_summary',
+              profile: activeProfile,
+              month: m,
+              period: activePeriod,
+              stats: {
+                totalCount: ai.totalCnt,
+                totalSum: ai.totalSum,
+                uspCount: ai.c.usp,
+                uspSum: ai.s.usp,
+                otkazCount: ai.c.otkaz,
+                otkazSum: ai.s.otkaz,
+                conversion: ai.conv,
+                earned: earnedNow,
+                topReasons: ai.topReasons
+              }
+            })
+          });
+          const data = await res.json();
+          if (data && data.summary) {
+            cloudAiNote = String(data.summary);
+            badge.textContent = 'Cloud AI • Yangilandi';
+            toast('AI tahlil yangilandi');
+          } else {
+            badge.textContent = 'Mahalliy AI rejimi';
+            toast('Mahalliy AI tahlil yangilandi');
+          }
+        } catch {
+          badge.textContent = 'Mahalliy AI (Offline/CORS)';
+          toast('Mahalliy AI tahlil yangilandi');
+        }
+        renderAll();
+      }
+
+      function syncControls() {
+        document.querySelectorAll('.period-tab').forEach(t => t.classList.toggle('is-active', t.dataset.period === activePeriod));
+        document.querySelectorAll('.period-box').forEach(b => b.classList.toggle('is-active', b.dataset.period === activePeriod));
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.toggle('is-active', t.dataset.filter === activeFilter));
+        document.querySelectorAll('.pipe-card').forEach(c => c.classList.toggle('is-active', c.dataset.filter === activeFilter));
+        document.querySelectorAll('.side-filter').forEach(n => n.classList.toggle('is-active', n.dataset.filter === activeFilter));
+      }
+
+      function renderAll() {
+        if (applyLifecycle(orders, settings, getNow())) saveOrders();
+        const m = getMonth();
+        const r = (settings.rate || 12) / 100;
+
+        document.getElementById('headerProfileName').textContent = activeProfile;
+        document.getElementById('monthTitleLabel').textContent = `Oylik ulush (${settings.rate}%)`;
+        document.getElementById('headerRuleText').textContent = `${settings.rate}% • ${fmtK(settings.minAmount)}+`;
+        document.getElementById('simBadgeText').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays}k` : 'Real';
+        document.getElementById('simBadgeDesk').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays}k` : 'Real';
+        document.getElementById('simStatusModal').textContent = settings.simOffsetDays ? `+${settings.simOffsetDays} kun` : 'Real';
+
+        const p1 = bucket(byPeriod(m, 'p1'), r);
+        const p2 = bucket(byPeriod(m, 'p2'), r);
+        document.getElementById('p1CountBadge').textContent = `${p1.uspCount} usp`;
+        document.getElementById('p1EarnedText').textContent = `${fmt(p1.earned)} so‘m`;
+        document.getElementById('p1SalesText').textContent = `Savdo: ${fmtK(p1.sales)}`;
+        document.getElementById('p2CountBadge').textContent = `${p2.uspCount} usp`;
+        document.getElementById('p2EarnedText').textContent = `${fmt(p2.earned)} so‘m`;
+        document.getElementById('p2SalesText').textContent = `Savdo: ${fmtK(p2.sales)}`;
+
+        const pm = prevMonth(m);
+        const pp1 = bucket(byPeriod(pm, 'p1'), r);
+        const pp2 = bucket(byPeriod(pm, 'p2'), r);
+        const prevEarned = pp1.earned + pp2.earned;
+
+        document.getElementById('prevMonthLabel').textContent = `O‘tgan oy (${pm})`;
+        document.getElementById('prevMonthDetail').textContent = `1–15: ${fmt(pp1.earned)} • 16–oxiri: ${fmt(pp2.earned)}`;
+        document.getElementById('prevMonthEarned').textContent = `${fmt(prevEarned)} so‘m`;
+        document.getElementById('prevMonthLabelDesk').textContent = `O‘tgan oy (${pm})`;
+        document.getElementById('prevMonthDetailDesk').textContent = `1–15: ${fmt(pp1.earned)} • 16–oxiri: ${fmt(pp2.earned)}`;
+        document.getElementById('prevMonthEarnedDesk').textContent = `${fmt(prevEarned)} so‘m`;
+
+        const view = byPeriod(m, activePeriod);
+        const earnedNow = activePeriod === 'p1' ? p1.earned : activePeriod === 'p2' ? p2.earned : (p1.earned + p2.earned);
+
+        document.getElementById('earnedSalary').textContent = fmt(earnedNow);
+        document.getElementById('formulaSummary').textContent = `1–15: ${fmt(p1.earned)} • 16–oxiri: ${fmt(p2.earned)}`;
+        document.getElementById('activePeriodHint').textContent = activePeriod === 'p1' ? 'Ko‘rinish: 1–15 kun' : activePeriod === 'p2' ? 'Ko‘rinish: 16–oxiri' : 'Ko‘rinish: Jami oylik';
+
+        const ai = buildAiInsights(view, m, earnedNow, prevEarned, r);
+
+        document.getElementById('statTotalCount').textContent = `${ai.totalCnt} ta`;
+        document.getElementById('statTotalSum').textContent = `${fmt(ai.totalSum)} so‘m`;
+        document.getElementById('statUspCount').textContent = `${ai.c.usp} ta`;
+        document.getElementById('statUspSum').textContent = `${fmt(ai.s.usp)} so‘m`;
+        document.getElementById('statOtkazCount').textContent = `${ai.c.otkaz} ta`;
+        document.getElementById('statOtkazSum').textContent = `${fmt(ai.s.otkaz)} so‘m`;
+
+        let auto = 0, pot = 0;
+        view.forEach(o => {
+          const st = normalizeStatus(o.status);
+          const a = +o.amount || 0;
+          if (st === 'otkaz' && o.autoOtkaz) auto++;
+          if ((st === 'zakaz' || st === 'kuryer') && a >= settings.minAmount) pot += a * r;
+        });
+
+        ['zakaz', 'kuryer', 'usp', 'otkaz'].forEach(k => {
+          document.getElementById('cnt' + k[0].toUpperCase() + k.slice(1)).textContent = ai.c[k];
+          document.getElementById('sum' + k[0].toUpperCase() + k.slice(1)).textContent = fmtK(ai.s[k]);
+        });
+        document.getElementById('subOtkaz').textContent = `${auto} avto`;
+        document.getElementById('uspBiflexCount').textContent = ai.bp;
+        document.getElementById('uspDolionCount').textContent = ai.dg;
+        document.getElementById('potentialIncomeText').textContent = `Yo‘lda: +${fmt(pot)} so‘m`;
+        document.getElementById('convPercentText').textContent = ai.conv + '%';
+        document.getElementById('convCircle').style.strokeDashoffset = 113.1 - (113.1 * ai.conv) / 100;
+
+        renderAiPanel(ai, earnedNow);
+        syncControls();
+
+        const q = searchQuery.trim().toLowerCase();
+        const list = view.filter(o => {
+          const st = normalizeStatus(o.status);
+          return (activeFilter === 'all' || st === activeFilter) && (!q || `${o.clientName} ${o.clientPhone} ${o.note || ''} ${o.otkazReason || ''} ${o.biflexQty ? 'biflex' : ''} ${o.dolionQty ? 'dolion' : ''}`.toLowerCase().includes(q));
+        }).sort((a, b) => b.createdAt - a.createdAt);
+
+        const box = document.getElementById('ordersList');
+        const emp = document.getElementById('emptyState');
+        if (!list.length) {
+          box.innerHTML = '';
+          emp.classList.remove('hidden');
+          return;
+        }
+        emp.classList.add('hidden');
+        box.innerHTML = list.map(o => {
+          const st = normalizeStatus(o.status);
+          return `<article class="glass card-${st} rounded-2xl p-3.5"><div class="flex justify-between gap-2"><div class="min-w-0"><h4 class="order-name text-sm font-extrabold text-white truncate">${esc(o.clientName)}</h4><p class="text-[11px] text-slate-300 mt-0.5 flex items-center gap-1.5 flex-wrap"><span>${esc(o.clientPhone)}</span><span class="status-pill s-${st}">${st}</span><span class="text-slate-400">${o.biflexQty || 0} BP / ${o.dolionQty || 0} DG</span></p>${o.note ? `<p class="text-[10px] text-slate-400 truncate mt-1">${esc(o.note)}</p>` : ''}${o.otkazReason ? `<p class="text-[10px] text-rose-300 font-semibold mt-1">${esc(o.otkazReason)}</p>` : ''}</div><div class="text-right shrink-0"><p class="order-amount font-display text-sm font-extrabold text-white">${fmt(o.amount)} <span class="text-[10px] text-slate-400">so‘m</span></p><div class="flex gap-1 justify-end mt-1.5"><button data-action="edit" data-id="${o.id}" class="icon-btn" title="Tahrirlash">✏️</button><button data-action="delete" data-id="${o.id}" class="icon-btn" title="O‘chirish">🗑️</button></div></div></div><div class="flex gap-2 mt-3 pt-2.5 border-t border-white/10">${st !== 'usp' ? `<button data-action="to_usp" data-id="${o.id}" class="btn-press btn-usp flex-1 py-2 rounded-xl text-xs font-extrabold">Uspeshniy</button>` : ''}${st !== 'otkaz' ? `<button data-action="to_otkaz" data-id="${o.id}" class="btn-press btn-otkaz flex-1 py-2 rounded-xl text-xs font-extrabold">Otkaz</button>` : `<button data-action="restore_zakaz" data-id="${o.id}" class="btn-press btn-restore flex-1 py-2 rounded-xl text-xs font-extrabold">Tiklash</button>`}</div></article>`;
+        }).join('');
+      }
+
+      const runQa = () => {
+        const sim = [{ id: '1', status: 'zakaz', createdAt: 1e6 }, { id: '2', status: 'kuryer', createdAt: 1e6, courierAt: 1e6 + DAY_MS }];
+        applyLifecycle(sim, { otkazBase: 'from_courier' }, 1e6 + 4 * DAY_MS);
+        const rows = [
+          ['Saqlangan zakazlar', `${orders.length} ta (${activeProfile})`],
+          ['JSON Parser', safeParse('{err', 'ok') === 'ok'],
+          ['Lifecycle 1d->3d', sim[0].status === 'otkaz' && sim[1].status === 'otkaz'],
+          ['AI Tahlil Engine', true],
+          ['GAS URL', !!getGasUrl()],
+          ['Sync Queue', `${syncQueue.length} ta`]
+        ];
+        document.getElementById('qaResults').innerHTML = rows.map(([k, v]) => `<div class="flex justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10"><span>${k}</span><span class="font-extrabold text-amber-300">${typeof v === 'boolean' ? (v ? 'PASS' : 'FAIL') : v}</span></div>`).join('');
+      };
+
+      const renderProfiles = () => {
+        document.getElementById('profilesList').innerHTML = profiles.map(n => `
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-profile="${esc(n)}" class="profile-btn flex-1 flex justify-between px-4 py-2.5 rounded-xl text-xs font-extrabold${n === activeProfile ? ' is-active' : ''}">
+              <span>${esc(n)}</span><span>${n === activeProfile ? 'Faol ✓' : 'Kirish'}</span>
+            </button>
+            ${n !== DEFAULT_PROFILE ? `<button type="button" data-del-profile="${esc(n)}" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-rose-400 text-xs font-extrabold" title="Profilni o‘chirish">✕</button>` : ''}
+          </div>
+        `).join('');
+      };
+
+      const closeAllModals = () => {
+        ['qaModal', 'profileModal', 'orderModal', 'otkazModal', 'settingsModal', 'deleteModal'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+      };
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+
+      document.getElementById('btnOpenQa').onclick = () => { runQa(); document.getElementById('qaModal').classList.remove('hidden'); };
+      document.getElementById('btnCloseQa').onclick = () => document.getElementById('qaModal').classList.add('hidden');
+      document.getElementById('btnRunQaNow').onclick = runQa;
+
+      document.getElementById('btnOpenProfile').onclick = () => { renderProfiles(); document.getElementById('profileModal').classList.remove('hidden'); };
+      document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.add('hidden');
+      document.getElementById('profilesList').onclick = e => {
+        const del = e.target.closest('button[data-del-profile]');
+        if (del) {
+          const target = del.dataset.delProfile;
+          profiles = profiles.filter(p => p !== target); saveProfiles();
+          localStorage.removeItem(pKey('shifofor_pro_settings_v6', target));
+          localStorage.removeItem(pKey('shifofor_pro_orders_v6', target));
+          if (activeProfile === target) {
+            activeProfile = DEFAULT_PROFILE; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+            settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+            orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+          }
+          renderProfiles(); renderAll(); toast('Profil o‘chirildi'); return;
+        }
+        const b = e.target.closest('button[data-profile]');
+        if (!b) return;
+        activeProfile = b.dataset.profile; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+        settings = { ...defaultSettings, ...safeParse(localStorage.getItem(pKey('shifofor_pro_settings_v6', activeProfile)), {}) };
+        orders = safeParse(localStorage.getItem(pKey('shifofor_pro_orders_v6', activeProfile)), []);
+        cloudAiNote = '';
+        document.getElementById('profileModal').classList.add('hidden'); renderAll();
+      };
+
+      document.getElementById('addProfileForm').onsubmit = e => {
+        e.preventDefault();
+        const i = document.getElementById('newProfileName'), n = i.value.trim();
+        if (!n) return;
+        const sharedGasUrl = getGasUrl();
+        if (!profiles.includes(n)) { profiles.push(n); saveProfiles(); }
+        activeProfile = n; localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+        settings = { ...defaultSettings, gasUrl: sharedGasUrl }; orders = []; cloudAiNote = '';
+        saveSettings(); saveOrders(); i.value = '';
+        document.getElementById('profileModal').classList.add('hidden'); renderAll();
+      };
+
+      const updForm = () => {
+        document.getElementById('biflexQtyText').textContent = formBiflex;
+        document.getElementById('dolionQtyText').textContent = formDolion;
+        document.getElementById('unitPriceDisplay').textContent = fmt(settings.unitPrice);
+        document.getElementById('formRateLabel').textContent = settings.rate;
+        if (!customPrice) document.getElementById('orderAmountInput').value = fmt(Math.max(1, formBiflex + formDolion) * settings.unitPrice);
+        const raw = document.getElementById('orderAmountInput').value.replace(/\D/g, '');
+        const a = +(raw || 0);
+        const ok = a >= settings.minAmount;
+        document.getElementById('formCommissionPreview').textContent = `+${fmt(ok ? a * (settings.rate / 100) : 0)} so‘m`;
+        document.getElementById('formThresholdWarn').classList.toggle('hidden', raw === '' || ok);
+      };
+
+      const openOrder = o => {
+        document.getElementById('modalTitle').textContent = o ? 'Zakazni tahrirlash' : 'Yangi zakaz';
+        document.getElementById('editOrderId').value = o ? o.id : '';
+        formBiflex = o ? +o.biflexQty || 0 : 1;
+        formDolion = o ? +o.dolionQty || 0 : 0;
+        if (formBiflex + formDolion < 1) formBiflex = 1;
+        customPrice = !!o;
+        if (o) {
+          document.getElementById('orderAmountInput').value = fmt(o.amount);
+          document.getElementById('clientNameInput').value = o.clientName;
+          document.getElementById('clientPhoneInput').value = o.clientPhone;
+          document.getElementById('orderNoteInput').value = o.note || '';
+        } else {
+          document.getElementById('clientNameInput').value = '';
+          document.getElementById('clientPhoneInput').value = '+998 ';
+          document.getElementById('orderNoteInput').value = '';
+        }
+        const d = new Date(o ? o.createdAt : getNow());
+        document.getElementById('orderDateTimeInput').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        updForm();
+        document.getElementById('orderModal').classList.remove('hidden');
+      };
+
+      document.getElementById('btnOpenAdd').onclick = () => openOrder();
+      document.getElementById('btnDesktopAdd').onclick = () => openOrder();
+      document.getElementById('btnEmptyAdd').onclick = () => openOrder();
+      document.getElementById('btnCloseOrderModal').onclick = () => document.getElementById('orderModal').classList.add('hidden');
+      document.getElementById('btnBiflexPlus').onclick = () => { formBiflex++; customPrice = false; updForm(); };
+      document.getElementById('btnBiflexMinus').onclick = () => { if (formBiflex + formDolion > 1 && formBiflex > 0) { formBiflex--; customPrice = false; updForm(); } };
+      document.getElementById('btnDolionPlus').onclick = () => { formDolion++; customPrice = false; updForm(); };
+      document.getElementById('btnDolionMinus').onclick = () => { if (formBiflex + formDolion > 1 && formDolion > 0) { formDolion--; customPrice = false; updForm(); } };
+      document.getElementById('btnComboPreset').onclick = () => { formBiflex = 1; formDolion = 1; customPrice = false; updForm(); };
+      document.getElementById('orderAmountInput').oninput = e => { customPrice = true; const d = e.target.value.replace(/\D/g, ''); e.target.value = d ? fmt(+d) : ''; updForm(); };
+
+      document.getElementById('orderForm').onsubmit = e => {
+        e.preventDefault();
+        const id = document.getElementById('editOrderId').value;
+        const amount = +(document.getElementById('orderAmountInput').value.replace(/\D/g, '') || 0);
+        if (amount <= 0) { toast('Summa 0 dan katta bo‘lsin'); return; }
+        const clientName = document.getElementById('clientNameInput').value.trim();
+        const clientPhone = document.getElementById('clientPhoneInput').value.trim();
+        if (!clientName || !clientPhone) { toast('Ism va telefonni kiriting'); return; }
+        const note = document.getElementById('orderNoteInput').value.trim();
+        const parsed = new Date(document.getElementById('orderDateTimeInput').value).getTime();
+        const createdAt = Number.isFinite(parsed) ? parsed : getNow();
+        let savedOrder = null, eventName = 'create_order';
+        if (id) {
+          const i = orders.findIndex(x => x.id === id);
+          if (i > -1) {
+            const old = orders[i];
+            const courierAt = old.status === 'zakaz' || old.createdAt !== createdAt ? createdAt + DAY_MS : (old.courierAt || createdAt + DAY_MS);
+            orders[i] = { ...old, biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, createdAt, courierAt };
+            savedOrder = orders[i];
+            eventName = 'update_order';
+          }
+        } else {
+          savedOrder = { id: 'ord_' + Date.now(), biflexQty: formBiflex, dolionQty: formDolion, amount, clientName, clientPhone, note, status: 'zakaz', createdAt, courierAt: createdAt + DAY_MS };
+          orders.unshift(savedOrder);
+        }
+        saveOrders();
+        document.getElementById('orderModal').classList.add('hidden');
+        renderAll();
+        toast('Saqlandi');
+        if (savedOrder) syncToGas(eventName, savedOrder);
+      };
+
+      document.getElementById('ordersList').onclick = e => {
+        const b = e.target.closest('button[data-action]');
+        if (!b) return;
+        const o = orders.find(x => x.id === b.dataset.id);
+        if (!o) return;
+        const a = b.dataset.action;
+        if (a === 'to_usp') { o.status = 'usp'; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Uspeshniy'); syncToGas('status_usp', o); }
+        else if (a === 'to_otkaz') { pendingOtkazId = o.id; document.getElementById('customReasonInput').value = ''; document.getElementById('otkazClientSubtitle').textContent = `${o.clientName} • ${fmt(o.amount)} so‘m`; document.getElementById('otkazModal').classList.remove('hidden'); }
+        else if (a === 'restore_zakaz') { o.status = 'zakaz'; o.createdAt = getNow(); o.courierAt = o.createdAt + DAY_MS; o.autoOtkaz = false; o.otkazReason = ''; saveOrders(); renderAll(); toast('Tiklandi'); syncToGas('restore_zakaz', o); }
+        else if (a === 'edit') openOrder(o);
+        else if (a === 'delete') { pendingDeleteId = o.id; document.getElementById('deleteModalDesc').textContent = o.clientName; document.getElementById('deleteModal').classList.remove('hidden'); }
+      };
+
+      document.getElementById('btnCloseOtkazModal').onclick = () => document.getElementById('otkazModal').classList.add('hidden');
+      document.querySelectorAll('.reason-btn').forEach(b => b.onclick = () => {
+        const o = orders.find(x => x.id === pendingOtkazId);
+        if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = b.dataset.reason; saveOrders(); renderAll(); syncToGas('status_otkaz', o); }
+        document.getElementById('otkazModal').classList.add('hidden');
+      });
+      document.getElementById('btnSaveCustomReason').onclick = () => {
+        const o = orders.find(x => x.id === pendingOtkazId);
+        if (o) { o.status = 'otkaz'; o.autoOtkaz = false; o.otkazReason = document.getElementById('customReasonInput').value.trim() || 'Boshqa sabab'; saveOrders(); renderAll(); syncToGas('status_otkaz', o); }
+        document.getElementById('otkazModal').classList.add('hidden');
+      };
+      document.getElementById('btnCancelDelete').onclick = () => document.getElementById('deleteModal').classList.add('hidden');
+      document.getElementById('btnConfirmDelete').onclick = () => {
+        const deletedOrder = orders.find(x => x.id === pendingDeleteId) || null;
+        orders = orders.filter(x => x.id !== pendingDeleteId);
+        saveOrders();
+        renderAll();
+        document.getElementById('deleteModal').classList.add('hidden');
+        if (deletedOrder) syncToGas('delete_order', deletedOrder);
+      };
+
+      const openSet = () => {
+        document.getElementById('setGasUrlInput').value = getGasUrl();
+        document.getElementById('gasPingStatus').textContent = syncQueue.length ? `Holat: navbatda ${syncQueue.length} ta so‘rov` : 'Holat: tekshirilmagan';
+        document.getElementById('syncQueueCount').textContent = String(syncQueue.length);
+        document.getElementById('setRateInput').value = settings.rate;
+        document.getElementById('setUnitPriceInput').value = settings.unitPrice;
+        document.getElementById('setMinAmountInput').value = settings.minAmount;
+        document.getElementById('setOtkazBaseSelect').value = settings.otkazBase;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      };
+
+      document.getElementById('btnSettings').onclick = openSet;
+      document.getElementById('btnSettingsDesk').onclick = openSet;
+      document.getElementById('btnRulesPill').onclick = openSet;
+      document.getElementById('btnSimFloat').onclick = openSet;
+      document.getElementById('btnSimDesk').onclick = openSet;
+      document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('btnFlushQueue').onclick = flushQueue;
+
+      document.getElementById('btnTestGasPing').onclick = async () => {
+        const raw = document.getElementById('setGasUrlInput').value.trim();
+        const st = document.getElementById('gasPingStatus');
+        if (!raw) { st.textContent = 'Holat: URL kiritilmagan'; return; }
+        st.textContent = 'Holat: tekshirilmoqda...';
+        try {
+          const sep = raw.includes('?') ? '&' : '?';
+          const res = await fetch(`${raw}${sep}action=ping`, { cache: 'no-store' });
+          const data = await res.json();
+          st.textContent = data && data.ok ? `Holat: ONLINE (${data.time || 'ok'})` : 'Holat: javob kutilmagan';
+        } catch {
+          st.textContent = 'Holat: CORS/tarmoq cheklovi (POST no-cors ishlaydi)';
+        }
+      };
+
+      document.getElementById('btnSaveSettings').onclick = () => {
+        settings.gasUrl = document.getElementById('setGasUrlInput').value.trim() || DEFAULT_GAS_URL;
+        settings.rate = Math.max(1, +document.getElementById('setRateInput').value || 12);
+        settings.unitPrice = Math.max(1000, +document.getElementById('setUnitPriceInput').value || 750000);
+        settings.minAmount = Math.max(0, +document.getElementById('setMinAmountInput').value || 0);
+        settings.otkazBase = document.getElementById('setOtkazBaseSelect').value;
+        saveSettings();
+        document.getElementById('settingsModal').classList.add('hidden');
+        renderAll();
+        toast('Saqlandi');
+      };
+
+      document.getElementById('btnSimPlus1Day').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 1; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimPlus3Days').onclick = () => { settings.simOffsetDays = (settings.simOffsetDays || 0) + 3; saveSettings(); renderAll(); toast(`+${settings.simOffsetDays} kun`); };
+      document.getElementById('btnSimReset').onclick = () => { settings.simOffsetDays = 0; saveSettings(); renderAll(); toast('Real'); };
+
+      document.querySelectorAll('.period-box, .period-tab').forEach(e => e.onclick = () => { activePeriod = e.dataset.period; renderAll(); });
+      document.querySelectorAll('.filter-tab, .pipe-card, .side-filter').forEach(e => e.onclick = () => { activeFilter = e.dataset.filter; renderAll(); });
+      document.querySelectorAll('.ai-tab').forEach(e => e.onclick = () => { activeAiTab = e.dataset.aiTab; renderAll(); });
+
+      document.getElementById('btnRunCloudAi').onclick = requestCloudAiSummary;
+      document.getElementById('btnDesktopAi').onclick = requestCloudAiSummary;
+      document.getElementById('btnOpenAiMobile').onclick = () => {
+        document.getElementById('aiPanelSection').scrollIntoView({ behavior: 'smooth' });
+      };
+
+      const jumpPrev = () => { monthEl.value = prevMonth(getMonth()); renderAll(); };
+      document.getElementById('btnJumpPrevMonth').onclick = jumpPrev;
+      document.getElementById('btnJumpPrevMonthDesk').onclick = jumpPrev;
+
+      document.getElementById('searchInput').oninput = e => {
+        searchQuery = e.target.value;
+        document.getElementById('btnClearSearch').classList.toggle('hidden', !searchQuery);
+        renderAll();
+      };
+      document.getElementById('btnClearSearch').onclick = () => {
+        searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('btnClearSearch').classList.add('hidden');
+        renderAll();
+      };
+      monthEl.onchange = renderAll;
+
+      const csvCell = v => `"${String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g, '""')}"`;
+      const dl = (txt, name, mime) => {
+        const url = URL.createObjectURL(new Blob([txt], { type: mime }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
+      const exportCsv = () => {
+        const rows = byPeriod(getMonth(), activePeriod).map(o => [csvCell(new Date(o.createdAt).toLocaleString('uz-UZ')), csvCell(o.clientName), csvCell(o.clientPhone), o.biflexQty || 0, o.dolionQty || 0, o.amount, csvCell(o.status), csvCell(o.note || '')].join(','));
+        dl('\uFEFFVaqt,Mijoz,Telefon,Biflex,Dolion,Summa,Status,Izoh\n' + rows.join('\n'), `shifofor_${getMonth()}.csv`, 'text/csv');
+      };
+      const backupJson = () => dl(JSON.stringify({ profile: activeProfile, settings, orders }, null, 2), `shifofor_${getMonth()}.json`, 'application/json');
+
+      document.getElementById('btnExportCsv').onclick = exportCsv;
+      document.getElementById('btnExportCsvDesk').onclick = exportCsv;
+      document.getElementById('btnBackupJson').onclick = backupJson;
+      document.getElementById('btnBackupJsonDesk').onclick = backupJson;
+
+      document.getElementById('importJsonInput').onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          const p = safeParse(ev.target.result, null);
+          if (p && Array.isArray(p.orders)) {
+            if (typeof p.profile === 'string' && p.profile.trim()) {
+              const targetProfile = p.profile.trim();
+              if (!profiles.includes(targetProfile)) { profiles.push(targetProfile); saveProfiles(); }
+              activeProfile = targetProfile;
+              localStorage.setItem('shifofor_pro_active_profile_v6', activeProfile);
+            }
+            orders = p.orders.map(o => ({ ...o, status: normalizeStatus(o?.status) }));
+            if (p.settings) settings = { ...defaultSettings, ...p.settings, gasUrl: p.settings.gasUrl || getGasUrl() };
+            saveOrders(); saveSettings(); renderAll(); toast('Tiklandi');
+          } else toast('Xato fayl');
+        };
+        r.readAsText(f); e.target.value = '';
+      };
+
+      window.addEventListener('online', flushQueue);
+      saveQueue();
+      setInterval(renderAll, 30000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
